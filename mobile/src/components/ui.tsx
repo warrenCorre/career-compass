@@ -26,18 +26,19 @@ type ButtonProps = {
   onPress: () => void;
   kind?: 'primary' | 'light' | 'outline';
   busy?: boolean;
+  disabled?: boolean;
 };
 
-export function Button({ title, onPress, kind = 'primary', busy = false }: ButtonProps) {
+export function Button({ title, onPress, kind = 'primary', busy = false, disabled = false }: ButtonProps) {
   const text = kind === 'primary' ? colors.white : colors.green;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
-      accessibilityState={{ busy, disabled: busy }}
-      disabled={busy}
+      accessibilityState={{ busy, disabled: busy || disabled }}
+      disabled={busy || disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, styles[kind], pressed && styles.pressed]}
+      style={({ pressed }) => [styles.button, styles[kind], pressed && styles.pressed, disabled && styles.off]}
     >
       {busy ? (
         <ActivityIndicator color={text} />
@@ -115,6 +116,8 @@ const icons = {
   BuildingOfficeIcon: { ios: 'building.2', android: 'hotel', web: 'hotel' },
   ChartBarIcon: { ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' },
   chevron: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  check: { ios: 'checkmark', android: 'check', web: 'check' },
+  info: { ios: 'info.circle', android: 'info', web: 'info' },
   person: { ios: 'person', android: 'person', web: 'person' },
 } satisfies Record<string, SymbolViewProps['name']>;
 
@@ -138,6 +141,7 @@ const styles = StyleSheet.create({
   light: { backgroundColor: colors.white },
   outline: { borderWidth: 1.5, borderColor: colors.green },
   pressed: { opacity: 0.75 },
+  off: { opacity: 0.4 },
   buttonText: { fontFamily: fonts.bold, fontSize: 17 },
   field: { gap: 6 },
   label: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },

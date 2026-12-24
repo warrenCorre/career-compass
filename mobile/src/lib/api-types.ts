@@ -158,6 +158,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/assessment/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get First Part */
+        get: operations["get_first_part_api_assessment_questions_get"];
+        put?: never;
+        /**
+         * Get Second Part
+         * @description Send the first part's answers to get the student's top fields and questions on them.
+         */
+        post: operations["get_second_part_api_assessment_questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assessment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit */
+        post: operations["submit_api_assessment_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assessment/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Latest */
+        get: operations["get_latest_api_assessment_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/login": {
         parameters: {
             query?: never;
@@ -303,6 +358,40 @@ export interface components {
             /** Users */
             users: components["schemas"]["AdminUserOut"][];
         };
+        /**
+         * AnswersIn
+         * @description Question ids, each with an answer from 1 (not like me) to 5 (very much like me).
+         */
+        AnswersIn: {
+            /** Answers */
+            answers: {
+                [key: string]: number;
+            };
+            /**
+             * Picks
+             * @default []
+             */
+            picks: string[];
+        };
+        /** AssessmentOut */
+        AssessmentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Fields */
+            fields: string[];
+            /** Close Call */
+            close_call: boolean;
+            /** Matches */
+            matches: components["schemas"]["CourseMatchOut"][];
+        };
         /** CategoryOut */
         CategoryOut: {
             /** Id */
@@ -317,6 +406,24 @@ export interface components {
             color: string;
             /** Courses */
             courses: components["schemas"]["CourseOut"][];
+        };
+        /** CourseMatchOut */
+        CourseMatchOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Field */
+            field: string;
+            /** Score */
+            score: number;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "strong" | "good" | "possible";
+            /** Reasons */
+            reasons: components["schemas"]["ReasonOut"][];
         };
         /** CourseOut */
         CourseOut: {
@@ -335,6 +442,20 @@ export interface components {
         DeleteAccountIn: {
             /** Password */
             password: string;
+        };
+        /** FieldOut */
+        FieldOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+        };
+        /** FirstPartOut */
+        FirstPartOut: {
+            /** Version */
+            version: number;
+            /** Questions */
+            questions: components["schemas"]["QuestionOut"][];
         };
         /** ForgotPasswordIn */
         ForgotPasswordIn: {
@@ -370,6 +491,23 @@ export interface components {
             /** Age */
             age?: number | null;
         };
+        /** QuestionOut */
+        QuestionOut: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+        };
+        /** ReasonOut */
+        ReasonOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "strength" | "enjoy" | "able" | "watch";
+            /** Text */
+            text: string;
+        };
         /** RefreshIn */
         RefreshIn: {
             /** Refresh Token */
@@ -386,6 +524,22 @@ export interface components {
             code: string;
             /** New Password */
             new_password: string;
+        };
+        /**
+         * SecondPartOut
+         * @description When fields tie, `choices` lists them and the student picks `pick` of them.
+         *
+         *     `questions` is empty until they have.
+         */
+        SecondPartOut: {
+            /** Fields */
+            fields: components["schemas"]["FieldOut"][];
+            /** Choices */
+            choices: components["schemas"]["FieldOut"][];
+            /** Pick */
+            pick: number;
+            /** Questions */
+            questions: components["schemas"]["QuestionOut"][];
         };
         /** SessionOut */
         SessionOut: {
@@ -761,6 +915,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoryOut"][];
+                };
+            };
+        };
+    };
+    get_first_part_api_assessment_questions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstPartOut"];
+                };
+            };
+        };
+    };
+    get_second_part_api_assessment_questions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecondPartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_api_assessment_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_latest_api_assessment_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentOut"] | null;
                 };
             };
         };

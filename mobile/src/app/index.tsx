@@ -3,14 +3,20 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Logo } from '@/components/logo';
-import { Body, Heading, Icon, Loading } from '@/components/ui';
+import { Body, Button, Heading, Icon, Loading } from '@/components/ui';
 import { getCategories, getMe } from '@/lib/api';
+import { getLatest, hasProgress } from '@/lib/assessment';
 import { useLoad } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
 
 const loadHome = async () => {
-  const [me, categories] = await Promise.all([getMe(), getCategories()]);
-  return { me, categories };
+  const [me, categories, latest, started] = await Promise.all([
+    getMe(),
+    getCategories(),
+    getLatest(),
+    hasProgress(),
+  ]);
+  return { me, categories, best: latest?.matches[0], started };
 };
 
 export default function Home() {
@@ -39,8 +45,32 @@ export default function Home() {
         <Loading error={error} retry={retry} />
       ) : (
         <>
+          <Heading>Hi, {data.me.first_name}</Heading>
+          <View style={styles.card}>
+            {data.best ? (
+              <>
+                <Text style={styles.cardLabel}>Your best match</Text>
+                <Heading style={styles.cardTitle}>{data.best.name}</Heading>
+                <Button title="See my results" kind="light" onPress={() => router.push('/results')} />
+              </>
+            ) : (
+              <>
+                <Heading style={styles.cardTitle}>Find the course that fits you</Heading>
+                <Text style={styles.cardText}>
+                  Say how much each sentence sounds like you. There are no wrong answers.
+                </Text>
+              </>
+            )}
+            {(!data.best || data.started) && (
+              <Button
+                title={data.started ? 'Continue the assessment' : 'Start the assessment'}
+                kind="light"
+                onPress={() => router.push('/assessment')}
+              />
+            )}
+          </View>
           <View style={styles.intro}>
-            <Heading>Hi, {data.me.first_name}</Heading>
+            <Heading style={styles.section}>Browse courses</Heading>
             <Body>
               Look through {total} courses in {data.categories.length} fields.
             </Body>
@@ -86,7 +116,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.greenSoft,
   },
   pressed: { opacity: 0.6 },
-  intro: { gap: 4 },
+  card: { gap: 14, padding: 20, borderRadius: 18, backgroundColor: colors.green },
+  cardLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.greenSoft },
+  cardTitle: { fontSize: 24, lineHeight: 30, color: colors.white },
+  cardText: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.white },
+  section: { fontSize: 22, lineHeight: 28 },
+  intro: { gap: 4, marginTop: 8 },
   list: {
     borderRadius: 16,
     borderWidth: 1,
