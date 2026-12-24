@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "CareerCompass",
+    "slug": "careercompass-mobile",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "careercompass",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.careercompass.mobile"
+    },
+    "android": {
+      "package": "com.careercompass.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#4A6A3B",
+        "foregroundImage": "./assets/android-foreground.png",
+        "monochromeImage": "./assets/android-monochrome.png"
+      }
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#4A6A3B",
+          "image": "./assets/splash.png",
+          "imageWidth": 120
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

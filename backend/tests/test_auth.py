@@ -1,0 +1,170 @@
+from datetime import timedelta
+
+import pytest
+from sqlalchemy import update
+
+from app import security
+from app.models import PasswordReset, RefreshToken, User, now
+from tests.conftest import STUDENT, bearer
+
+
+def login(client, identifier="ana@example.com", password="password1"):
+    return client.post("/api/auth/login", json={"identifier": identifier, "password": password})
+
+
+def refresh(client, token):
+    return client.post("/api/auth/refresh", json={"refresh_token": token})
+
+
+def test_signup_signs_you_in(client, student):
+    me = client.get("/api/me", headers=bearer(student)).json()
+    assert me["email"] == "ana@example.com"
+    assert me["username"] == "ana.cruz"
+    assert "password_hash" not in me
+
+
+@pytest.mark.parametrize("identifier", ["ANA@example.com", "ana.CRUZ"])
+def test_login_with_email_or_username(client, student, identifier):
+    assert login(client, identifier).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"age": 16},
+        {"password": "short1"},
+        {"password": "nonumbers"},
+        {"email": "nope"},
+        {"username": "has space"},
+        {"first_name": "   "},
+    ],
+)
+def test_signup_rejects_bad_details(client, change):
+    assert client.post("/api/auth/signup", json=STUDENT | change).status_code == 422
+
+
+@pytest.mark.parametrize("change", [{"email": "new@example.com"}, {"username": "someone"}])
+def test_signup_rejects_duplicates(client, student, change):
+    assert client.post("/api/auth/signup", json=STUDENT | change).status_code == 409
+
+
+def test_unknown_account_and_wrong_password_look_the_same(client, student):
+    wrong, unknown = login(client, password="wrong"), login(client, "nobody@example.com")
+    assert wrong.status_code == unknown.status_code == 401
+    assert wrong.json() == unknown.json()
+
+
+def test_login_is_limited(client, student):
+    assert [login(client, password="wrong").status_code for _ in range(6)] == [401] * 5 + [429]
+    blocked = login(client)
+    assert blocked.status_code == 429
+    assert int(blocked.headers["retry-after"]) > 0
+
+
+def test_successful_login_resets_the_limit(client, student):
+    for _ in range(3):
+        for _ in range(4):
+            assert login(client, password="wrong").status_code == 401
+        assert login(client).status_code == 200
+
+
+def test_deactivated_student_is_locked_out(client, student, db):
+    db.execute(update(User).values(is_active=False))
+    db.commit()
+    assert login(client).status_code == 401
+    assert client.get("/api/me", headers=bearer(student)).status_code == 401
+    assert refresh(client, student["refresh_token"]).status_code == 401
+
+
+def test_expired_access_token(client, student, monkeypatch):
+    monkeypatch.setattr(security, "ACCESS_TOKEN_LIFETIME", timedelta(seconds=-1))
+    tokens = refresh(client, student["refresh_token"]).json()
+    assert client.get("/api/me", headers=bearer(tokens)).status_code == 401
+
+
+def test_refresh_can_be_retried_after_losing_signal(client, student):
+    first = refresh(client, student["refresh_token"])
+    retry = refresh(client, student["refresh_token"])
+    assert first.status_code == retry.status_code == 200
+    assert client.get("/api/me", headers=bearer(retry.json())).status_code == 200
+
+
+def test_reusing_an_old_refresh_token_ends_the_login(client, student, db):
+    current = refresh(client, student["refresh_token"]).json()
+    db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.rotated_at.is_not(None))
+        .values(rotated_at=now() - timedelta(minutes=5))
+    )
+    db.commit()
+    assert refresh(client, student["refresh_token"]).status_code == 401
+    assert refresh(client, current["refresh_token"]).status_code == 401
+    assert client.get("/api/me", headers=bearer(current)).status_code == 401
+
+
+def test_logout_only_ends_this_login(client, student):
+    other_phone = login(client).json()
+    client.post("/api/auth/logout", json={"refresh_token": student["refresh_token"]})
+    assert client.get("/api/me", headers=bearer(student)).status_code == 401
+    assert client.get("/api/me", headers=bearer(other_phone)).status_code == 200
+
+
+def reset(client, code, password="newpassword2"):
+    data = {"email": "ana@example.com", "code": code, "new_password": password}
+    return client.post("/api/auth/reset-password", json=data)
+
+
+def test_password_reset(client, student, codes):
+    client.post("/api/auth/forgot-password", json={"email": "ana@example.com"})
+    assert reset(client, codes[0]).status_code == 200
+    assert login(client).status_code == 401
+    assert login(client, password="newpassword2").status_code == 200
+    assert client.get("/api/me", headers=bearer(student)).status_code == 401
+    assert reset(client, codes[0]).status_code == 400
+
+
+def test_forgot_password_never_says_who_has_an_account(client, student, codes):
+    known = client.post("/api/auth/forgot-password", json={"email": "ana@example.com"})
+    unknown = client.post("/api/auth/forgot-password", json={"email": "nobody@example.com"})
+    assert (known.status_code, known.json()) == (unknown.status_code, unknown.json())
+    assert len(codes) == 1
+
+
+def test_reset_code_stops_working_after_five_wrong_tries(client, student, codes):
+    client.post("/api/auth/forgot-password", json={"email": "ana@example.com"})
+    wrong = "000000" if codes[0] != "000000" else "111111"
+    for _ in range(5):
+        assert reset(client, wrong).status_code == 400
+    assert reset(client, codes[0]).status_code == 400
+
+
+def test_reset_code_expires(client, student, codes, db):
+    client.post("/api/auth/forgot-password", json={"email": "ana@example.com"})
+    db.execute(update(PasswordReset).values(expires_at=now() - timedelta(seconds=1)))
+    db.commit()
+    assert reset(client, codes[0]).status_code == 400
+
+
+def test_reset_emails_are_limited(client, codes):
+    data = {"email": "ana@example.com"}
+    statuses = [client.post("/api/auth/forgot-password", json=data).status_code for _ in range(4)]
+    assert statuses == [202, 202, 202, 429]
+
+
+def test_profile_update_cannot_change_protected_fields(client, student):
+    data = {"first_name": "Bea", "email": "x@example.com", "is_active": False}
+    me = client.patch("/api/me", headers=bearer(student), json=data).json()
+    assert (me["first_name"], me["email"]) == ("Bea", "ana@example.com")
+
+
+def test_delete_account(client, student, db):
+    def delete(password):
+        return client.post("/api/me/delete", headers=bearer(student), json={"password": password})
+
+    assert delete("wrong").status_code == 403
+    assert delete("password1").status_code == 204
+    assert db.query(User).count() == db.query(RefreshToken).count() == 0
+
+
+def test_api_docs_are_hidden_in_production(client):
+    assert client.get("/docs").status_code == client.get("/openapi.json").status_code == 404
