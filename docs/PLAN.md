@@ -6,6 +6,7 @@
 
 - Students use mobile only. Web is the landing page and admin.
 - Android first, shared as an APK from the landing page. iPhone comes later.
+- The mobile app starts on Expo SDK 58, the latest stable version, and is tested in Expo Go from expo.dev/go.
 - Fresh accounts. No v1 user data is migrated.
 - Admins are a separate table from students, made with `python -m app.cli create-admin`. There is no admin sign up.
 - Full redesign that keeps the logo and the green (`#4A6A3B`).
@@ -33,7 +34,7 @@ Target layout: `backend/`, `mobile/`, `web/`.
 3. **Assessment:** score by skill, map all 73 courses, explain each match.
    Done when: the same answers always give the same ranking, and every course can come out on top for some set of answers.
 4. **Mobile app:** onboarding, sign up, assessment, results, jobs, profile.
-   Done when: a new student can go from install to results on a real Android phone.
+   Done when: a new student can go from install to results on a real Android phone, in Expo Go and in the APK.
 5. **Web:** landing page at `/` with screenshots, how it works, a download button and QR code; admin at `/admin`.
    Done when: the student web pages are gone and admin needs 2FA.
 6. **Launch:** deploy, publish the APK, merge to `main`.
