@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import (
     AfterValidator,
@@ -112,6 +112,65 @@ class CategoryOut(FromDb):
     icon: str
     color: str
     courses: list[CourseOut]
+
+
+class QuestionOut(FromDb):
+    id: str
+    text: str
+
+
+class FirstPartOut(BaseModel):
+    version: int
+    questions: list[QuestionOut]
+
+
+class FieldOut(BaseModel):
+    key: str
+    name: str
+
+
+class SecondPartOut(BaseModel):
+    """When fields tie, `choices` lists them and the student picks `pick` of them.
+
+    `questions` is empty until they have.
+    """
+
+    fields: list[FieldOut]
+    choices: list[FieldOut]
+    pick: int
+    questions: list[QuestionOut]
+
+
+class AnswersIn(BaseModel):
+    """Question ids, each with an answer from 1 (not like me) to 5 (very much like me)."""
+
+    answers: Annotated[
+        dict[Annotated[str, Field(max_length=50)], Annotated[int, Field(ge=1, le=5, strict=True)]],
+        Field(max_length=100),
+    ]
+    picks: Annotated[list[Annotated[str, Field(max_length=50)]], Field(max_length=8)] = []
+
+
+class ReasonOut(BaseModel):
+    kind: Literal["strength", "enjoy", "able", "watch"]
+    text: str
+
+
+class CourseMatchOut(BaseModel):
+    code: str
+    name: str
+    field: str
+    score: int
+    level: Literal["strong", "good", "possible"]
+    reasons: list[ReasonOut]
+
+
+class AssessmentOut(FromDb):
+    id: uuid.UUID
+    created_at: datetime
+    fields: list[str]
+    close_call: bool
+    matches: list[CourseMatchOut]
 
 
 class AdminLoginIn(BaseModel):

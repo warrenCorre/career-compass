@@ -1,7 +1,8 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, ForeignKey, MetaData, String, Text
+from sqlalchemy import DateTime, ForeignKey, Index, MetaData, String, Text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -121,3 +122,19 @@ class Course(Base):
     color: Mapped[str] = mapped_column(String(20))
 
     category: Mapped[Category] = relationship(back_populates="courses")
+
+
+class Assessment(Base):
+    """One finished assessment. Older ones are kept."""
+
+    __tablename__ = "assessments"
+    __table_args__ = (Index("ix_assessments_user_id_created_at", "user_id", "created_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    version: Mapped[int]
+    answers: Mapped[dict] = mapped_column(JSONB)
+    fields: Mapped[list] = mapped_column(JSONB)
+    close_call: Mapped[bool]
+    matches: Mapped[list] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(default=now)

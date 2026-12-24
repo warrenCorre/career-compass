@@ -1,0 +1,856 @@
+{
+  "version": 1,
+  "fields": [
+    {
+      "key": "tech",
+      "category": "Technology",
+      "interest": [
+        "I'd enjoy learning how apps and websites are made.",
+        "I like finding out what computers and phones can really do."
+      ],
+      "traits": [
+        {
+          "key": "coding",
+          "label": "writing code",
+          "like": "I'd enjoy writing step-by-step instructions that make a computer do something.",
+          "can": "I'm good at finding the one small mistake that makes something not work."
+        },
+        {
+          "key": "support",
+          "label": "fixing computers and networks",
+          "like": "I'd enjoy setting up computers, Wi-Fi and software for an office.",
+          "can": "When a phone or computer has a problem, I can usually fix it."
+        },
+        {
+          "key": "data",
+          "label": "working with data",
+          "like": "I'd enjoy finding patterns in a big table of numbers.",
+          "can": "I'm good at reading charts and explaining what they show."
+        },
+        {
+          "key": "security",
+          "label": "keeping systems safe",
+          "like": "I'd enjoy finding weak spots in a system before hackers do.",
+          "can": "I'm good at spotting scams, fake links and suspicious messages."
+        },
+        {
+          "key": "systems",
+          "label": "planning how systems work",
+          "like": "I'd enjoy mapping how information should move through a school or company.",
+          "can": "I'm good at breaking a big, messy problem into clear parts."
+        },
+        {
+          "key": "creative",
+          "label": "making digital art and media",
+          "like": "I'd enjoy designing characters, screens or animations on a computer.",
+          "can": "I'm good at making digital things look nice, like posters, edits or videos."
+        },
+        {
+          "key": "logic",
+          "label": "math and logic",
+          "like": "I'd enjoy working on a hard logic puzzle until I solve it.",
+          "can": "I'm good at math problems that need several steps."
+        }
+      ],
+      "courses": {
+        "BSIT": [
+          "support",
+          "coding",
+          "systems"
+        ],
+        "BSCS": [
+          "coding",
+          "logic",
+          "systems"
+        ],
+        "BSIS": [
+          "systems",
+          "data",
+          "support"
+        ],
+        "BSDS": [
+          "data",
+          "logic",
+          "systems"
+        ],
+        "BSCyber": [
+          "security",
+          "support",
+          "logic"
+        ],
+        "BSGD": [
+          "coding",
+          "creative",
+          "logic"
+        ],
+        "BSAI": [
+          "logic",
+          "data",
+          "coding"
+        ],
+        "BSIT-Multimedia": [
+          "creative",
+          "coding",
+          "support"
+        ]
+      }
+    },
+    {
+      "key": "health",
+      "category": "Health & Medical Science",
+      "interest": [
+        "I'd like a job that helps sick or injured people get better.",
+        "I like learning how the human body works."
+      ],
+      "traits": [
+        {
+          "key": "care",
+          "label": "looking after patients",
+          "like": "I'd enjoy looking after a patient through their whole recovery.",
+          "can": "I stay calm and kind when someone is sick, hurt or upset."
+        },
+        {
+          "key": "lab",
+          "label": "laboratory testing",
+          "like": "I'd enjoy testing blood and other samples to find out what's wrong.",
+          "can": "I'm careful and exact when I follow the steps of an experiment."
+        },
+        {
+          "key": "movement",
+          "label": "helping people move again",
+          "like": "I'd enjoy teaching someone exercises so they can walk or use their hands again.",
+          "can": "I'm good at showing people how to do a movement or exercise properly."
+        },
+        {
+          "key": "medicine",
+          "label": "medicines and how they work",
+          "like": "I'd enjoy learning how different medicines work in the body.",
+          "can": "I'm good at remembering names, amounts and details without mixing them up."
+        },
+        {
+          "key": "imaging",
+          "label": "using medical machines",
+          "like": "I'd enjoy using X-ray and scanning machines to see inside the body.",
+          "can": "I learn how to use new machines and equipment quickly."
+        },
+        {
+          "key": "food",
+          "label": "food and nutrition",
+          "like": "I'd enjoy planning healthy meals for people with different needs.",
+          "can": "I know which foods are healthy and can explain why."
+        },
+        {
+          "key": "family",
+          "label": "caring for mothers, babies and families",
+          "like": "I'd enjoy helping mothers through pregnancy and birth.",
+          "can": "I'm good at earning the trust of families and making them feel at ease."
+        }
+      ],
+      "courses": {
+        "BSN": [
+          "care",
+          "medicine",
+          "family"
+        ],
+        "BSMLS": [
+          "lab",
+          "medicine",
+          "imaging"
+        ],
+        "BSPT": [
+          "movement",
+          "care",
+          "imaging"
+        ],
+        "BSPharmacy": [
+          "medicine",
+          "lab",
+          "care"
+        ],
+        "BSRadTech": [
+          "imaging",
+          "care",
+          "lab"
+        ],
+        "BSNutrition": [
+          "food",
+          "lab",
+          "family"
+        ],
+        "BSMT": [
+          "family",
+          "care",
+          "food"
+        ],
+        "BSOPT": [
+          "movement",
+          "family",
+          "care"
+        ]
+      }
+    },
+    {
+      "key": "education",
+      "category": "Education",
+      "interest": [
+        "I'd enjoy helping a class understand something new.",
+        "I can see myself being a teacher."
+      ],
+      "traits": [
+        {
+          "key": "kids",
+          "label": "teaching young children",
+          "like": "I'd enjoy teaching young children to read, write and count.",
+          "can": "I'm patient and playful with little kids."
+        },
+        {
+          "key": "teens",
+          "label": "teaching teenagers",
+          "like": "I'd enjoy teaching a high school class.",
+          "can": "I can keep people my age listening when I explain something."
+        },
+        {
+          "key": "english",
+          "label": "English and literature",
+          "like": "I'd enjoy discussing English stories, poems and essays.",
+          "can": "I'm good at English grammar and writing."
+        },
+        {
+          "key": "filipino",
+          "label": "Filipino language and literature",
+          "like": "I'd enjoy studying Filipino literature and how our language works.",
+          "can": "I'm good at writing and speaking in Filipino."
+        },
+        {
+          "key": "math",
+          "label": "mathematics",
+          "like": "I'd enjoy finding new ways to explain a math lesson.",
+          "can": "I'm good at math, and classmates ask me for help with it."
+        },
+        {
+          "key": "science",
+          "label": "science",
+          "like": "I'd enjoy doing science experiments with a class.",
+          "can": "I'm good at explaining why things happen in nature."
+        },
+        {
+          "key": "society",
+          "label": "history and society",
+          "like": "I'd enjoy teaching about history, government and current events.",
+          "can": "I'm good at remembering events and explaining why they matter."
+        },
+        {
+          "key": "mapeh",
+          "label": "music, arts and sports",
+          "like": "I'd enjoy leading music, art, dance or sports activities.",
+          "can": "I'm good at music, art, dance or a sport."
+        },
+        {
+          "key": "support",
+          "label": "helping learners with special needs",
+          "like": "I'd enjoy helping a child with a disability learn in their own way.",
+          "can": "I notice when someone is struggling, and I change how I help them."
+        }
+      ],
+      "courses": {
+        "BEED": [
+          "kids",
+          "english",
+          "math"
+        ],
+        "BSED-English": [
+          "english",
+          "teens",
+          "society"
+        ],
+        "BSED-Math": [
+          "math",
+          "teens",
+          "science"
+        ],
+        "BSED-Science": [
+          "science",
+          "teens",
+          "math"
+        ],
+        "BSED-Social": [
+          "society",
+          "teens",
+          "filipino"
+        ],
+        "BSED-Filipino": [
+          "filipino",
+          "teens",
+          "english"
+        ],
+        "BSED-MAPEH": [
+          "mapeh",
+          "teens",
+          "kids"
+        ],
+        "BECEd": [
+          "kids",
+          "mapeh",
+          "support"
+        ],
+        "BSPE": [
+          "support",
+          "kids",
+          "teens"
+        ]
+      }
+    },
+    {
+      "key": "engineering",
+      "category": "Engineering",
+      "interest": [
+        "I'd enjoy designing or building things that people use every day.",
+        "I like finding out how machines and buildings work."
+      ],
+      "traits": [
+        {
+          "key": "structures",
+          "label": "designing buildings and bridges",
+          "like": "I'd enjoy designing houses, roads or bridges.",
+          "can": "I can picture how a finished building looks from a flat plan."
+        },
+        {
+          "key": "machines",
+          "label": "building and fixing machines",
+          "like": "I'd enjoy taking an engine or machine apart to see how it works.",
+          "can": "I'm good with tools and fixing things by hand."
+        },
+        {
+          "key": "electricity",
+          "label": "electrical power",
+          "like": "I'd enjoy planning how electricity gets to homes and buildings.",
+          "can": "I understand how circuits work, like how switches and lights connect."
+        },
+        {
+          "key": "electronics",
+          "label": "electronics and gadgets",
+          "like": "I'd enjoy building a small gadget with sensors, lights or a speaker.",
+          "can": "I'm good at careful work with tiny parts."
+        },
+        {
+          "key": "process",
+          "label": "making work faster and smoother",
+          "like": "I'd enjoy finding ways for a factory to waste less time and material.",
+          "can": "I notice when something is done slowly, and I think of a better way."
+        },
+        {
+          "key": "chemistry",
+          "label": "chemistry and materials",
+          "like": "I'd enjoy turning raw materials into products like fuel, soap or food.",
+          "can": "I'm good at chemistry lessons and experiments."
+        },
+        {
+          "key": "environment",
+          "label": "protecting the environment",
+          "like": "I'd enjoy designing ways to clean water or reduce pollution.",
+          "can": "I can explain how people's actions affect nature around them."
+        },
+        {
+          "key": "control",
+          "label": "programming devices",
+          "like": "I'd enjoy writing code that controls a robot or device.",
+          "can": "I'm good at giving exact, step-by-step instructions."
+        }
+      ],
+      "courses": {
+        "BSCE": [
+          "structures",
+          "environment",
+          "process"
+        ],
+        "BSME": [
+          "machines",
+          "structures",
+          "electricity"
+        ],
+        "BSEE": [
+          "electricity",
+          "electronics",
+          "machines"
+        ],
+        "BSCpE": [
+          "control",
+          "electronics",
+          "electricity"
+        ],
+        "BSIE": [
+          "process",
+          "control",
+          "machines"
+        ],
+        "BSEEcE": [
+          "electronics",
+          "electricity",
+          "control"
+        ],
+        "BSChemE": [
+          "chemistry",
+          "process",
+          "environment"
+        ],
+        "BSEnvE": [
+          "environment",
+          "chemistry",
+          "structures"
+        ],
+        "BSMechatronics": [
+          "machines",
+          "control",
+          "electronics"
+        ]
+      }
+    },
+    {
+      "key": "arts",
+      "category": "Arts, Media, & Communication",
+      "interest": [
+        "I'd enjoy a job where I make creative things every day.",
+        "I like telling stories, through words, pictures, video or performance."
+      ],
+      "traits": [
+        {
+          "key": "speaking",
+          "label": "speaking to an audience",
+          "like": "I'd enjoy hosting a show, a podcast or a program.",
+          "can": "I speak clearly and confidently in front of people."
+        },
+        {
+          "key": "reporting",
+          "label": "finding and reporting news",
+          "like": "I'd enjoy interviewing people and reporting what really happened.",
+          "can": "I check if something is true before I share it."
+        },
+        {
+          "key": "drawing",
+          "label": "drawing and painting",
+          "like": "I'd enjoy spending hours on a drawing, painting or sculpture.",
+          "can": "I'm good at drawing or making art by hand."
+        },
+        {
+          "key": "film",
+          "label": "filming and directing",
+          "like": "I'd enjoy planning and filming scenes for a movie.",
+          "can": "I have a good eye for camera angles and shots."
+        },
+        {
+          "key": "digital",
+          "label": "editing and animation",
+          "like": "I'd enjoy making animations or visual effects.",
+          "can": "I'm good at editing photos or videos with an app."
+        },
+        {
+          "key": "acting",
+          "label": "acting and performing",
+          "like": "I'd enjoy playing a character on stage.",
+          "can": "I can show different emotions when I perform."
+        },
+        {
+          "key": "writing",
+          "label": "writing stories",
+          "like": "I'd enjoy writing stories, poems or scripts.",
+          "can": "I'm good at putting feelings and ideas into words."
+        },
+        {
+          "key": "design",
+          "label": "designing useful things",
+          "like": "I'd enjoy designing products, rooms or packages that people love to use.",
+          "can": "I notice when something is hard to use, and I think of ways to improve it."
+        }
+      ],
+      "courses": {
+        "ABComm": [
+          "speaking",
+          "writing",
+          "reporting"
+        ],
+        "ABJourn": [
+          "reporting",
+          "writing",
+          "speaking"
+        ],
+        "BFA": [
+          "drawing",
+          "design",
+          "digital"
+        ],
+        "ABFilm": [
+          "film",
+          "writing",
+          "digital"
+        ],
+        "ABMultimedia": [
+          "digital",
+          "drawing",
+          "film"
+        ],
+        "ABTheater": [
+          "acting",
+          "speaking",
+          "writing"
+        ],
+        "ABBroadcast": [
+          "speaking",
+          "film",
+          "reporting"
+        ],
+        "BDes": [
+          "design",
+          "drawing",
+          "digital"
+        ],
+        "ABCreativeWriting": [
+          "writing",
+          "acting",
+          "film"
+        ]
+      }
+    },
+    {
+      "key": "social",
+      "category": "Social Sciences",
+      "interest": [
+        "I like thinking about why people and communities act the way they do.",
+        "I'd enjoy work that studies or solves problems in society."
+      ],
+      "traits": [
+        {
+          "key": "mind",
+          "label": "understanding how people think",
+          "like": "I'd enjoy studying why people think, feel and act the way they do.",
+          "can": "Friends come to me because I listen and understand them."
+        },
+        {
+          "key": "government",
+          "label": "politics and government",
+          "like": "I'd enjoy studying how laws are made and how leaders use power.",
+          "can": "I can explain political issues in the news."
+        },
+        {
+          "key": "groups",
+          "label": "studying communities",
+          "like": "I'd enjoy finding out how money, family or religion shapes a community.",
+          "can": "I notice how people act differently in different groups."
+        },
+        {
+          "key": "culture",
+          "label": "learning about cultures",
+          "like": "I'd enjoy living with a community to learn its traditions.",
+          "can": "I'm respectful and curious with people whose customs are different from mine."
+        },
+        {
+          "key": "past",
+          "label": "studying the past",
+          "like": "I'd enjoy reading old records to work out what happened long ago.",
+          "can": "I'm good at connecting past events to what happens today."
+        },
+        {
+          "key": "economy",
+          "label": "how money moves in a country",
+          "like": "I'd enjoy studying why prices rise and why some places stay poor.",
+          "can": "I'm good at using numbers and graphs to explain a problem."
+        },
+        {
+          "key": "world",
+          "label": "relations between countries",
+          "like": "I'd enjoy working on agreements between countries.",
+          "can": "I keep up with world news and can explain what's going on."
+        },
+        {
+          "key": "ideas",
+          "label": "debating big questions",
+          "like": "I'd enjoy discussing questions like what is right and what is fair.",
+          "can": "I'm good at finding the weak point in an argument."
+        },
+        {
+          "key": "helping",
+          "label": "helping people in need",
+          "like": "I'd enjoy helping families in crisis find support.",
+          "can": "I can stay strong and helpful when someone tells me a serious problem."
+        }
+      ],
+      "courses": {
+        "ABPsych": [
+          "mind",
+          "helping",
+          "groups"
+        ],
+        "ABPolSci": [
+          "government",
+          "ideas",
+          "world"
+        ],
+        "ABSociology": [
+          "groups",
+          "mind",
+          "culture"
+        ],
+        "ABAnthro": [
+          "culture",
+          "past",
+          "groups"
+        ],
+        "ABHistory": [
+          "past",
+          "culture",
+          "government"
+        ],
+        "ABEconomics": [
+          "economy",
+          "government",
+          "world"
+        ],
+        "ABInternational": [
+          "world",
+          "government",
+          "culture"
+        ],
+        "ABPhilosophy": [
+          "ideas",
+          "mind",
+          "past"
+        ],
+        "ABSocialWork": [
+          "helping",
+          "groups",
+          "mind"
+        ]
+      }
+    },
+    {
+      "key": "hospitality",
+      "category": "Hospitality & Tourism",
+      "interest": [
+        "I'd enjoy a job where I make guests and travelers happy.",
+        "I'd like to work in hotels, travel, food or events."
+      ],
+      "traits": [
+        {
+          "key": "service",
+          "label": "taking care of guests",
+          "like": "I'd enjoy welcoming guests and making their stay special.",
+          "can": "I stay polite and friendly, even with difficult people."
+        },
+        {
+          "key": "places",
+          "label": "showing people new places",
+          "like": "I'd enjoy guiding visitors around beautiful places.",
+          "can": "I'm good at planning trips and finding my way around."
+        },
+        {
+          "key": "cooking",
+          "label": "cooking and baking",
+          "like": "I'd enjoy cooking and creating new dishes in a real kitchen.",
+          "can": "I'm good at cooking or baking, and people like what I make."
+        },
+        {
+          "key": "events",
+          "label": "planning events",
+          "like": "I'd enjoy planning a wedding, concert or big party.",
+          "can": "I'm good at keeping track of many small tasks before a deadline."
+        },
+        {
+          "key": "running",
+          "label": "running a hotel or restaurant",
+          "like": "I'd enjoy managing the staff and budget of a hotel or restaurant.",
+          "can": "I'm good at giving people tasks and making sure they get done."
+        },
+        {
+          "key": "flights",
+          "label": "airports and airlines",
+          "like": "I'd enjoy helping run an airport or airline.",
+          "can": "I follow safety rules and schedules carefully."
+        },
+        {
+          "key": "abroad",
+          "label": "languages and travel abroad",
+          "like": "I'd enjoy working with travelers from other countries.",
+          "can": "I pick up words from other languages easily."
+        },
+        {
+          "key": "fun",
+          "label": "leading games and recreation",
+          "like": "I'd enjoy running sports, camps or activities for people on vacation.",
+          "can": "I'm good at getting a group to join in and have fun."
+        }
+      ],
+      "courses": {
+        "BSHM": [
+          "service",
+          "running",
+          "events"
+        ],
+        "BST": [
+          "places",
+          "service",
+          "abroad"
+        ],
+        "BSCA": [
+          "cooking",
+          "running",
+          "service"
+        ],
+        "BSEvent": [
+          "events",
+          "service",
+          "places"
+        ],
+        "BSIntlTourism": [
+          "abroad",
+          "places",
+          "flights"
+        ],
+        "BSAviation": [
+          "flights",
+          "running",
+          "abroad"
+        ],
+        "BSHotel": [
+          "running",
+          "cooking",
+          "service"
+        ],
+        "BSTourismMgt": [
+          "places",
+          "running",
+          "events"
+        ],
+        "BSLeisure": [
+          "fun",
+          "events",
+          "service"
+        ]
+      }
+    },
+    {
+      "key": "business",
+      "category": "Business & Management",
+      "interest": [
+        "I'd enjoy helping run a company or an office.",
+        "I like learning how businesses make money."
+      ],
+      "traits": [
+        {
+          "key": "leading",
+          "label": "leading a team",
+          "like": "I'd enjoy leading a team and making the final decisions.",
+          "can": "People follow my lead when we work in a group."
+        },
+        {
+          "key": "records",
+          "label": "keeping exact financial records",
+          "like": "I'd enjoy checking financial records until every peso adds up.",
+          "can": "I'm careful with numbers and rarely make mistakes."
+        },
+        {
+          "key": "money",
+          "label": "managing and investing money",
+          "like": "I'd enjoy deciding where a company should invest its money.",
+          "can": "I'm good at saving, budgeting and planning how to use money."
+        },
+        {
+          "key": "selling",
+          "label": "marketing and selling",
+          "like": "I'd enjoy creating a campaign that makes people want a product.",
+          "can": "I'm good at convincing people to try or buy something."
+        },
+        {
+          "key": "people",
+          "label": "hiring and supporting workers",
+          "like": "I'd enjoy choosing the right people for a job and helping them grow.",
+          "can": "I'm good at settling arguments fairly."
+        },
+        {
+          "key": "operations",
+          "label": "keeping daily work on track",
+          "like": "I'd enjoy planning how products get made, stored and delivered on time.",
+          "can": "I'm good at making schedules and sticking to them."
+        },
+        {
+          "key": "starting",
+          "label": "starting a business",
+          "like": "I'd enjoy starting my own business, even if it might fail.",
+          "can": "I often see chances to earn, and I act on them."
+        },
+        {
+          "key": "law",
+          "label": "laws and contracts",
+          "like": "I'd enjoy reading contracts and laws to find what they really mean.",
+          "can": "I'm good at reading long, difficult text and remembering the details."
+        },
+        {
+          "key": "public",
+          "label": "improving public services",
+          "like": "I'd enjoy making a city or government office work better for people.",
+          "can": "I'm good at finding out what a community needs."
+        }
+      ],
+      "courses": {
+        "BSBA": [
+          "leading",
+          "operations",
+          "selling"
+        ],
+        "BSA": [
+          "records",
+          "law",
+          "money"
+        ],
+        "BSEntrep": [
+          "starting",
+          "selling",
+          "leading"
+        ],
+        "BSFM": [
+          "money",
+          "records",
+          "law"
+        ],
+        "BSMM": [
+          "selling",
+          "starting",
+          "people"
+        ],
+        "BSHRM": [
+          "people",
+          "law",
+          "leading"
+        ],
+        "BSBA-OM": [
+          "operations",
+          "leading",
+          "records"
+        ],
+        "BSBA-MM": [
+          "selling",
+          "leading",
+          "operations"
+        ],
+        "BSBA-FM": [
+          "money",
+          "leading",
+          "records"
+        ],
+        "BSBA-HR": [
+          "people",
+          "leading",
+          "operations"
+        ],
+        "BSLegalMgt": [
+          "law",
+          "leading",
+          "public"
+        ],
+        "BSPA": [
+          "public",
+          "leading",
+          "law"
+        ]
+      }
+    }
+  ]
+}
