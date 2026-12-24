@@ -77,3 +77,11 @@ export async function loadStart(): Promise<Start> {
 /** Put an answer in, or change one. */
 export const setAnswer = (answers: number[], index: number, value: number) =>
   Object.assign([...answers], { [index]: value });
+
+export const LEVELS = { strong: 'Strong match', good: 'Good match', possible: 'Possible match' };
+
+/** What a student sends to family or a counselor. The student's name and answers stay out of it. */
+export function shareText(matches: Pick<CourseMatch, 'name' | 'level'>[]) {
+  const list = matches.map((match, i) => `${i + 1}. ${match.name} (${LEVELS[match.level].toLowerCase()})`);
+  return `My college course matches from CareerCompass:\n\n${list.join('\n')}\n\nWhat do you think?`;
+}

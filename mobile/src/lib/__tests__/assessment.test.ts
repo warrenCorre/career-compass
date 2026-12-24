@@ -1,5 +1,5 @@
 import { getMe, request } from '../api';
-import { hasProgress, loadStart, submit, type Progress } from '../assessment';
+import { hasProgress, loadStart, shareText, submit, type Progress } from '../assessment';
 
 let mockSaved: string | null = null;
 jest.mock('../storage', () => ({
@@ -56,4 +56,12 @@ test('answers are kept when sending them fails, and cleared once they arrive', a
     body: { answers: { 'tech.1': 2, 'arts.1': 5, 'arts.film.can': 4 }, picks: ['arts'] },
   });
   expect(mockSaved).toBeNull();
+});
+
+test('shared matches list the courses in order, in words', () => {
+  const text = shareText([
+    { name: 'Nursing', level: 'strong' },
+    { name: 'Pharmacy', level: 'possible' },
+  ]);
+  expect(text).toContain('1. Nursing (strong match)\n2. Pharmacy (possible match)');
 });

@@ -1,13 +1,11 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Body, Button, Heading, Icon, Loading } from '@/components/ui';
-import { getLatest, type CourseMatch } from '@/lib/assessment';
+import { getLatest, LEVELS, shareText, type CourseMatch } from '@/lib/assessment';
 import { useLoad } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
-
-const LEVELS = { strong: 'Strong match', good: 'Good match', possible: 'Possible match' };
 
 export default function Results() {
   const { bottom } = useSafeAreaInsets();
@@ -44,6 +42,10 @@ export default function Results() {
             Use this as a guide, not a final answer. Talk it over with your family or your guidance
             counselor.
           </Body>
+          <Button
+            title="Share my matches"
+            onPress={() => Share.share({ message: shareText(data.matches) }).catch(() => {})}
+          />
           <Button
             title="Take it again"
             kind="outline"
