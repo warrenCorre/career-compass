@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { FormScreen } from '@/components/form-screen';
@@ -50,6 +51,7 @@ export default function Login() {
       />
       {!!problem && <Problem message={problem} />}
       <Button title="Log in" onPress={submit} busy={busy} />
+      <Button title="Forgot your password?" kind="text" onPress={() => router.push('/forgot')} />
     </FormScreen>
   );
 }

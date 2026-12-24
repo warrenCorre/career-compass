@@ -51,13 +51,17 @@ export default function RootLayout() {
           <Stack.Screen name="course/[code]" />
           <Stack.Screen name="assessment" />
           <Stack.Screen name="results" />
+          <Stack.Screen name="schools" />
+          <Stack.Screen name="aid" />
           <Stack.Screen name="account" options={{ title: 'Account' }} />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'} redirectTo="index">
           <Stack.Screen name="welcome" options={{ headerShown: false }} />
           <Stack.Screen name="login" />
           <Stack.Screen name="signup" />
+          <Stack.Screen name="forgot" />
         </Stack.Protected>
+        <Stack.Screen name="privacy" />
       </Stack>
     </>
   );

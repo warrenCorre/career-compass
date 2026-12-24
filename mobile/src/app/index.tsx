@@ -1,22 +1,23 @@
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Logo } from '@/components/logo';
-import { Body, Button, Heading, Icon, Loading } from '@/components/ui';
-import { getCategories, getMe } from '@/lib/api';
+import { Body, Button, Heading, Icon, Loading, Row } from '@/components/ui';
+import { getCategories, getMe, getSaved } from '@/lib/api';
 import { getLatest, hasProgress } from '@/lib/assessment';
 import { useLoad } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
 
 const loadHome = async () => {
-  const [me, categories, latest, started] = await Promise.all([
+  const [me, categories, latest, started, saved] = await Promise.all([
     getMe(),
     getCategories(),
     getLatest(),
     hasProgress(),
+    getSaved(),
   ]);
-  return { me, categories, best: latest?.matches[0], started };
+  return { me, categories, best: latest?.matches[0], started, saved };
 };
 
 export default function Home() {
@@ -69,6 +70,44 @@ export default function Home() {
               />
             )}
           </View>
+          {data.saved.length > 0 && (
+            <>
+              <Heading style={styles.section}>Saved courses</Heading>
+              <View style={styles.list}>
+                {data.saved.map((course, i) => (
+                  <View key={course.id} style={[styles.item, i > 0 && styles.divider]}>
+                    <Row
+                      icon="bookmark"
+                      title={course.name}
+                      detail={course.code}
+                      onPress={() =>
+                        router.push({ pathname: '/course/[code]', params: { code: course.code } })
+                      }
+                    />
+                  </View>
+                ))}
+              </View>
+            </>
+          )}
+          <Heading style={styles.section}>Plan for college</Heading>
+          <View style={styles.list}>
+            <View style={styles.item}>
+              <Row
+                icon="school"
+                title="Find a school"
+                detail="Colleges in every region, and which are free"
+                onPress={() => router.push('/schools')}
+              />
+            </View>
+            <View style={[styles.item, styles.divider]}>
+              <Row
+                icon="money"
+                title="Pay for college"
+                detail="Free tuition and scholarships"
+                onPress={() => router.push('/aid')}
+              />
+            </View>
+          </View>
           <View style={styles.intro}>
             <Heading style={styles.section}>Browse courses</Heading>
             <Body>
@@ -77,25 +116,16 @@ export default function Home() {
           </View>
           <View style={styles.list}>
             {data.categories.map((category, i) => (
-              <Link
-                key={category.id}
-                href={{ pathname: '/field/[id]', params: { id: category.id } }}
-                asChild
-              >
-                <Pressable
-                  accessibilityRole="button"
-                  style={StyleSheet.flatten([styles.row, i > 0 && styles.divider])}
-                >
-                  <View style={styles.icon}>
-                    <Icon name={category.icon} size={24} color={colors.green} />
-                  </View>
-                  <View style={styles.rowText}>
-                    <Text style={styles.name}>{category.name}</Text>
-                    <Text style={styles.count}>{category.courses.length} courses</Text>
-                  </View>
-                  <Icon name="chevron" size={22} color={colors.muted} />
-                </Pressable>
-              </Link>
+              <View key={category.id} style={[styles.item, i > 0 && styles.divider]}>
+                <Row
+                  icon={category.icon}
+                  title={category.name}
+                  detail={`${category.courses.length} courses`}
+                  onPress={() =>
+                    router.push({ pathname: '/field/[id]', params: { id: category.id } })
+                  }
+                />
+              </View>
             ))}
           </View>
         </>
@@ -128,17 +158,6 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: colors.white,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 },
+  item: { paddingHorizontal: 14 },
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
-  icon: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.greenSoft,
-  },
-  rowText: { flex: 1, gap: 2 },
-  name: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.ink },
-  count: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
 });

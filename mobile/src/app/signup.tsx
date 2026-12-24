@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { FormScreen } from '@/components/form-screen';
@@ -78,6 +79,7 @@ export default function Signup() {
       />
       {!!problem && <Problem message={problem} />}
       <Button title="Create account" onPress={submit} busy={busy} />
+      <Button title="How we use your details" kind="text" onPress={() => router.push('/privacy')} />
     </FormScreen>
   );
 }

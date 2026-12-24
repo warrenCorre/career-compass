@@ -7,6 +7,10 @@ type Schemas = components['schemas'];
 export type User = Schemas['UserOut'];
 export type Category = Schemas['CategoryOut'];
 export type CourseDetail = Schemas['CourseDetailOut'];
+export type Course = Schemas['CourseOut'];
+export type School = Schemas['SchoolOut'];
+export type Schools = Schemas['SchoolsOut'];
+export type SchoolQuery = { search: string; region: string; type?: 'state' | 'local' | 'private' };
 
 export class ApiError extends Error {
   constructor(
@@ -172,6 +176,23 @@ export async function getMe(): Promise<User> {
   return user;
 }
 
+export async function updateMe(body: Schemas['ProfileIn']): Promise<User> {
+  const user = await request<User>('/me', { method: 'PATCH', body });
+  if (session.status === 'signedIn') setSession({ status: 'signedIn', user });
+  return user;
+}
+
+export async function deleteAccount(password: string) {
+  await request('/me/delete', { method: 'POST', body: { password } });
+  await end();
+}
+
+export const askForResetCode = (email: string) =>
+  send('/auth/forgot-password', { method: 'POST', body: { email } });
+
+export const resetPassword = (body: Schemas['ResetPasswordIn']) =>
+  send('/auth/reset-password', { method: 'POST', body });
+
 let categories: Category[] | null = null;
 
 export async function getCategories(): Promise<Category[]> {
@@ -181,3 +202,18 @@ export async function getCategories(): Promise<Category[]> {
 
 export const getCourse = (code: string) =>
   request<CourseDetail>(`/courses/${encodeURIComponent(code)}`);
+
+export const getSaved = () => request<Course[]>('/me/saved');
+
+export const setSaved = (code: string, saved: boolean) =>
+  request<void>(`/me/saved/${encodeURIComponent(code)}`, { method: saved ? 'PUT' : 'DELETE' });
+
+export const getAid = () => request<Schemas['AidOut']>('/aid');
+
+export function getSchools({ search, region, type }: SchoolQuery, offset = 0): Promise<Schools> {
+  const params = [`offset=${offset}`];
+  if (search) params.push(`search=${encodeURIComponent(search)}`);
+  if (region) params.push(`region=${encodeURIComponent(region)}`);
+  if (type) params.push(`type=${type}`);
+  return request(`/schools?${params.join('&')}`);
+}
