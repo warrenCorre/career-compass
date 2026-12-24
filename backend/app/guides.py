@@ -7,6 +7,7 @@ that people under 18 are likely to use, so keep it that way.
 
 import json
 import re
+import time
 
 import httpx
 from pydantic import ValidationError
@@ -19,6 +20,7 @@ from app.models import Admin, Course, CourseGuide, now
 from app.schemas import GuideContent
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+RETRY_AFTER = (4, 10, 20)  # Seconds. Free requests are often turned away for a moment.
 
 INSTRUCTIONS = """\
 You write short course guides for senior high school students in the Philippines who are \
@@ -28,7 +30,7 @@ Use short sentences and speak to the student as "you".
 Use only the job data you are given. It describes jobs in general and comes from the United \
 States, so leave out anything that is only true there. Never add facts of your own.
 
-Do not write any numbers, not even as words. Do not mention salaries, licenses, exams, \
+Do not write any numbers, not even as words. Do not mention how much people earn, licenses, exams, \
 schools, subjects, how long the course takes, or how easy it is to get hired. The app shows \
 those separately, from official sources.
 
@@ -41,7 +43,12 @@ what a person in that job does on a normal day.
 # What only official sources may say, and what is only true in the United States.
 _NOT_ALLOWED = {
     "a number": r"\d|%|\b(percent|hundreds?|thousands?|millions?)\b",
-    "pay": r"[₱$]|\b(peso|pesos|salary|salaries|wages?|income|well-paid|high-paying)\b",
+    # Accounting and HR guides may talk about income tax or salaries, just not the student's own.
+    "how much you'd earn": (
+        r"[₱$]|\b(pesos?|(well|highly|high)[- ]pa(id|ying)|earn(s|ing)?\b(?! (trust|respect))|"
+        r"(your|high|higher|good|great|big|steady|stable|average|starting|competitive)[- ]"
+        r"(pay|salary|salaries|wages?|income))\b"
+    ),
     "a license or exam": r"\b(licen[sc]\w*|board exams?|certifi\w+)\b",
     "a promise": r"\b(guarantee\w*|always hired|easy to get hired|in demand|in-demand)\b",
     "the United States": r"\b(U\.S\.|USA|United States|Americans?|federal)\b",
@@ -50,6 +57,10 @@ _NOT_ALLOWED = {
 
 class GuideError(Exception):
     pass
+
+
+class RefusedDraft(GuideError):
+    """Gemini works, but what it wrote for this course can't be used."""
 
 
 def problems(course_code: str, content: GuideContent) -> list[str]:
@@ -72,9 +83,9 @@ def problems(course_code: str, content: GuideContent) -> list[str]:
     return found
 
 
-def _ask_gemini(prompt: str) -> str:
+def _post(prompt: str) -> httpx.Response:
     try:
-        response = httpx.post(
+        return httpx.post(
             GEMINI_URL,
             headers={"x-goog-api-key": settings.gemini_api_key.get_secret_value()},
             json={
@@ -90,8 +101,21 @@ def _ask_gemini(prompt: str) -> str:
             },
             timeout=90,
         )
+    except httpx.ReadTimeout:
+        return httpx.Response(504)  # Treated as busy, like its own 503.
     except httpx.HTTPError as error:
         raise GuideError("Could not reach Gemini. Check the connection and try again.") from error
+
+
+def _ask_gemini(prompt: str) -> str:
+    response = _post(prompt)
+    for seconds in RETRY_AFTER:
+        if response.status_code < 500:
+            break
+        time.sleep(seconds)
+        response = _post(prompt)
+    if response.status_code >= 500:
+        raise GuideError("Gemini is too busy right now. Run this again later.")
     if response.status_code == 429:
         raise GuideError("Gemini's free limit is used up for now. Run this again later.")
     if response.status_code in (401, 403):
@@ -136,7 +160,7 @@ def write_draft(db: Session, course: Course) -> CourseGuide:
             draft = db.merge(draft)
             db.commit()
             return draft
-    raise GuideError(f"Refused twice, so nothing was saved. {' '.join(found)}")
+    raise RefusedDraft(f"Refused twice, so nothing was saved. {' '.join(found)}")
 
 
 def publish(db: Session, course: Course, content: GuideContent, admin: Admin | None) -> None:

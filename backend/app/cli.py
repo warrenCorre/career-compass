@@ -88,7 +88,12 @@ def draft_guides(db: Session, codes: list[str], every: bool) -> None:
     if unknown := set(codes) - {course.code for course in courses}:
         raise ValueError(f"No course has the code {', '.join(sorted(unknown))}.")
     for course in courses:
-        print_guide(course, GuideContent.model_validate(guides.write_draft(db, course).content))
+        try:
+            draft = guides.write_draft(db, course)
+        except guides.RefusedDraft as error:
+            print(f"\n== {course.code}: {error}")
+            continue
+        print_guide(course, GuideContent.model_validate(draft.content))
 
 
 def publish_guide(db: Session, code: str) -> None:

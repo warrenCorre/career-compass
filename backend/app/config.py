@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     brevo_api_key: SecretStr = SecretStr("")
     mail_from: str = ""
     gemini_api_key: SecretStr = SecretStr("")
-    gemini_model: str = "gemini-3.8-flash"
+    gemini_model: str = "gemini-helium"
 
     @property
     def sqlalchemy_url(self) -> str:

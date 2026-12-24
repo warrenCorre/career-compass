@@ -44,7 +44,7 @@ Target layout: `backend/`, `mobile/`, `web/`.
 
 ## Still open
 
-- Course guides: try Gemini on five courses first, then the other 68. Needs the owner's key.
+- Course guides: Gemini drafted BSN, BSIT, BSCE, BEED and BSA. They wait for the owner's review before the other 68.
 - Which jobs belong to each course (`backend/app/data/course_jobs.json`) was chosen by Claude and still needs a check by the owner or a guidance counselor.
 - Data we don't have yet: schools per course (CHED blocks automatic downloads, so the owner gets the file), board exams (PRC) and pay per job (PSA).
 - Where to host the backend. The v1 Railway app no longer exists.

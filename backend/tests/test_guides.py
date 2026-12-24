@@ -101,6 +101,7 @@ def test_only_admins_can_see_drafts_or_publish(client):
     "change",
     [
         {"summary": "Nurses can earn a high salary in many hospitals around the country."},
+        {"good_fit": ["You want a steady income.", "You like helping people."]},
         {"summary": "Nursing takes 4 years, and then you can work in any hospital."},
         {"summary": "You are guaranteed a job in a hospital after finishing this course."},
         {"think_about": ["You need to pass a board exam.", "The work can be tiring."]},
@@ -113,6 +114,12 @@ def test_a_draft_with_claims_of_its_own_is_refused(db, nursing, gemini, change):
         guides.write_draft(db, nursing)
     with pytest.raises(guides.GuideError):
         guides.publish(db, nursing, GuideContent(**guide(**change)), None)
+
+
+def test_a_guide_can_talk_about_money_as_part_of_the_work():
+    text = "You check income tax records and the salaries a company pays its workers."
+    jobs = [{"code": job["code"], "text": text} for job in facts.jobs_for("BSA")]
+    assert guides.problems("BSA", GuideContent(**guide(jobs=jobs))) == []
 
 
 def test_gemini_gets_one_chance_to_fix_a_refused_draft(db, nursing, gemini):
@@ -136,4 +143,16 @@ def test_gemini_only_gets_course_and_job_data(db, nursing, gemini, student):
 def test_says_what_to_do_when_the_free_limit_is_used_up(db, nursing, gemini):
     gemini.answers = [429]
     with pytest.raises(guides.GuideError, match="free limit"):
+        guides.write_draft(db, nursing)
+
+
+def test_waits_and_tries_again_when_gemini_is_busy(db, nursing, gemini, monkeypatch):
+    waited = []
+    monkeypatch.setattr(guides.time, "sleep", waited.append)
+    gemini.answers = [503, 503, guide()]
+    assert guides.write_draft(db, nursing).content == guide()
+    assert len(waited) == 2
+
+    gemini.answers = [503] * 4
+    with pytest.raises(guides.GuideError, match="too busy"):
         guides.write_draft(db, nursing)
