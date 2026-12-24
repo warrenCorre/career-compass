@@ -27,6 +27,7 @@ The app is being rebuilt on `rebuild-v2`. Read `docs/PLAN.md` for the stack, the
 
 - The owner's Expo Go comes from https://expo.dev/go, not the Play Store, whose version lags behind. Stay on the latest stable SDK that page offers, not a beta.
 - Mobile must keep running in Expo Go, so only add native libraries that it includes. If a feature needs a development build, ask first.
+- `scripts/mobile.ps1` starts the API and Expo together, on the PC's Wi-Fi address.
 - The phone can't reach `localhost`. In development the app needs the PC's Wi-Fi address, and the API has to listen on it.
 
 ## Commits

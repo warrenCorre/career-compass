@@ -1,6 +1,6 @@
 # CareerCompass v2 plan
 
-**Current step:** 1 and 2 are done on `rebuild-v2`. Next is step 3.
+**Current step:** 1 and 2 are done on `rebuild-v2`, and so is a mobile starter (part of step 4), so that each step can be tried on a phone. Next is step 3.
 
 ## Decisions
 
@@ -33,7 +33,7 @@ Target layout: `backend/`, `mobile/`, `web/`.
    Done when: tests cover sign up, login, password reset and admin access, and migrations run on an empty database.
 3. **Assessment:** score by skill, map all 73 courses, explain each match.
    Done when: the same answers always give the same ranking, and every course can come out on top for some set of answers.
-4. **Mobile app:** onboarding, sign up, assessment, results, jobs, profile.
+4. **Mobile app** (started: welcome, sign up, login, home, course lists, log out): onboarding, forgot password, sign up, assessment, results, jobs, profile.
    Done when: a new student can go from install to results on a real Android phone, in Expo Go and in the APK.
 5. **Web:** landing page at `/` with screenshots, how it works, a download button and QR code; admin at `/admin`.
    Done when: the student web pages are gone and admin needs 2FA.
