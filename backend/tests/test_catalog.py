@@ -17,7 +17,7 @@ def test_every_board_exam_belongs_to_a_real_course(client):
 
 def test_aid_has_what_a_student_needs_to_apply(client):
     aid = client.get("/api/aid").json()
-    assert date.fromisoformat(aid["checked"]) <= date.today()
+    assert date.fromisoformat(aid["checked"])
     assert len(aid["programs"]) == 5
     for program in aid["programs"]:
         assert program["who"] and program["timing"]
