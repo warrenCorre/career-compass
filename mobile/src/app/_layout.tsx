@@ -48,6 +48,7 @@ export default function RootLayout() {
         <Stack.Protected guard={status === 'signedIn'} redirectTo="welcome">
           <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen name="field/[id]" />
+          <Stack.Screen name="course/[code]" />
           <Stack.Screen name="assessment" />
           <Stack.Screen name="results" />
           <Stack.Screen name="account" options={{ title: 'Account' }} />

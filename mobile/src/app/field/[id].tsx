@@ -1,8 +1,8 @@
-import { useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Body, Heading, Loading } from '@/components/ui';
+import { Body, Heading, Icon, Loading } from '@/components/ui';
 import { getCategories } from '@/lib/api';
 import { useLoad } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
@@ -23,10 +23,20 @@ export default function FieldScreen() {
           <Body>{category.description}</Body>
           <View>
             {category.courses.map((course) => (
-              <View key={course.id} style={styles.course}>
-                <Text style={styles.name}>{course.name}</Text>
-                <Text style={styles.code}>{course.code}</Text>
-              </View>
+              <Pressable
+                key={course.id}
+                accessibilityRole="button"
+                onPress={() =>
+                  router.push({ pathname: '/course/[code]', params: { code: course.code } })
+                }
+                style={({ pressed }) => [styles.course, pressed && styles.pressed]}
+              >
+                <View style={styles.text}>
+                  <Text style={styles.name}>{course.name}</Text>
+                  <Text style={styles.code}>{course.code}</Text>
+                </View>
+                <Icon name="chevron" size={22} color={colors.muted} />
+              </Pressable>
             ))}
           </View>
         </>
@@ -37,7 +47,16 @@ export default function FieldScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 24, paddingTop: 8, gap: 10 },
-  course: { paddingVertical: 14, gap: 2, borderBottomWidth: 1, borderBottomColor: colors.line },
+  course: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
+  pressed: { opacity: 0.6 },
+  text: { flex: 1, gap: 2 },
   name: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.ink },
   code: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
 });

@@ -6,6 +6,7 @@ import { loadToken, saveToken } from './storage';
 type Schemas = components['schemas'];
 export type User = Schemas['UserOut'];
 export type Category = Schemas['CategoryOut'];
+export type CourseDetail = Schemas['CourseDetailOut'];
 
 export class ApiError extends Error {
   constructor(
@@ -177,3 +178,6 @@ export async function getCategories(): Promise<Category[]> {
   categories ??= await request<Category[]>('/categories');
   return categories;
 }
+
+export const getCourse = (code: string) =>
+  request<CourseDetail>(`/courses/${encodeURIComponent(code)}`);
