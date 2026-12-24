@@ -8,6 +8,7 @@ os.environ["DATABASE_URL"] = os.environ.get(
 os.environ["SECRET_KEY"] = "test-only-secret-key-that-is-long-enough"
 os.environ["WEB_ORIGINS"] = "https://web.test"
 os.environ["BREVO_API_KEY"] = ""
+os.environ["GEMINI_API_KEY"] = "test-key"
 
 import pytest
 from alembic import command

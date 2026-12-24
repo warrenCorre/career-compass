@@ -138,3 +138,21 @@ class Assessment(Base):
     close_call: Mapped[bool]
     matches: Mapped[list] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class CourseGuide(Base):
+    """A course can have one guide that students see, and one draft waiting for review."""
+
+    __tablename__ = "course_guides"
+
+    course_id: Mapped[int] = mapped_column(
+        ForeignKey("courses.id", ondelete="CASCADE"), primary_key=True
+    )
+    status: Mapped[str] = mapped_column(String(10), primary_key=True)  # "draft" or "published"
+    content: Mapped[dict] = mapped_column(JSONB)
+    model: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    reviewed_at: Mapped[datetime | None]
+    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("admins.id", ondelete="SET NULL")
+    )

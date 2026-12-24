@@ -173,6 +173,60 @@ class AssessmentOut(FromDb):
     matches: list[CourseMatchOut]
 
 
+Sentence = Annotated[str, Field(min_length=10, max_length=300)]
+
+
+class GuideJob(BaseModel):
+    code: str
+    text: Annotated[str, Field(min_length=20, max_length=500)]
+
+
+class GuideContent(BaseModel):
+    summary: Annotated[str, Field(min_length=40, max_length=700)]
+    jobs: Annotated[list[GuideJob], Field(min_length=1, max_length=6)]
+    good_fit: Annotated[list[Sentence], Field(min_length=2, max_length=5)]
+    think_about: Annotated[list[Sentence], Field(min_length=2, max_length=4)]
+
+
+class JobOut(BaseModel):
+    code: str
+    title: str
+    description: str
+    tasks: list[str]
+
+
+class PayOut(BaseModel):
+    """Average monthly pay in pesos, over everyone working in the industry."""
+
+    year: int
+    industry: str | None
+    monthly: int
+    monthly_all: int
+
+
+class SourceOut(BaseModel):
+    name: str
+    publisher: str
+    url: str
+
+
+class CourseDetailOut(BaseModel):
+    code: str
+    name: str
+    field: str
+    jobs: list[JobOut]
+    pay: PayOut | None
+    guide: GuideContent | None
+    sources: list[SourceOut]
+
+
+class AdminGuideOut(BaseModel):
+    code: str
+    name: str
+    draft: GuideContent | None
+    published: GuideContent | None
+
+
 class AdminLoginIn(BaseModel):
     email: Email
     password: Password

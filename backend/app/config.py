@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     web_origins: str = ""
     brevo_api_key: SecretStr = SecretStr("")
     mail_from: str = ""
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = "gemini-3.8-flash"
 
     @property
     def sqlalchemy_url(self) -> str:
