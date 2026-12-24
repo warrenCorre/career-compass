@@ -1,6 +1,6 @@
 # CareerCompass v2 plan
 
-**Current step:** 1 to 3 are done on `rebuild-v2`, and step 4 is partly done. Next is the rest of step 4.
+**Current step:** 1 to 3 are done on `rebuild-v2`. Steps 4 and 5 are built and tested on the PC, and wait for the owner's test on a real phone and the guide reviews.
 
 ## Decisions
 
@@ -10,7 +10,7 @@
 - Fresh accounts. No v1 user data is migrated.
 - Admins are a separate table from students, made with `python -m app.cli create-admin`. There is no admin sign up.
 - Full redesign that keeps the logo and the green (`#4A6A3B`).
-- Course facts come from named sources: jobs from O*NET, pay from the Philippine Statistics Authority. If there is no real number, the app doesn't show one.
+- Course facts come from named sources: jobs from O*NET, pay from the Philippine Statistics Authority, board exams from PRC, schools from CHED's HEIDA directory, and financial aid from UniFAST, CHED and public DOST announcements. If there is no real number, the app doesn't show one.
 - Gemini (free tier) replaces Groq, and only works behind the scenes: it turns that data into course guide drafts, and a person approves each one. It never writes numbers, picks courses or receives student data. Google's terms don't allow it in apps that people under 18 are likely to use, so no student feature may call it.
 - No Redis, microservices or Kubernetes at this size.
 
@@ -36,17 +36,21 @@ Target layout: `backend/`, `mobile/`, `web/`.
 3. **Assessment** (done): score by skill, map all 73 courses, explain each match.
    Questions and each course's three main skills are in `backend/app/data/assessment.json`. Raise its `version` whenever the questions change. The skill map was written by Claude and still needs a check by the owner or a guidance counselor.
    Done when: the same answers always give the same ranking, and every course can come out on top for some set of answers.
-4. **Mobile app** (started; done so far: welcome, sign up, login, home, course lists, course pages with real jobs and pay, assessment, results, log out): onboarding, forgot password, course guides, jobs, profile.
+4. **Mobile app** (built): welcome, sign up, login, password reset, home, assessment, results, course pages with jobs, pay, guide and board exam, saved courses, school finder, ways to pay, privacy, account.
    Done when: a new student can go from install to results on a real Android phone, in Expo Go and in the APK.
-5. **Web:** landing page at `/` with screenshots, how it works, a download button and QR code; admin at `/admin`.
+5. **Web** (built): landing page at `/`, with a download button and QR code once `VITE_APK_URL` is set; `/privacy`; admin at `/admin` with an overview, guide reviews and students.
+   The site has to pass `/api` on to the backend from its own address, because the admin cookie only works there. Every other path has to open `index.html`.
    Done when: the student web pages are gone and admin needs 2FA.
 6. **Launch:** deploy, publish the APK, merge to `main`.
 
 ## Still open
 
-- Course guides: Gemini drafted BSN, BSIT, BSCE, BEED and BSA. They wait for the owner's review before the other 68.
+- Course guides: Gemini writes drafts for all 73 courses. None is published until the owner has reviewed it at `/admin/guides`.
 - Which jobs belong to each course (`backend/app/data/course_jobs.json`) was chosen by Claude and still needs a check by the owner or a guidance counselor.
-- Data we don't have yet: schools per course (CHED blocks automatic downloads, so the owner gets the file), board exams (PRC) and pay per job (PSA).
+- Which schools offer each course. CHED's scholarship site shows a public list of about 4,200 school and course pairs with a high quality rating (https://bpms.ched.gov.ph/priority-lists), but its server refuses outside programs, so the app only links to it. The owner can ask CHED for the file.
+- Pay per job (PSA only publishes it by industry in its open data).
+- `backend/app/data/aid.json` has deadlines and amounts that change every year. Check it each June and August, and update `checked`. The DOST-SEI entry comes from news about the 2027 call, because its site doesn't allow automated reading, so a person should check it.
+- The privacy text is a plain description written by Claude, not legal advice. Have someone check it against the Data Privacy Act before launch.
 - Where to host the backend. The v1 Railway app no longer exists.
 - GitHub environments and deploy secrets: wait until hosting is chosen.
 - Supabase project: needs to be created by the owner.
