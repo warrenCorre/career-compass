@@ -30,7 +30,7 @@ Target layout: `backend/`, `mobile/`, `web/`.
 
 ## Steps
 
-1. **Clean up** (done): tag `v1`, create the branch, remove private files and the default admin password.
+1. **Clean up** (done): tag `v1`, create the branch, remove private files, the default admin password and the old code.
 2. **Backend and database** (done): new FastAPI app, Postgres schema and migrations, student and admin login, rate limits, course seed data.
    Done when: tests cover sign up, login, password reset and admin access, and migrations run on an empty database.
 3. **Assessment** (done): score by skill, map all 73 courses, explain each match.
