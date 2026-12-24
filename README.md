@@ -34,6 +34,12 @@ Scan the QR code with Expo Go. The app reloads when you save a file.
 
 From the project folder, `scripts\types.ps1` updates the app's API types after the API changes.
 
+Course guides, from `backend/` with the Python in `.venv`, after adding `GEMINI_API_KEY` to `.env.local`:
+
+- `python -m app.cli draft-guides BSN BSIT` has Gemini write drafts.
+- `python -m app.cli publish-guide BSN` shows a draft and asks before students can see it.
+- `python tools/build_facts.py` updates the job and pay data.
+
 From `mobile/`: `npm test`, `npm run lint` and `npm run typecheck`.
 
 From `backend/`:
