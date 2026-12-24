@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+@import '@fontsource/bricolage-grotesque/700.css';
+@import '@fontsource/figtree/400.css';
+@import '@fontsource/figtree/600.css';
+
+@theme {
+  --font-heading: 'Bricolage Grotesque', sans-serif;
+  --font-body: 'Figtree', sans-serif;
+  --color-green: #4a6a3b;
+  --color-green-dark: #3b562f;
+  --color-green-soft: #e4ecdd;
+  --color-ink: #2a3b43;
+  --color-muted: #5c6b66;
+  --color-line: #d3dccb;
+  --color-page: #f6f8f3;
+  --color-danger: #a5342b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-page font-body text-ink;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading text-balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-green);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
