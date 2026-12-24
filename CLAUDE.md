@@ -13,7 +13,7 @@ The app is being rebuilt on `rebuild-v2`. Read `docs/PLAN.md` for the stack, the
 - Only 24 of the 73 seeded courses have skills mapped in v1.
 - v1 job search queries Adzuna's Singapore endpoint, even for Philippine locations.
 - Worth porting: the question bank and AI generation in `v1:backend/services/question_generator.py`.
-- The only settings file is `backend/.env.local`. `backend/.env.example` lists what goes in it.
+- The only settings file is `backend/.env`. `backend/.env.example` lists what goes in it.
 - The repo is public. Student data, uploads and secrets stay out of Git.
 
 ## Testing

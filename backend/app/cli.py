@@ -78,7 +78,7 @@ def print_guide(course: Course, content: GuideContent) -> None:
 
 def draft_guides(db: Session, codes: list[str], every: bool) -> None:
     if not settings.gemini_api_key.get_secret_value():
-        raise ValueError("Add your Gemini key to GEMINI_API_KEY in backend/.env.local first.")
+        raise ValueError("Add your Gemini key to GEMINI_API_KEY in backend/.env first.")
     query = select(Course).order_by(Course.id)
     if every:
         query = query.where(Course.id.not_in(select(CourseGuide.course_id)))

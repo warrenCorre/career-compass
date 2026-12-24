@@ -8,8 +8,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
-    # .env.local, because an old v1 .env may still be on disk.
-    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env.local", extra="ignore")
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
     environment: Literal["development", "production"] = "production"
     database_url: str

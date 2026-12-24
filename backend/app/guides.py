@@ -95,7 +95,7 @@ def _ask_gemini(prompt: str) -> str:
     if response.status_code == 429:
         raise GuideError("Gemini's free limit is used up for now. Run this again later.")
     if response.status_code in (401, 403):
-        raise GuideError("Gemini refused the key. Check GEMINI_API_KEY in .env.local.")
+        raise GuideError("Gemini refused the key. Check GEMINI_API_KEY in .env.")
     if not response.is_success:
         raise GuideError(f"Gemini answered with an error ({response.status_code}).")
     data = response.json()

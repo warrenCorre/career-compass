@@ -14,10 +14,10 @@ if (-not (Test-Path $python)) {
 }
 Invoke-Python -m pip install --quiet --disable-pip-version-check -r "$backend\requirements-dev.txt"
 
-if (-not (Test-Path "$backend\.env.local")) {
+if (-not (Test-Path "$backend\.env")) {
     $secret = & $python -c "import secrets; print(secrets.token_urlsafe(48))"
     $lines = (Get-Content "$backend\.env.example") -replace "^SECRET_KEY=$", "SECRET_KEY=$secret"
-    [IO.File]::WriteAllLines("$backend\.env.local", $lines)
+    [IO.File]::WriteAllLines("$backend\.env", $lines)
 }
 
 & "$PSScriptRoot\db.ps1" start
