@@ -1,0 +1,158 @@
+import json
+
+import httpx
+import pytest
+from sqlalchemy import select
+
+from app import facts, guides
+from app.models import Course
+from app.schemas import GuideContent
+from tests.test_admin import ORIGIN, login, totp  # noqa: F401
+
+CODES = [job["code"] for job in facts.jobs_for("BSN")]
+
+
+def guide(**changes):
+    return {
+        "summary": "Nursing leads to work where you look after people who are sick or hurt.",
+        "jobs": [{"code": code, "text": "You check on patients and help them."} for code in CODES],
+        "good_fit": ["You stay calm when others worry.", "You like helping people."],
+        "think_about": ["The work can be tiring.", "You will see people in pain."],
+        **changes,
+    }
+
+
+@pytest.fixture
+def nursing(db):
+    return db.scalar(select(Course).where(Course.code == "BSN"))
+
+
+@pytest.fixture
+def gemini(monkeypatch):
+    """Answers Gemini would give, in order. Holds what was sent to it."""
+
+    class Gemini:
+        answers: list = []
+        sent: list = []
+
+    fake = Gemini()
+    fake.answers, fake.sent = [], []
+
+    def post(url, **request):
+        fake.sent.append(request["json"])
+        answer = fake.answers.pop(0)
+        if isinstance(answer, int):
+            return httpx.Response(answer)
+        content = [{"type": "text", "text": json.dumps(answer)}]
+        steps = [{"type": "thought"}, {"type": "model_output", "content": content}]
+        return httpx.Response(200, json={"status": "completed", "steps": steps})
+
+    monkeypatch.setattr(guides.httpx, "post", post)
+    return fake
+
+
+def test_every_course_has_real_jobs_and_pay(client):
+    for category in client.get("/api/categories").json():
+        for course in category["courses"]:
+            detail = client.get(f"/api/courses/{course['code']}").json()
+            assert len(detail["jobs"]) >= 3, course["code"]
+            assert all(job["tasks"] for job in detail["jobs"])
+            assert 10_000 < detail["pay"]["monthly"] < 100_000
+    assert client.get("/api/courses/NOPE").status_code == 404
+
+
+def test_students_see_a_guide_only_after_an_admin_publishes_it(
+    client,
+    db,
+    nursing,
+    gemini,
+    totp,  # noqa: F811
+):
+    gemini.answers = [guide()]
+    guides.write_draft(db, nursing)
+    assert client.get("/api/courses/BSN").json()["guide"] is None
+
+    login(client, totp.now())
+    listed = {g["code"]: g for g in client.get("/api/admin/guides").json()}
+    assert listed["BSN"]["draft"] == guide()
+
+    edited = guide(good_fit=["You like working in a team.", "You like helping people."])
+    path = "/api/admin/guides/BSN/published"
+    assert client.put(path, json=edited, headers=ORIGIN).status_code == 204
+    assert client.get("/api/courses/BSN").json()["guide"] == edited
+
+    # A newer draft doesn't replace what students see.
+    gemini.answers = [guide()]
+    guides.write_draft(db, nursing)
+    assert client.get("/api/courses/BSN").json()["guide"] == edited
+
+    assert client.delete(path, headers=ORIGIN).status_code == 204
+    assert client.get("/api/courses/BSN").json()["guide"] is None
+
+
+def test_only_admins_can_see_drafts_or_publish(client):
+    assert client.get("/api/admin/guides").status_code == 401
+    path = "/api/admin/guides/BSN/published"
+    assert client.put(path, json=guide(), headers=ORIGIN).status_code == 401
+    assert client.delete(path, headers=ORIGIN).status_code == 401
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"summary": "Nurses can earn a high salary in many hospitals around the country."},
+        {"good_fit": ["You want a steady income.", "You like helping people."]},
+        {"summary": "Nursing takes 4 years, and then you can work in any hospital."},
+        {"summary": "You are guaranteed a job in a hospital after finishing this course."},
+        {"think_about": ["You need to pass a board exam.", "The work can be tiring."]},
+        {"jobs": [{"code": "29-1215.00", "text": "You treat patients as a family doctor."}]},
+    ],
+)
+def test_a_draft_with_claims_of_its_own_is_refused(db, nursing, gemini, change):
+    gemini.answers = [guide(**change), guide(**change)]
+    with pytest.raises(guides.GuideError, match="Refused twice"):
+        guides.write_draft(db, nursing)
+    with pytest.raises(guides.GuideError):
+        guides.publish(db, nursing, GuideContent(**guide(**change)), None)
+
+
+def test_a_guide_can_talk_about_money_as_part_of_the_work():
+    text = "You check income tax records and the salaries a company pays its workers."
+    jobs = [{"code": job["code"], "text": text} for job in facts.jobs_for("BSA")]
+    assert guides.problems("BSA", GuideContent(**guide(jobs=jobs))) == []
+
+
+def test_gemini_gets_one_chance_to_fix_a_refused_draft(db, nursing, gemini):
+    gemini.answers = [
+        guide(summary="Nurses work 12 hours at a time to look after people."),
+        guide(),
+    ]
+    assert guides.write_draft(db, nursing).content == guide()
+    assert '"12"' not in gemini.sent[0]["input"]
+    assert "a number" in gemini.sent[1]["input"]
+
+
+def test_gemini_only_gets_course_and_job_data(db, nursing, gemini, student):
+    gemini.answers = [guide()]
+    guides.write_draft(db, nursing)
+    sent = json.loads(gemini.sent[0]["input"])
+    assert sent == {"course": nursing.name, "jobs": facts.jobs_for("BSN")}
+    assert gemini.sent[0]["store"] is False
+
+
+def test_says_what_to_do_when_the_free_limit_is_used_up(db, nursing, gemini):
+    gemini.answers = [429]
+    with pytest.raises(guides.GuideError, match="free limit"):
+        guides.write_draft(db, nursing)
+
+
+def test_waits_and_tries_again_when_gemini_is_busy(db, nursing, gemini, monkeypatch):
+    waited = []
+    monkeypatch.setattr(guides.time, "sleep", waited.append)
+    gemini.answers = [503, 503, guide()]
+    assert guides.write_draft(db, nursing).content == guide()
+    assert len(waited) == 2
+
+    gemini.answers = [503] * 4
+    with pytest.raises(guides.GuideError, match="too busy"):
+        guides.write_draft(db, nursing)

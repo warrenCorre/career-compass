@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Body, Button, Heading, Icon, Loading } from '@/components/ui';
@@ -72,6 +72,18 @@ function Match({ match, place }: { match: CourseMatch; place: number }) {
           <Text style={[styles.reasonText, { color: ink }]}>{text}</Text>
         </View>
       ))}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`See jobs and pay for ${match.name}`}
+        hitSlop={8}
+        onPress={() => router.push({ pathname: '/course/[code]', params: { code: match.code } })}
+        style={({ pressed }) => [styles.more, pressed && styles.pressed]}
+      >
+        <Text style={[styles.moreText, { color: best ? colors.white : colors.green }]}>
+          See jobs and pay
+        </Text>
+        <Icon name="chevron" size={20} color={best ? colors.white : colors.green} />
+      </Pressable>
     </View>
   );
 }
@@ -88,6 +100,9 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24 },
   bestName: { fontFamily: fonts.heading, fontSize: 24, lineHeight: 30 },
   field: { fontFamily: fonts.body, fontSize: 14, marginBottom: 4 },
+  more: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingTop: 8 },
+  moreText: { fontFamily: fonts.bold, fontSize: 15 },
+  pressed: { opacity: 0.6 },
   reason: { flexDirection: 'row', gap: 8 },
   reasonText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 21 },
 });

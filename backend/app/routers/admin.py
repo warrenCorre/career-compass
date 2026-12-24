@@ -1,14 +1,21 @@
 from datetime import timedelta
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response, status
 from sqlalchemy import delete, func, or_, select
 
-from app import limits
+from app import guides, limits
 from app.db import Db
 from app.deps import ADMIN_COOKIE, ClientIp, CurrentAdmin, check_origin, current_admin
-from app.models import Admin, AdminSession, User, now
-from app.schemas import AdminLoginIn, AdminOut, AdminUserOut, AdminUsersOut
+from app.models import Admin, AdminSession, Course, CourseGuide, User, now
+from app.schemas import (
+    AdminGuideOut,
+    AdminLoginIn,
+    AdminOut,
+    AdminUserOut,
+    AdminUsersOut,
+    GuideContent,
+)
 from app.security import hash_token, match_totp, new_token, verify_password
 
 SESSION_LIFETIME = timedelta(hours=8)
@@ -98,3 +105,50 @@ def list_users(
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     users = db.scalars(query.order_by(User.created_at.desc(), User.id).limit(limit).offset(offset))
     return AdminUsersOut(total=total, users=[AdminUserOut.model_validate(u) for u in users])
+
+
+def find_course(code: str, db: Db) -> Course:
+    course = db.scalar(select(Course).where(Course.code == code))
+    if not course:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no course with that code.")
+    return course
+
+
+@router.get("/guides")
+def list_guides(db: Db) -> list[AdminGuideOut]:
+    saved = {(g.course_id, g.status): g.content for g in db.scalars(select(CourseGuide))}
+    return [
+        AdminGuideOut(
+            code=course.code,
+            name=course.name,
+            draft=saved.get((course.id, "draft")),
+            published=saved.get((course.id, "published")),
+        )
+        for course in db.scalars(select(Course).order_by(Course.category_id, Course.name))
+    ]
+
+
+@router.put("/guides/{code}/published", status_code=status.HTTP_204_NO_CONTENT)
+def publish_guide(
+    content: GuideContent,
+    course: Annotated[Course, Depends(find_course)],
+    admin: CurrentAdmin,
+    db: Db,
+) -> None:
+    """Show this text to students. The admin may have edited the draft first."""
+    try:
+        guides.publish(db, course, content, admin)
+    except guides.GuideError as error:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
+
+
+@router.delete("/guides/{code}/{which}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_guide(
+    which: Literal["draft", "published"],
+    course: Annotated[Course, Depends(find_course)],
+    db: Db,
+) -> None:
+    db.execute(
+        delete(CourseGuide).where(CourseGuide.course_id == course.id, CourseGuide.status == which)
+    )
+    db.commit()

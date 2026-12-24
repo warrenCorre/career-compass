@@ -158,6 +158,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/courses/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Course */
+        get: operations["get_course_api_courses__code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/assessment/questions": {
         parameters: {
             query?: never;
@@ -281,6 +298,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/guides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Guides */
+        get: operations["list_guides_api_admin_guides_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/guides/{code}/published": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Publish Guide
+         * @description Show this text to students. The admin may have edited the draft first.
+         */
+        put: operations["publish_guide_api_admin_guides__code__published_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/guides/{code}/{which}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Guide */
+        delete: operations["remove_guide_api_admin_guides__code___which__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -302,6 +373,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminGuideOut */
+        AdminGuideOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            draft: components["schemas"]["GuideContent"] | null;
+            published: components["schemas"]["GuideContent"] | null;
+        };
         /** AdminLoginIn */
         AdminLoginIn: {
             /**
@@ -407,6 +487,21 @@ export interface components {
             /** Courses */
             courses: components["schemas"]["CourseOut"][];
         };
+        /** CourseDetailOut */
+        CourseDetailOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Field */
+            field: string;
+            /** Jobs */
+            jobs: components["schemas"]["JobOut"][];
+            pay: components["schemas"]["PayOut"] | null;
+            guide: components["schemas"]["GuideContent"] | null;
+            /** Sources */
+            sources: components["schemas"]["SourceOut"][];
+        };
         /** CourseMatchOut */
         CourseMatchOut: {
             /** Code */
@@ -465,10 +560,39 @@ export interface components {
              */
             email: string;
         };
+        /** GuideContent */
+        GuideContent: {
+            /** Summary */
+            summary: string;
+            /** Jobs */
+            jobs: components["schemas"]["GuideJob"][];
+            /** Good Fit */
+            good_fit: string[];
+            /** Think About */
+            think_about: string[];
+        };
+        /** GuideJob */
+        GuideJob: {
+            /** Code */
+            code: string;
+            /** Text */
+            text: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** JobOut */
+        JobOut: {
+            /** Code */
+            code: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Tasks */
+            tasks: string[];
         };
         /** LoginIn */
         LoginIn: {
@@ -481,6 +605,20 @@ export interface components {
         Message: {
             /** Message */
             message: string;
+        };
+        /**
+         * PayOut
+         * @description Average monthly pay in pesos, over everyone working in the industry.
+         */
+        PayOut: {
+            /** Year */
+            year: number;
+            /** Industry */
+            industry: string | null;
+            /** Monthly */
+            monthly: number;
+            /** Monthly All */
+            monthly_all: number;
         };
         /** ProfileIn */
         ProfileIn: {
@@ -566,6 +704,15 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** SourceOut */
+        SourceOut: {
+            /** Name */
+            name: string;
+            /** Publisher */
+            publisher: string;
+            /** Url */
+            url: string;
         };
         /** TokensOut */
         TokensOut: {
@@ -919,6 +1066,37 @@ export interface operations {
             };
         };
     };
+    get_course_api_courses__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_first_part_api_assessment_questions_get: {
         parameters: {
             query?: never;
@@ -1141,6 +1319,104 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AdminUsersOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_guides_api_admin_guides_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                "__Host-careercompass_admin"?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminGuideOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_guide_api_admin_guides__code__published_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: {
+                "__Host-careercompass_admin"?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuideContent"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_guide_api_admin_guides__code___which__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                which: "draft" | "published";
+                code: string;
+            };
+            cookie?: {
+                "__Host-careercompass_admin"?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

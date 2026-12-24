@@ -18,7 +18,7 @@ powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
 
 The API runs at http://localhost:8000 and its docs are at http://localhost:8000/docs.
 
-Setup makes a separate Postgres in `.local/`, on port 5433, and private settings in `backend/.env.local`. Neither goes to GitHub. To stop the database, run `scripts\db.ps1 stop`.
+Setup makes a separate Postgres in `.local/`, on port 5433, and private settings in `backend/.env`. Neither goes to GitHub. To stop the database, run `scripts\db.ps1 stop`.
 
 ## Try the app on your phone
 
@@ -33,6 +33,12 @@ Scan the QR code with Expo Go. The app reloads when you save a file.
 ## Everyday commands
 
 From the project folder, `scripts\types.ps1` updates the app's API types after the API changes.
+
+Course guides, from `backend/` with the Python in `.venv`, after adding `GEMINI_API_KEY` to `.env`:
+
+- `python -m app.cli draft-guides BSN BSIT` has Gemini write drafts.
+- `python -m app.cli publish-guide BSN` shows a draft and asks before students can see it.
+- `python tools/build_facts.py` updates the job and pay data.
 
 From `mobile/`: `npm test`, `npm run lint` and `npm run typecheck`.
 

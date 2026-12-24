@@ -1,0 +1,1467 @@
+{
+ "BSIT": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "15-1211.00",
+    "title": "Computer Systems Analysts"
+   },
+   {
+    "code": "15-1244.00",
+    "title": "Network and Computer Systems Administrators"
+   },
+   {
+    "code": "15-1254.00",
+    "title": "Web Developers"
+   },
+   {
+    "code": "15-1232.00",
+    "title": "Computer User Support Specialists"
+   }
+  ]
+ },
+ "BSCS": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "15-1252.00",
+    "title": "Software Developers"
+   },
+   {
+    "code": "15-1251.00",
+    "title": "Computer Programmers"
+   },
+   {
+    "code": "15-1299.08",
+    "title": "Computer Systems Engineers/Architects"
+   },
+   {
+    "code": "15-1221.00",
+    "title": "Computer and Information Research Scientists"
+   }
+  ]
+ },
+ "BSIS": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "15-1211.00",
+    "title": "Computer Systems Analysts"
+   },
+   {
+    "code": "15-1242.00",
+    "title": "Database Administrators"
+   },
+   {
+    "code": "15-1299.09",
+    "title": "Information Technology Project Managers"
+   },
+   {
+    "code": "15-2051.01",
+    "title": "Business Intelligence Analysts"
+   }
+  ]
+ },
+ "BSDS": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "15-2051.00",
+    "title": "Data Scientists"
+   },
+   {
+    "code": "15-2051.01",
+    "title": "Business Intelligence Analysts"
+   },
+   {
+    "code": "15-2041.00",
+    "title": "Statisticians"
+   },
+   {
+    "code": "15-1243.00",
+    "title": "Database Architects"
+   }
+  ]
+ },
+ "BSCyber": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "15-1212.00",
+    "title": "Information Security Analysts"
+   },
+   {
+    "code": "15-1299.04",
+    "title": "Penetration Testers"
+   },
+   {
+    "code": "15-1299.06",
+    "title": "Digital Forensics Analysts"
+   },
+   {
+    "code": "15-1299.05",
+    "title": "Information Security Engineers"
+   }
+  ]
+ },
+ "BSGD": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "15-1255.01",
+    "title": "Video Game Designers"
+   },
+   {
+    "code": "15-1252.00",
+    "title": "Software Developers"
+   },
+   {
+    "code": "27-1014.00",
+    "title": "Special Effects Artists and Animators"
+   },
+   {
+    "code": "15-1253.00",
+    "title": "Software Quality Assurance Analysts and Testers"
+   }
+  ]
+ },
+ "BSAI": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "15-2051.00",
+    "title": "Data Scientists"
+   },
+   {
+    "code": "15-1252.00",
+    "title": "Software Developers"
+   },
+   {
+    "code": "15-1221.00",
+    "title": "Computer and Information Research Scientists"
+   },
+   {
+    "code": "17-2199.08",
+    "title": "Robotics Engineers"
+   }
+  ]
+ },
+ "BSIT-Multimedia": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "15-1255.00",
+    "title": "Web and Digital Interface Designers"
+   },
+   {
+    "code": "27-1014.00",
+    "title": "Special Effects Artists and Animators"
+   },
+   {
+    "code": "27-1024.00",
+    "title": "Graphic Designers"
+   },
+   {
+    "code": "15-1254.00",
+    "title": "Web Developers"
+   }
+  ]
+ },
+ "BSN": {
+  "industry": "Human Health and Social Work Activities except Public Health Activities",
+  "jobs": [
+   {
+    "code": "29-1141.00",
+    "title": "Registered Nurses"
+   },
+   {
+    "code": "29-1141.03",
+    "title": "Critical Care Nurses"
+   },
+   {
+    "code": "29-1141.01",
+    "title": "Acute Care Nurses"
+   }
+  ]
+ },
+ "BSMLS": {
+  "industry": "Human Health and Social Work Activities except Public Health Activities",
+  "jobs": [
+   {
+    "code": "29-2011.00",
+    "title": "Medical and Clinical Laboratory Technologists"
+   },
+   {
+    "code": "29-2011.01",
+    "title": "Cytogenetic Technologists"
+   },
+   {
+    "code": "29-2011.04",
+    "title": "Histotechnologists"
+   },
+   {
+    "code": "29-2011.02",
+    "title": "Cytotechnologists"
+   }
+  ]
+ },
+ "BSPT": {
+  "industry": "Human Health and Social Work Activities except Public Health Activities",
+  "jobs": [
+   {
+    "code": "29-1123.00",
+    "title": "Physical Therapists"
+   },
+   {
+    "code": "29-1128.00",
+    "title": "Exercise Physiologists"
+   },
+   {
+    "code": "29-9091.00",
+    "title": "Athletic Trainers"
+   }
+  ]
+ },
+ "BSPharmacy": {
+  "industry": "Human Health and Social Work Activities except Public Health Activities",
+  "jobs": [
+   {
+    "code": "29-1051.00",
+    "title": "Pharmacists"
+   },
+   {
+    "code": "11-9121.01",
+    "title": "Clinical Research Coordinators"
+   },
+   {
+    "code": "19-4099.01",
+    "title": "Quality Control Analysts"
+   }
+  ]
+ },
+ "BSRadTech": {
+  "industry": "Human Health and Social Work Activities except Public Health Activities",
+  "jobs": [
+   {
+    "code": "29-2034.00",
+    "title": "Radiologic Technologists and Technicians"
+   },
+   {
+    "code": "29-2035.00",
+    "title": "Magnetic Resonance Imaging Technologists"
+   },
+   {
+    "code": "29-2032.00",
+    "title": "Diagnostic Medical Sonographers"
+   },
+   {
+    "code": "29-1124.00",
+    "title": "Radiation Therapists"
+   }
+  ]
+ },
+ "BSNutrition": {
+  "industry": "Human Health and Social Work Activities except Public Health Activities",
+  "jobs": [
+   {
+    "code": "29-1031.00",
+    "title": "Dietitians and Nutritionists"
+   },
+   {
+    "code": "11-9051.00",
+    "title": "Food Service Managers"
+   },
+   {
+    "code": "21-1091.00",
+    "title": "Health Education Specialists"
+   }
+  ]
+ },
+ "BSMT": {
+  "industry": "Human Health and Social Work Activities except Public Health Activities",
+  "jobs": [
+   {
+    "code": "29-9099.01",
+    "title": "Midwives"
+   },
+   {
+    "code": "21-1094.00",
+    "title": "Community Health Workers"
+   },
+   {
+    "code": "21-1091.00",
+    "title": "Health Education Specialists"
+   }
+  ]
+ },
+ "BSOPT": {
+  "industry": "Human Health and Social Work Activities except Public Health Activities",
+  "jobs": [
+   {
+    "code": "29-1122.00",
+    "title": "Occupational Therapists"
+   },
+   {
+    "code": "29-1122.01",
+    "title": "Low Vision Therapists, Orientation and Mobility Specialists, and Vision Rehabilitation Therapists"
+   },
+   {
+    "code": "29-1125.00",
+    "title": "Recreational Therapists"
+   }
+  ]
+ },
+ "BEED": {
+  "industry": "Education except Public Education",
+  "jobs": [
+   {
+    "code": "25-2021.00",
+    "title": "Elementary School Teachers, Except Special Education"
+   },
+   {
+    "code": "25-3041.00",
+    "title": "Tutors"
+   },
+   {
+    "code": "25-9031.00",
+    "title": "Instructional Coordinators"
+   }
+  ]
+ },
+ "BSED-English": {
+  "industry": "Education except Public Education",
+  "jobs": [
+   {
+    "code": "25-2031.00",
+    "title": "Secondary School Teachers, Except Special and Career/Technical Education"
+   },
+   {
+    "code": "27-3041.00",
+    "title": "Editors"
+   },
+   {
+    "code": "25-3041.00",
+    "title": "Tutors"
+   }
+  ]
+ },
+ "BSED-Math": {
+  "industry": "Education except Public Education",
+  "jobs": [
+   {
+    "code": "25-2031.00",
+    "title": "Secondary School Teachers, Except Special and Career/Technical Education"
+   },
+   {
+    "code": "25-3041.00",
+    "title": "Tutors"
+   },
+   {
+    "code": "25-9031.00",
+    "title": "Instructional Coordinators"
+   }
+  ]
+ },
+ "BSED-Science": {
+  "industry": "Education except Public Education",
+  "jobs": [
+   {
+    "code": "25-2031.00",
+    "title": "Secondary School Teachers, Except Special and Career/Technical Education"
+   },
+   {
+    "code": "25-3041.00",
+    "title": "Tutors"
+   },
+   {
+    "code": "25-9031.00",
+    "title": "Instructional Coordinators"
+   }
+  ]
+ },
+ "BSED-Social": {
+  "industry": "Education except Public Education",
+  "jobs": [
+   {
+    "code": "25-2031.00",
+    "title": "Secondary School Teachers, Except Special and Career/Technical Education"
+   },
+   {
+    "code": "25-9031.00",
+    "title": "Instructional Coordinators"
+   },
+   {
+    "code": "25-4013.00",
+    "title": "Museum Technicians and Conservators"
+   }
+  ]
+ },
+ "BSED-Filipino": {
+  "industry": "Education except Public Education",
+  "jobs": [
+   {
+    "code": "25-2031.00",
+    "title": "Secondary School Teachers, Except Special and Career/Technical Education"
+   },
+   {
+    "code": "27-3091.00",
+    "title": "Interpreters and Translators"
+   },
+   {
+    "code": "27-3041.00",
+    "title": "Editors"
+   }
+  ]
+ },
+ "BSED-MAPEH": {
+  "industry": "Education except Public Education",
+  "jobs": [
+   {
+    "code": "25-2031.00",
+    "title": "Secondary School Teachers, Except Special and Career/Technical Education"
+   },
+   {
+    "code": "27-2022.00",
+    "title": "Coaches and Scouts"
+   },
+   {
+    "code": "39-9031.00",
+    "title": "Exercise Trainers and Group Fitness Instructors"
+   }
+  ]
+ },
+ "BECEd": {
+  "industry": "Education except Public Education",
+  "jobs": [
+   {
+    "code": "25-2011.00",
+    "title": "Preschool Teachers, Except Special Education"
+   },
+   {
+    "code": "25-2012.00",
+    "title": "Kindergarten Teachers, Except Special Education"
+   },
+   {
+    "code": "11-9031.00",
+    "title": "Education and Childcare Administrators, Preschool and Daycare"
+   }
+  ]
+ },
+ "BSPE": {
+  "industry": "Education except Public Education",
+  "jobs": [
+   {
+    "code": "25-2056.00",
+    "title": "Special Education Teachers, Elementary School"
+   },
+   {
+    "code": "25-2058.00",
+    "title": "Special Education Teachers, Secondary School"
+   },
+   {
+    "code": "25-9043.00",
+    "title": "Teaching Assistants, Special Education"
+   }
+  ]
+ },
+ "BSCE": {
+  "industry": "Construction",
+  "jobs": [
+   {
+    "code": "17-2051.00",
+    "title": "Civil Engineers"
+   },
+   {
+    "code": "17-2051.01",
+    "title": "Transportation Engineers"
+   },
+   {
+    "code": "11-9021.00",
+    "title": "Construction Managers"
+   },
+   {
+    "code": "17-2051.02",
+    "title": "Water/Wastewater Engineers"
+   }
+  ]
+ },
+ "BSME": {
+  "industry": "Manufacturing",
+  "jobs": [
+   {
+    "code": "17-2141.00",
+    "title": "Mechanical Engineers"
+   },
+   {
+    "code": "17-2141.02",
+    "title": "Automotive Engineers"
+   },
+   {
+    "code": "49-9041.00",
+    "title": "Industrial Machinery Mechanics"
+   },
+   {
+    "code": "17-2199.03",
+    "title": "Energy Engineers, Except Wind and Solar"
+   }
+  ]
+ },
+ "BSEE": {
+  "industry": "Electricity, Gas, Steam, and Air Conditioning Supply",
+  "jobs": [
+   {
+    "code": "17-2071.00",
+    "title": "Electrical Engineers"
+   },
+   {
+    "code": "17-2199.11",
+    "title": "Solar Energy Systems Engineers"
+   },
+   {
+    "code": "17-3023.00",
+    "title": "Electrical and Electronic Engineering Technologists and Technicians"
+   },
+   {
+    "code": "17-2199.03",
+    "title": "Energy Engineers, Except Wind and Solar"
+   }
+  ]
+ },
+ "BSCpE": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "17-2061.00",
+    "title": "Computer Hardware Engineers"
+   },
+   {
+    "code": "15-1252.00",
+    "title": "Software Developers"
+   },
+   {
+    "code": "15-1241.00",
+    "title": "Computer Network Architects"
+   },
+   {
+    "code": "15-1299.08",
+    "title": "Computer Systems Engineers/Architects"
+   }
+  ]
+ },
+ "BSIE": {
+  "industry": "Manufacturing",
+  "jobs": [
+   {
+    "code": "17-2112.00",
+    "title": "Industrial Engineers"
+   },
+   {
+    "code": "13-1081.01",
+    "title": "Logistics Engineers"
+   },
+   {
+    "code": "11-3051.00",
+    "title": "Industrial Production Managers"
+   },
+   {
+    "code": "11-3051.01",
+    "title": "Quality Control Systems Managers"
+   }
+  ]
+ },
+ "BSEEcE": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "17-2072.00",
+    "title": "Electronics Engineers, Except Computer"
+   },
+   {
+    "code": "15-1241.01",
+    "title": "Telecommunications Engineering Specialists"
+   },
+   {
+    "code": "17-2072.01",
+    "title": "Radio Frequency Identification Device Specialists"
+   },
+   {
+    "code": "17-3023.00",
+    "title": "Electrical and Electronic Engineering Technologists and Technicians"
+   }
+  ]
+ },
+ "BSChemE": {
+  "industry": "Manufacturing",
+  "jobs": [
+   {
+    "code": "17-2041.00",
+    "title": "Chemical Engineers"
+   },
+   {
+    "code": "17-2131.00",
+    "title": "Materials Engineers"
+   },
+   {
+    "code": "19-1012.00",
+    "title": "Food Scientists and Technologists"
+   },
+   {
+    "code": "11-3051.01",
+    "title": "Quality Control Systems Managers"
+   }
+  ]
+ },
+ "BSEnvE": {
+  "industry": "Water Supply; Sewerage, Waste Management and Remediation Activities",
+  "jobs": [
+   {
+    "code": "17-2081.00",
+    "title": "Environmental Engineers"
+   },
+   {
+    "code": "17-2051.02",
+    "title": "Water/Wastewater Engineers"
+   },
+   {
+    "code": "13-1041.01",
+    "title": "Environmental Compliance Inspectors"
+   },
+   {
+    "code": "19-2041.00",
+    "title": "Environmental Scientists and Specialists, Including Health"
+   }
+  ]
+ },
+ "BSMechatronics": {
+  "industry": "Manufacturing",
+  "jobs": [
+   {
+    "code": "17-2199.05",
+    "title": "Mechatronics Engineers"
+   },
+   {
+    "code": "17-2199.08",
+    "title": "Robotics Engineers"
+   },
+   {
+    "code": "17-3024.01",
+    "title": "Robotics Technicians"
+   },
+   {
+    "code": "17-3024.00",
+    "title": "Electro-Mechanical and Mechatronics Technologists and Technicians"
+   }
+  ]
+ },
+ "ABComm": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "27-3031.00",
+    "title": "Public Relations Specialists"
+   },
+   {
+    "code": "27-3011.00",
+    "title": "Broadcast Announcers and Radio Disc Jockeys"
+   },
+   {
+    "code": "27-3043.00",
+    "title": "Writers and Authors"
+   },
+   {
+    "code": "11-2032.00",
+    "title": "Public Relations Managers"
+   }
+  ]
+ },
+ "ABJourn": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "27-3023.00",
+    "title": "News Analysts, Reporters, and Journalists"
+   },
+   {
+    "code": "27-3041.00",
+    "title": "Editors"
+   },
+   {
+    "code": "27-3043.00",
+    "title": "Writers and Authors"
+   }
+  ]
+ },
+ "BFA": {
+  "industry": "Arts, Entertainment, and Recreation",
+  "jobs": [
+   {
+    "code": "27-1013.00",
+    "title": "Fine Artists, Including Painters, Sculptors, and Illustrators"
+   },
+   {
+    "code": "27-1011.00",
+    "title": "Art Directors"
+   },
+   {
+    "code": "27-1012.00",
+    "title": "Craft Artists"
+   },
+   {
+    "code": "27-1024.00",
+    "title": "Graphic Designers"
+   }
+  ]
+ },
+ "ABFilm": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "27-2012.03",
+    "title": "Media Programming Directors"
+   },
+   {
+    "code": "27-4032.00",
+    "title": "Film and Video Editors"
+   },
+   {
+    "code": "27-4031.00",
+    "title": "Camera Operators, Television, Video, and Film"
+   },
+   {
+    "code": "27-2012.00",
+    "title": "Producers and Directors"
+   }
+  ]
+ },
+ "ABMultimedia": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "27-1014.00",
+    "title": "Special Effects Artists and Animators"
+   },
+   {
+    "code": "27-1024.00",
+    "title": "Graphic Designers"
+   },
+   {
+    "code": "15-1255.00",
+    "title": "Web and Digital Interface Designers"
+   },
+   {
+    "code": "27-4032.00",
+    "title": "Film and Video Editors"
+   }
+  ]
+ },
+ "ABTheater": {
+  "industry": "Arts, Entertainment, and Recreation",
+  "jobs": [
+   {
+    "code": "27-2011.00",
+    "title": "Actors"
+   },
+   {
+    "code": "27-2012.00",
+    "title": "Producers and Directors"
+   },
+   {
+    "code": "27-1027.00",
+    "title": "Set and Exhibit Designers"
+   },
+   {
+    "code": "39-3092.00",
+    "title": "Costume Attendants"
+   }
+  ]
+ },
+ "ABBroadcast": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "27-3011.00",
+    "title": "Broadcast Announcers and Radio Disc Jockeys"
+   },
+   {
+    "code": "27-4012.00",
+    "title": "Broadcast Technicians"
+   },
+   {
+    "code": "27-3023.00",
+    "title": "News Analysts, Reporters, and Journalists"
+   },
+   {
+    "code": "27-2012.03",
+    "title": "Media Programming Directors"
+   }
+  ]
+ },
+ "BDes": {
+  "industry": "Professional, Scientific, and Technical Activities",
+  "jobs": [
+   {
+    "code": "27-1021.00",
+    "title": "Commercial and Industrial Designers"
+   },
+   {
+    "code": "27-1025.00",
+    "title": "Interior Designers"
+   },
+   {
+    "code": "27-1024.00",
+    "title": "Graphic Designers"
+   },
+   {
+    "code": "15-1255.00",
+    "title": "Web and Digital Interface Designers"
+   }
+  ]
+ },
+ "ABCreativeWriting": {
+  "industry": "Information and Communications",
+  "jobs": [
+   {
+    "code": "27-3043.00",
+    "title": "Writers and Authors"
+   },
+   {
+    "code": "27-3043.05",
+    "title": "Poets, Lyricists and Creative Writers"
+   },
+   {
+    "code": "27-3041.00",
+    "title": "Editors"
+   },
+   {
+    "code": "27-3042.00",
+    "title": "Technical Writers"
+   }
+  ]
+ },
+ "ABPsych": {
+  "industry": "Human Health and Social Work Activities except Public Health Activities",
+  "jobs": [
+   {
+    "code": "13-1071.00",
+    "title": "Human Resources Specialists"
+   },
+   {
+    "code": "21-1093.00",
+    "title": "Social and Human Service Assistants"
+   },
+   {
+    "code": "19-3022.00",
+    "title": "Survey Researchers"
+   },
+   {
+    "code": "21-1015.00",
+    "title": "Rehabilitation Counselors"
+   }
+  ]
+ },
+ "ABPolSci": {
+  "industry": "Professional, Scientific, and Technical Activities",
+  "jobs": [
+   {
+    "code": "19-3094.00",
+    "title": "Political Scientists"
+   },
+   {
+    "code": "13-1041.00",
+    "title": "Compliance Officers"
+   },
+   {
+    "code": "23-2011.00",
+    "title": "Paralegals and Legal Assistants"
+   },
+   {
+    "code": "27-3031.00",
+    "title": "Public Relations Specialists"
+   }
+  ]
+ },
+ "ABSociology": {
+  "industry": "Professional, Scientific, and Technical Activities",
+  "jobs": [
+   {
+    "code": "19-3041.00",
+    "title": "Sociologists"
+   },
+   {
+    "code": "19-3022.00",
+    "title": "Survey Researchers"
+   },
+   {
+    "code": "11-9151.00",
+    "title": "Social and Community Service Managers"
+   },
+   {
+    "code": "21-1094.00",
+    "title": "Community Health Workers"
+   }
+  ]
+ },
+ "ABAnthro": {
+  "industry": "Professional, Scientific, and Technical Activities",
+  "jobs": [
+   {
+    "code": "19-3091.00",
+    "title": "Anthropologists and Archeologists"
+   },
+   {
+    "code": "25-4013.00",
+    "title": "Museum Technicians and Conservators"
+   },
+   {
+    "code": "19-3022.00",
+    "title": "Survey Researchers"
+   },
+   {
+    "code": "25-4012.00",
+    "title": "Curators"
+   }
+  ]
+ },
+ "ABHistory": {
+  "industry": "Professional, Scientific, and Technical Activities",
+  "jobs": [
+   {
+    "code": "19-3093.00",
+    "title": "Historians"
+   },
+   {
+    "code": "25-4011.00",
+    "title": "Archivists"
+   },
+   {
+    "code": "25-4012.00",
+    "title": "Curators"
+   },
+   {
+    "code": "25-4013.00",
+    "title": "Museum Technicians and Conservators"
+   }
+  ]
+ },
+ "ABEconomics": {
+  "industry": "Financial and Insurance Activities",
+  "jobs": [
+   {
+    "code": "19-3011.00",
+    "title": "Economists"
+   },
+   {
+    "code": "13-1161.00",
+    "title": "Market Research Analysts and Marketing Specialists"
+   },
+   {
+    "code": "13-2051.00",
+    "title": "Financial and Investment Analysts"
+   },
+   {
+    "code": "15-2041.00",
+    "title": "Statisticians"
+   }
+  ]
+ },
+ "ABInternational": {
+  "industry": "Professional, Scientific, and Technical Activities",
+  "jobs": [
+   {
+    "code": "19-3094.00",
+    "title": "Political Scientists"
+   },
+   {
+    "code": "27-3091.00",
+    "title": "Interpreters and Translators"
+   },
+   {
+    "code": "27-3031.00",
+    "title": "Public Relations Specialists"
+   },
+   {
+    "code": "13-1041.00",
+    "title": "Compliance Officers"
+   }
+  ]
+ },
+ "ABPhilosophy": {
+  "industry": "Professional, Scientific, and Technical Activities",
+  "jobs": [
+   {
+    "code": "27-3043.00",
+    "title": "Writers and Authors"
+   },
+   {
+    "code": "23-2011.00",
+    "title": "Paralegals and Legal Assistants"
+   },
+   {
+    "code": "13-1071.00",
+    "title": "Human Resources Specialists"
+   },
+   {
+    "code": "25-1126.00",
+    "title": "Philosophy and Religion Teachers, Postsecondary"
+   }
+  ]
+ },
+ "ABSocialWork": {
+  "industry": "Human Health and Social Work Activities except Public Health Activities",
+  "jobs": [
+   {
+    "code": "21-1021.00",
+    "title": "Child, Family, and School Social Workers"
+   },
+   {
+    "code": "21-1022.00",
+    "title": "Healthcare Social Workers"
+   },
+   {
+    "code": "21-1023.00",
+    "title": "Mental Health and Substance Abuse Social Workers"
+   },
+   {
+    "code": "11-9151.00",
+    "title": "Social and Community Service Managers"
+   }
+  ]
+ },
+ "BSHM": {
+  "industry": "Accommodation and Food Service Activities",
+  "jobs": [
+   {
+    "code": "11-9081.00",
+    "title": "Lodging Managers"
+   },
+   {
+    "code": "11-9051.00",
+    "title": "Food Service Managers"
+   },
+   {
+    "code": "39-6012.00",
+    "title": "Concierges"
+   },
+   {
+    "code": "43-4081.00",
+    "title": "Hotel, Motel, and Resort Desk Clerks"
+   }
+  ]
+ },
+ "BST": {
+  "industry": "Administrative and Support Service Activities",
+  "jobs": [
+   {
+    "code": "41-3041.00",
+    "title": "Travel Agents"
+   },
+   {
+    "code": "39-7011.00",
+    "title": "Tour Guides and Escorts"
+   },
+   {
+    "code": "39-7012.00",
+    "title": "Travel Guides"
+   },
+   {
+    "code": "43-4181.00",
+    "title": "Reservation and Transportation Ticket Agents and Travel Clerks"
+   }
+  ]
+ },
+ "BSCA": {
+  "industry": "Accommodation and Food Service Activities",
+  "jobs": [
+   {
+    "code": "35-1011.00",
+    "title": "Chefs and Head Cooks"
+   },
+   {
+    "code": "35-2014.00",
+    "title": "Cooks, Restaurant"
+   },
+   {
+    "code": "51-3011.00",
+    "title": "Bakers"
+   },
+   {
+    "code": "11-9051.00",
+    "title": "Food Service Managers"
+   }
+  ]
+ },
+ "BSEvent": {
+  "industry": "Administrative and Support Service Activities",
+  "jobs": [
+   {
+    "code": "13-1121.00",
+    "title": "Meeting, Convention, and Event Planners"
+   },
+   {
+    "code": "27-3031.00",
+    "title": "Public Relations Specialists"
+   },
+   {
+    "code": "13-1131.00",
+    "title": "Fundraisers"
+   }
+  ]
+ },
+ "BSIntlTourism": {
+  "industry": "Administrative and Support Service Activities",
+  "jobs": [
+   {
+    "code": "41-3041.00",
+    "title": "Travel Agents"
+   },
+   {
+    "code": "39-7011.00",
+    "title": "Tour Guides and Escorts"
+   },
+   {
+    "code": "39-7012.00",
+    "title": "Travel Guides"
+   },
+   {
+    "code": "39-6012.00",
+    "title": "Concierges"
+   }
+  ]
+ },
+ "BSAviation": {
+  "industry": "Transportation and Storage",
+  "jobs": [
+   {
+    "code": "53-2022.00",
+    "title": "Airfield Operations Specialists"
+   },
+   {
+    "code": "11-3071.00",
+    "title": "Transportation, Storage, and Distribution Managers"
+   },
+   {
+    "code": "43-4181.00",
+    "title": "Reservation and Transportation Ticket Agents and Travel Clerks"
+   },
+   {
+    "code": "53-6051.01",
+    "title": "Aviation Inspectors"
+   }
+  ]
+ },
+ "BSHotel": {
+  "industry": "Accommodation and Food Service Activities",
+  "jobs": [
+   {
+    "code": "11-9081.00",
+    "title": "Lodging Managers"
+   },
+   {
+    "code": "11-9051.00",
+    "title": "Food Service Managers"
+   },
+   {
+    "code": "35-1011.00",
+    "title": "Chefs and Head Cooks"
+   },
+   {
+    "code": "43-4081.00",
+    "title": "Hotel, Motel, and Resort Desk Clerks"
+   }
+  ]
+ },
+ "BSTourismMgt": {
+  "industry": "Administrative and Support Service Activities",
+  "jobs": [
+   {
+    "code": "41-3041.00",
+    "title": "Travel Agents"
+   },
+   {
+    "code": "13-1121.00",
+    "title": "Meeting, Convention, and Event Planners"
+   },
+   {
+    "code": "39-7012.00",
+    "title": "Travel Guides"
+   },
+   {
+    "code": "11-2021.00",
+    "title": "Marketing Managers"
+   }
+  ]
+ },
+ "BSLeisure": {
+  "industry": "Arts, Entertainment, and Recreation",
+  "jobs": [
+   {
+    "code": "39-9032.00",
+    "title": "Recreation Workers"
+   },
+   {
+    "code": "11-9072.00",
+    "title": "Entertainment and Recreation Managers, Except Gambling"
+   },
+   {
+    "code": "11-9179.01",
+    "title": "Fitness and Wellness Coordinators"
+   },
+   {
+    "code": "27-2022.00",
+    "title": "Coaches and Scouts"
+   }
+  ]
+ },
+ "BSBA": {
+  "industry": "",
+  "jobs": [
+   {
+    "code": "11-1021.00",
+    "title": "General and Operations Managers"
+   },
+   {
+    "code": "13-1111.00",
+    "title": "Management Analysts"
+   },
+   {
+    "code": "11-3012.00",
+    "title": "Administrative Services Managers"
+   },
+   {
+    "code": "11-2022.00",
+    "title": "Sales Managers"
+   }
+  ]
+ },
+ "BSA": {
+  "industry": "Professional, Scientific, and Technical Activities",
+  "jobs": [
+   {
+    "code": "13-2011.00",
+    "title": "Accountants and Auditors"
+   },
+   {
+    "code": "13-2082.00",
+    "title": "Tax Preparers"
+   },
+   {
+    "code": "13-2031.00",
+    "title": "Budget Analysts"
+   },
+   {
+    "code": "13-2061.00",
+    "title": "Financial Examiners"
+   }
+  ]
+ },
+ "BSEntrep": {
+  "industry": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+  "jobs": [
+   {
+    "code": "11-1021.00",
+    "title": "General and Operations Managers"
+   },
+   {
+    "code": "11-2022.00",
+    "title": "Sales Managers"
+   },
+   {
+    "code": "41-1011.00",
+    "title": "First-Line Supervisors of Retail Sales Workers"
+   },
+   {
+    "code": "13-1199.06",
+    "title": "Online Merchants"
+   }
+  ]
+ },
+ "BSFM": {
+  "industry": "Financial and Insurance Activities",
+  "jobs": [
+   {
+    "code": "11-3031.00",
+    "title": "Financial Managers"
+   },
+   {
+    "code": "13-2051.00",
+    "title": "Financial and Investment Analysts"
+   },
+   {
+    "code": "13-2072.00",
+    "title": "Loan Officers"
+   },
+   {
+    "code": "13-2052.00",
+    "title": "Personal Financial Advisors"
+   }
+  ]
+ },
+ "BSMM": {
+  "industry": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+  "jobs": [
+   {
+    "code": "11-2021.00",
+    "title": "Marketing Managers"
+   },
+   {
+    "code": "13-1161.00",
+    "title": "Market Research Analysts and Marketing Specialists"
+   },
+   {
+    "code": "13-1161.01",
+    "title": "Search Marketing Strategists"
+   },
+   {
+    "code": "11-2011.00",
+    "title": "Advertising and Promotions Managers"
+   }
+  ]
+ },
+ "BSHRM": {
+  "industry": "Administrative and Support Service Activities",
+  "jobs": [
+   {
+    "code": "13-1071.00",
+    "title": "Human Resources Specialists"
+   },
+   {
+    "code": "11-3121.00",
+    "title": "Human Resources Managers"
+   },
+   {
+    "code": "13-1151.00",
+    "title": "Training and Development Specialists"
+   },
+   {
+    "code": "13-1141.00",
+    "title": "Compensation, Benefits, and Job Analysis Specialists"
+   }
+  ]
+ },
+ "BSBA-OM": {
+  "industry": "Manufacturing",
+  "jobs": [
+   {
+    "code": "11-1021.00",
+    "title": "General and Operations Managers"
+   },
+   {
+    "code": "11-3071.04",
+    "title": "Supply Chain Managers"
+   },
+   {
+    "code": "13-1081.02",
+    "title": "Logistics Analysts"
+   },
+   {
+    "code": "11-3051.00",
+    "title": "Industrial Production Managers"
+   }
+  ]
+ },
+ "BSBA-MM": {
+  "industry": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles",
+  "jobs": [
+   {
+    "code": "11-2021.00",
+    "title": "Marketing Managers"
+   },
+   {
+    "code": "11-2022.00",
+    "title": "Sales Managers"
+   },
+   {
+    "code": "13-1161.00",
+    "title": "Market Research Analysts and Marketing Specialists"
+   },
+   {
+    "code": "41-3011.00",
+    "title": "Advertising Sales Agents"
+   }
+  ]
+ },
+ "BSBA-FM": {
+  "industry": "Financial and Insurance Activities",
+  "jobs": [
+   {
+    "code": "11-3031.00",
+    "title": "Financial Managers"
+   },
+   {
+    "code": "13-2072.00",
+    "title": "Loan Officers"
+   },
+   {
+    "code": "13-2041.00",
+    "title": "Credit Analysts"
+   },
+   {
+    "code": "13-2051.00",
+    "title": "Financial and Investment Analysts"
+   }
+  ]
+ },
+ "BSBA-HR": {
+  "industry": "Administrative and Support Service Activities",
+  "jobs": [
+   {
+    "code": "13-1071.00",
+    "title": "Human Resources Specialists"
+   },
+   {
+    "code": "11-3121.00",
+    "title": "Human Resources Managers"
+   },
+   {
+    "code": "13-1151.00",
+    "title": "Training and Development Specialists"
+   },
+   {
+    "code": "13-1075.00",
+    "title": "Labor Relations Specialists"
+   }
+  ]
+ },
+ "BSLegalMgt": {
+  "industry": "Professional, Scientific, and Technical Activities",
+  "jobs": [
+   {
+    "code": "23-2011.00",
+    "title": "Paralegals and Legal Assistants"
+   },
+   {
+    "code": "13-1041.00",
+    "title": "Compliance Officers"
+   },
+   {
+    "code": "13-1075.00",
+    "title": "Labor Relations Specialists"
+   },
+   {
+    "code": "23-2093.00",
+    "title": "Title Examiners, Abstractors, and Searchers"
+   }
+  ]
+ },
+ "BSPA": {
+  "industry": "",
+  "jobs": [
+   {
+    "code": "11-9151.00",
+    "title": "Social and Community Service Managers"
+   },
+   {
+    "code": "11-3012.00",
+    "title": "Administrative Services Managers"
+   },
+   {
+    "code": "13-1041.00",
+    "title": "Compliance Officers"
+   },
+   {
+    "code": "19-3051.00",
+    "title": "Urban and Regional Planners"
+   }
+  ]
+ }
+}

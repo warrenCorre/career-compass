@@ -1,6 +1,6 @@
 import os
 
-# Set before the app is imported. These win over .env.local, so tests never touch dev data.
+# Set before the app is imported. These win over .env, so tests never touch dev data.
 os.environ["ENVIRONMENT"] = "production"
 os.environ["DATABASE_URL"] = os.environ.get(
     "TEST_DATABASE_URL", "postgresql://careercompass@127.0.0.1:5433/careercompass_test"
@@ -8,6 +8,7 @@ os.environ["DATABASE_URL"] = os.environ.get(
 os.environ["SECRET_KEY"] = "test-only-secret-key-that-is-long-enough"
 os.environ["WEB_ORIGINS"] = "https://web.test"
 os.environ["BREVO_API_KEY"] = ""
+os.environ["GEMINI_API_KEY"] = "test-key"
 
 import pytest
 from alembic import command

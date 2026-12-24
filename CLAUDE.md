@@ -8,11 +8,12 @@ The app is being rebuilt on `rebuild-v2`. Read `docs/PLAN.md` for the stack, the
 
 ## Things the code won't tell you
 
-- `careercompass-mobile/` and `frontend-web/` are v1. Port from them, but don't copy their patterns. The old Flask backend is only in the `v1` tag, for example `git show v1:backend/app.py`.
+- All v1 code is only in the `v1` tag: `backend/`, `careercompass-mobile/` and `frontend-web/`, for example `git show v1:backend/app.py`. Port from it, but don't copy its patterns.
 - v1 scoring is not a reference. It ignores each question's skill `tags` and adds random numbers. In v2, the same answers must always give the same result.
 - Only 24 of the 73 seeded courses have skills mapped in v1.
 - v1 job search queries Adzuna's Singapore endpoint, even for Philippine locations.
 - Worth porting: the question bank and AI generation in `v1:backend/services/question_generator.py`.
+- The only settings file is `backend/.env`. `backend/.env.example` lists what goes in it.
 - The repo is public. Student data, uploads and secrets stay out of Git.
 
 ## Testing

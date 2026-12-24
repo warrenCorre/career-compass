@@ -5,9 +5,3 @@
 __pycache__/
 .pytest_cache/
 .ruff_cache/
-
-# v1 leftovers that may still be on disk
-/venv/
-/instance/
-/flask_session/
-/static/
