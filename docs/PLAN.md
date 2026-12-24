@@ -1,12 +1,13 @@
 # CareerCompass v2 plan
 
-**Current step:** 1 is done on the local `rebuild-v2` branch. Next is step 2.
+**Current step:** 1 and 2 are done on `rebuild-v2`. Next is step 3.
 
 ## Decisions
 
 - Students use mobile only. Web is the landing page and admin.
 - Android first, shared as an APK from the landing page. iPhone comes later.
 - Fresh accounts. No v1 user data is migrated.
+- Admins are a separate table from students, made with `python -m app.cli create-admin`. There is no admin sign up.
 - Full redesign that keeps the logo and the green (`#4A6A3B`).
 - No Redis, microservices or Kubernetes at this size.
 
@@ -27,7 +28,7 @@ Target layout: `backend/`, `mobile/`, `web/`.
 ## Steps
 
 1. **Clean up** (done): tag `v1`, create the branch, remove private files and the default admin password.
-2. **Backend and database:** new FastAPI app, Postgres schema and migrations, student and admin login, rate limits, course seed data.
+2. **Backend and database** (done): new FastAPI app, Postgres schema and migrations, student and admin login, rate limits, course seed data.
    Done when: tests cover sign up, login, password reset and admin access, and migrations run on an empty database.
 3. **Assessment:** score by skill, map all 73 courses, explain each match.
    Done when: the same answers always give the same ranking, and every course can come out on top for some set of answers.
@@ -40,4 +41,5 @@ Target layout: `backend/`, `mobile/`, `web/`.
 ## Still open
 
 - Where to host the backend. The v1 Railway app no longer exists.
+- GitHub environments and deploy secrets: wait until hosting is chosen.
 - Supabase project: needs to be created by the owner.
