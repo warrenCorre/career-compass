@@ -1,0 +1,43 @@
+# CareerCompass v2 plan
+
+**Current step:** 1 is done on the local `rebuild-v2` branch. Next is step 2.
+
+## Decisions
+
+- Students use mobile only. Web is the landing page and admin.
+- Android first, shared as an APK from the landing page. iPhone comes later.
+- Fresh accounts. No v1 user data is migrated.
+- Full redesign that keeps the logo and the green (`#4A6A3B`).
+- No Redis, microservices or Kubernetes at this size.
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Backend | FastAPI, SQLAlchemy 2, Alembic |
+| Database and images | PostgreSQL and Storage on Supabase |
+| Mobile | React Native, Expo, TypeScript |
+| Web | React, Vite, TypeScript, Tailwind |
+| Login | Tokens for mobile; secure cookie and 2FA for admin |
+
+TypeScript types for mobile and web are generated from the FastAPI schema.
+
+Target layout: `backend/`, `mobile/`, `web/`.
+
+## Steps
+
+1. **Clean up** (done): tag `v1`, create the branch, remove private files and the default admin password.
+2. **Backend and database:** new FastAPI app, Postgres schema and migrations, student and admin login, rate limits, course seed data.
+   Done when: tests cover sign up, login, password reset and admin access, and migrations run on an empty database.
+3. **Assessment:** score by skill, map all 73 courses, explain each match.
+   Done when: the same answers always give the same ranking, and every course can come out on top for some set of answers.
+4. **Mobile app:** onboarding, sign up, assessment, results, jobs, profile.
+   Done when: a new student can go from install to results on a real Android phone.
+5. **Web:** landing page at `/` with screenshots, how it works, a download button and QR code; admin at `/admin`.
+   Done when: the student web pages are gone and admin needs 2FA.
+6. **Launch:** deploy, publish the APK, merge to `main`.
+
+## Still open
+
+- Where to host the backend. The v1 Railway app no longer exists.
+- Supabase project: needs to be created by the owner.

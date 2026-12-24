@@ -362,14 +362,16 @@ def seed_essential_data():
 
         # ── Admin user ───────────────────────────────────────────────────────
         admin_username = os.environ.get('ADMIN_USERNAME', 'admin')
-        admin_password = os.environ.get('ADMIN_PASSWORD', 'admin123')
+        admin_password = os.environ.get('ADMIN_PASSWORD')
         admin_email    = os.environ.get('ADMIN_EMAIL', 'admin@careercompass.com')
 
         existing_admin = User.query.filter(
             (User.username == admin_username) | (User.email == admin_email)
         ).first()
 
-        if not existing_admin:
+        if not existing_admin and not admin_password:
+            logger.warning('ADMIN_PASSWORD is not set, so no admin account was created.')
+        elif not existing_admin:
             admin = User(
                 first_name='Admin', last_name='User',
                 username=admin_username, email=admin_email, is_admin=True,
