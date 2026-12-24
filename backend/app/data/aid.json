@@ -1,0 +1,77 @@
+{
+ "checked": "2026-12-25",
+ "programs": [
+  {
+   "id": "free-tuition",
+   "name": "Free Higher Education",
+   "provider": "UniFAST and CHED",
+   "gives": "No tuition or other school fees, such as laboratory, library and registration fees, at state universities and colleges and at local colleges that CHED recognizes.",
+   "who": [
+    "Filipino citizens",
+    "You pass the school's admission rules and keep meeting its grade rules",
+    "You don't have a college degree yet"
+   ],
+   "note": "There is no separate scholarship to win. In Find a school, tap State to see state schools.",
+   "timing": "Follow each school's admission dates.",
+   "url": "https://unifast.gov.ph/"
+  },
+  {
+   "id": "tes",
+   "name": "Tertiary Education Subsidy (TES)",
+   "provider": "UniFAST",
+   "gives": "₱20,000 a school year in a state or local college, or ₱27,000 in a private one. Students with a disability can get ₱10,000 more.",
+   "who": [
+    "Filipino citizens taking their first college degree",
+    "Priority goes to students from low-income households on the government's lists, such as 4Ps",
+    "Then to other students from solo-parent or Indigenous families, by household income"
+   ],
+   "note": "It depends on the budget, so not everyone who qualifies gets it. A new law, RA 12325 of September 2026, changes parts of it, so check the amounts.",
+   "timing": "Ask your college's scholarship office after you enroll.",
+   "url": "https://unifast.gov.ph/tes.html"
+  },
+  {
+   "id": "tdp",
+   "name": "Tulong Dunong Program (TDP)",
+   "provider": "UniFAST",
+   "gives": "Help with part of your college costs.",
+   "who": [
+    "Filipino citizens taking their first college degree",
+    "Family income of ₱400,000 a year or less",
+    "State, local and private colleges"
+   ],
+   "note": null,
+   "timing": "Ask your college's scholarship office after you enroll.",
+   "url": "https://unifast.gov.ph/tes.html"
+  },
+  {
+   "id": "bpmsp",
+   "name": "Bagong Pilipinas Merit Scholarship",
+   "provider": "CHED",
+   "gives": "Tuition and other school fees, plus a stipend.",
+   "who": [
+    "Filipino, about to start first year college",
+    "Top 5 of your Grade 12 class, or a general average of 95% or higher",
+    "Family income of ₱2,000,000 a year or less",
+    "You take a priority course at a school on CHED's list"
+   ],
+   "note": "You agree to work in the Philippines after you graduate.",
+   "timing": "For 2026–2027, applications closed on June 30, 2026. Watch CHED's page for the next one.",
+   "url": "https://bpms.ched.gov.ph/"
+  },
+  {
+   "id": "dost-sei",
+   "name": "DOST-SEI Undergraduate Scholarship",
+   "provider": "Department of Science and Technology",
+   "gives": "Help with school fees and a monthly allowance for science, technology, engineering and math courses.",
+   "who": [
+    "Natural-born Filipino citizens",
+    "STEM students, or the top 5% of the class in other strands",
+    "You haven't taken any college units yet",
+    "You pass its exam"
+   ],
+   "note": "You must take a course and school that DOST approves.",
+   "timing": "Applications for 2027 closed on September 17, 2026. Apply while you are in Grade 12.",
+   "url": "https://www.sei.dost.gov.ph/"
+  }
+ ]
+}

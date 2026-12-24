@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -210,12 +210,51 @@ class SourceOut(BaseModel):
     url: str
 
 
+class ExamOut(BaseModel):
+    name: str
+    url: str
+
+
+class AidProgramOut(BaseModel):
+    id: str
+    name: str
+    provider: str
+    gives: str
+    who: list[str]
+    note: str | None
+    timing: str
+    url: str
+
+
+class AidOut(BaseModel):
+    checked: date
+    programs: list[AidProgramOut]
+
+
+class SchoolOut(BaseModel):
+    name: str
+    type: Literal["state", "local", "private"] | None
+    address: str
+    region: str
+    website: str | None
+    free_tuition: bool
+
+
+class SchoolsOut(BaseModel):
+    total: int
+    schools: list[SchoolOut]
+    regions: list[str]
+    retrieved: date
+    source: SourceOut
+
+
 class CourseDetailOut(BaseModel):
     code: str
     name: str
     field: str
     jobs: list[JobOut]
     pay: PayOut | None
+    exam: ExamOut | None
     guide: GuideContent | None
     sources: list[SourceOut]
 
@@ -241,6 +280,26 @@ class AdminOut(FromDb):
 class AdminUserOut(UserOut):
     is_active: bool
     last_login_at: datetime | None
+
+
+class AdminUserIn(BaseModel):
+    is_active: bool
+
+
+class CourseCountOut(BaseModel):
+    code: str
+    name: str
+    students: int
+
+
+class OverviewOut(BaseModel):
+    students: int
+    new_students: int  # in the last 7 days
+    students_with_results: int
+    top_courses: list[CourseCountOut]  # by how many students have it as their latest best match
+    drafts: int
+    published: int
+    courses: int
 
 
 class AdminUsersOut(BaseModel):

@@ -7,7 +7,17 @@ _DATA = Path(__file__).parent / "data"
 _facts = json.loads((_DATA / "facts.json").read_text("utf-8"))
 _courses = json.loads((_DATA / "course_jobs.json").read_text("utf-8"))
 
+_exams = json.loads((_DATA / "board_exams.json").read_text("utf-8"))
+
 SOURCES: dict[str, dict] = _facts["sources"]
+AID: dict = json.loads((_DATA / "aid.json").read_text("utf-8"))
+
+
+def exam_for(course_code: str) -> dict | None:
+    """The PRC board exam a course leads to, by the name PRC gives it."""
+    if course_code not in _exams["exams"]:
+        return None
+    return {"name": _exams["exams"][course_code], "url": _exams["schedule_url"]}
 
 
 def jobs_for(course_code: str) -> list[dict]:

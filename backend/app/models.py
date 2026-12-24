@@ -140,6 +140,20 @@ class Assessment(Base):
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 
+class SavedCourse(Base):
+    """A course a student wants to come back to."""
+
+    __tablename__ = "saved_courses"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    course_id: Mapped[int] = mapped_column(
+        ForeignKey("courses.id", ondelete="CASCADE"), primary_key=True
+    )
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
 class CourseGuide(Base):
     """A course can have one guide that students see, and one draft waiting for review."""
 

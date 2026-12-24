@@ -1,11 +1,13 @@
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import joinedload, selectinload
 
-from app import facts, guides
+from app import facts, guides, schools
 from app.db import Db
 from app.models import Category, Course
-from app.schemas import CategoryOut, CourseDetailOut
+from app.schemas import AidOut, CategoryOut, CourseDetailOut, SchoolsOut
 
 router = APIRouter(tags=["catalog"])
 
@@ -31,6 +33,30 @@ def get_course(code: str, db: Db) -> CourseDetailOut:
         field=course.category.name,
         jobs=facts.jobs_for(code),
         pay=facts.pay_for(code),
+        exam=facts.exam_for(code),
         guide=guides.published(db, course),
         sources=list(facts.SOURCES.values()),
+    )
+
+
+@router.get("/aid")
+def list_aid() -> AidOut:
+    return AidOut.model_validate(facts.AID)
+
+
+@router.get("/schools")
+def list_schools(
+    region: Annotated[str, Query(max_length=100)] = "",
+    search: Annotated[str, Query(max_length=100)] = "",
+    type: Literal["state", "local", "private"] | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 30,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> SchoolsOut:
+    found = schools.find(region, search, type)
+    return SchoolsOut(
+        total=len(found),
+        schools=found[offset : offset + limit],
+        regions=schools.REGIONS,
+        retrieved=schools.RETRIEVED,
+        source=schools.SOURCE,
     )

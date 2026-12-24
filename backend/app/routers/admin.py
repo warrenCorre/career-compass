@@ -1,20 +1,25 @@
+import uuid
 from datetime import timedelta
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response, status
 from sqlalchemy import delete, func, or_, select
+from sqlalchemy.dialects.postgresql import distinct_on
 
 from app import guides, limits
 from app.db import Db
-from app.deps import ADMIN_COOKIE, ClientIp, CurrentAdmin, check_origin, current_admin
-from app.models import Admin, AdminSession, Course, CourseGuide, User, now
+from app.deps import ADMIN_COOKIE, ClientIp, CurrentAdmin, check_origin, current_admin, find_course
+from app.models import Admin, AdminSession, Assessment, Course, CourseGuide, User, now
 from app.schemas import (
     AdminGuideOut,
     AdminLoginIn,
     AdminOut,
+    AdminUserIn,
     AdminUserOut,
     AdminUsersOut,
+    CourseCountOut,
     GuideContent,
+    OverviewOut,
 )
 from app.security import hash_token, match_totp, new_token, verify_password
 
@@ -85,6 +90,39 @@ def get_admin(admin: CurrentAdmin) -> AdminOut:
     return AdminOut.model_validate(admin)
 
 
+@router.get("/overview")
+def get_overview(db: Db) -> OverviewOut:
+    def count(query) -> int:
+        return db.scalar(select(func.count()).select_from(query.subquery())) or 0
+
+    # Totals only, so this page never shows one student's results.
+    latest = (
+        select(Assessment.matches[0]["code"].astext.label("code"))
+        .ext(distinct_on(Assessment.user_id))
+        .order_by(Assessment.user_id, Assessment.created_at.desc())
+        .subquery()
+    )
+    top = db.execute(
+        select(Course.code, Course.name, func.count().label("students"))
+        .join(latest, latest.c.code == Course.code)
+        .group_by(Course.code, Course.name)
+        .order_by(func.count().desc(), Course.name)
+        .limit(5)
+    )
+    guides_by_status = dict(
+        db.execute(select(CourseGuide.status, func.count()).group_by(CourseGuide.status)).all()
+    )
+    return OverviewOut(
+        students=count(select(User.id)),
+        new_students=count(select(User.id).where(User.created_at > now() - timedelta(days=7))),
+        students_with_results=count(select(Assessment.user_id).distinct()),
+        top_courses=[CourseCountOut(**row._mapping) for row in top],
+        drafts=guides_by_status.get("draft", 0),
+        published=guides_by_status.get("published", 0),
+        courses=count(select(Course.id)),
+    )
+
+
 @router.get("/users")
 def list_users(
     db: Db,
@@ -107,11 +145,15 @@ def list_users(
     return AdminUsersOut(total=total, users=[AdminUserOut.model_validate(u) for u in users])
 
 
-def find_course(code: str, db: Db) -> Course:
-    course = db.scalar(select(Course).where(Course.code == code))
-    if not course:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no course with that code.")
-    return course
+@router.patch("/users/{user_id}")
+def update_user(user_id: uuid.UUID, data: AdminUserIn, db: Db) -> AdminUserOut:
+    """Lock a student's account, or unlock it. A locked student is logged out at once."""
+    user = db.get(User, user_id)
+    if not user:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no student with that id.")
+    user.is_active = data.is_active
+    db.commit()
+    return AdminUserOut.model_validate(user)
 
 
 @router.get("/guides")

@@ -141,6 +141,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/saved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Saved */
+        get: operations["list_saved_api_me_saved_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/saved/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Course */
+        put: operations["save_course_api_me_saved__code__put"];
+        post?: never;
+        /** Unsave Course */
+        delete: operations["unsave_course_api_me_saved__code__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/categories": {
         parameters: {
             query?: never;
@@ -167,6 +202,40 @@ export interface paths {
         };
         /** Get Course */
         get: operations["get_course_api_courses__code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/aid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Aid */
+        get: operations["list_aid_api_aid_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/schools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Schools */
+        get: operations["list_schools_api_schools_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -281,6 +350,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Overview */
+        get: operations["get_overview_api_admin_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -296,6 +382,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update User
+         * @description Lock a student's account, or unlock it. A locked student is logged out at once.
+         */
+        patch: operations["update_user_api_admin_users__user_id__patch"];
         trace?: never;
     };
     "/api/admin/guides": {
@@ -404,6 +510,11 @@ export interface components {
             /** Email */
             email: string;
         };
+        /** AdminUserIn */
+        AdminUserIn: {
+            /** Is Active */
+            is_active: boolean;
+        };
         /** AdminUserOut */
         AdminUserOut: {
             /**
@@ -437,6 +548,35 @@ export interface components {
             total: number;
             /** Users */
             users: components["schemas"]["AdminUserOut"][];
+        };
+        /** AidOut */
+        AidOut: {
+            /**
+             * Checked
+             * Format: date
+             */
+            checked: string;
+            /** Programs */
+            programs: components["schemas"]["AidProgramOut"][];
+        };
+        /** AidProgramOut */
+        AidProgramOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Provider */
+            provider: string;
+            /** Gives */
+            gives: string;
+            /** Who */
+            who: string[];
+            /** Note */
+            note: string | null;
+            /** Timing */
+            timing: string;
+            /** Url */
+            url: string;
         };
         /**
          * AnswersIn
@@ -487,6 +627,15 @@ export interface components {
             /** Courses */
             courses: components["schemas"]["CourseOut"][];
         };
+        /** CourseCountOut */
+        CourseCountOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Students */
+            students: number;
+        };
         /** CourseDetailOut */
         CourseDetailOut: {
             /** Code */
@@ -498,6 +647,7 @@ export interface components {
             /** Jobs */
             jobs: components["schemas"]["JobOut"][];
             pay: components["schemas"]["PayOut"] | null;
+            exam: components["schemas"]["ExamOut"] | null;
             guide: components["schemas"]["GuideContent"] | null;
             /** Sources */
             sources: components["schemas"]["SourceOut"][];
@@ -537,6 +687,13 @@ export interface components {
         DeleteAccountIn: {
             /** Password */
             password: string;
+        };
+        /** ExamOut */
+        ExamOut: {
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
         };
         /** FieldOut */
         FieldOut: {
@@ -606,6 +763,23 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** OverviewOut */
+        OverviewOut: {
+            /** Students */
+            students: number;
+            /** New Students */
+            new_students: number;
+            /** Students With Results */
+            students_with_results: number;
+            /** Top Courses */
+            top_courses: components["schemas"]["CourseCountOut"][];
+            /** Drafts */
+            drafts: number;
+            /** Published */
+            published: number;
+            /** Courses */
+            courses: number;
+        };
         /**
          * PayOut
          * @description Average monthly pay in pesos, over everyone working in the industry.
@@ -662,6 +836,36 @@ export interface components {
             code: string;
             /** New Password */
             new_password: string;
+        };
+        /** SchoolOut */
+        SchoolOut: {
+            /** Name */
+            name: string;
+            /** Type */
+            type: ("state" | "local" | "private") | null;
+            /** Address */
+            address: string;
+            /** Region */
+            region: string;
+            /** Website */
+            website: string | null;
+            /** Free Tuition */
+            free_tuition: boolean;
+        };
+        /** SchoolsOut */
+        SchoolsOut: {
+            /** Total */
+            total: number;
+            /** Schools */
+            schools: components["schemas"]["SchoolOut"][];
+            /** Regions */
+            regions: string[];
+            /**
+             * Retrieved
+             * Format: date
+             */
+            retrieved: string;
+            source: components["schemas"]["SourceOut"];
         };
         /**
          * SecondPartOut
@@ -1046,6 +1250,84 @@ export interface operations {
             };
         };
     };
+    list_saved_api_me_saved_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseOut"][];
+                };
+            };
+        };
+    };
+    save_course_api_me_saved__code__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsave_course_api_me_saved__code__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_categories_api_categories_get: {
         parameters: {
             query?: never;
@@ -1084,6 +1366,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CourseDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_aid_api_aid_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AidOut"];
+                };
+            };
+        };
+    };
+    list_schools_api_schools_get: {
+        parameters: {
+            query?: {
+                region?: string;
+                search?: string;
+                type?: ("state" | "local" | "private") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolsOut"];
                 };
             };
             /** @description Validation Error */
@@ -1296,6 +1633,37 @@ export interface operations {
             };
         };
     };
+    get_overview_api_admin_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                "__Host-careercompass_admin"?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_users_api_admin_users_get: {
         parameters: {
             query?: {
@@ -1318,6 +1686,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminUsersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_user_api_admin_users__user_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: {
+                "__Host-careercompass_admin"?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUserIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserOut"];
                 };
             };
             /** @description Validation Error */

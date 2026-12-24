@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from app.config import settings
 from app.db import Db
-from app.models import Admin, AdminSession, RefreshToken, User, now
+from app.models import Admin, AdminSession, Course, RefreshToken, User, now
 from app.security import hash_token, read_access_token
 
 # The __Host- prefix makes browsers insist on HTTPS and keep the cookie on this host only.
@@ -77,3 +77,10 @@ def current_admin(
 
 
 CurrentAdmin = Annotated[Admin, Depends(current_admin)]
+
+
+def find_course(code: str, db: Db) -> Course:
+    course = db.scalar(select(Course).where(Course.code == code))
+    if not course:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no course with that code.")
+    return course
