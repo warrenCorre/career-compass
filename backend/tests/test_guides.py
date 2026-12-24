@@ -47,7 +47,7 @@ def gemini(monkeypatch):
         steps = [{"type": "thought"}, {"type": "model_output", "content": content}]
         return httpx.Response(200, json={"status": "completed", "steps": steps})
 
-    monkeypatch.setattr(guides.httpx, "post", post)
+    monkeypatch.setattr(guides._gemini, "post", post)
     return fake
 
 
@@ -140,19 +140,19 @@ def test_gemini_only_gets_course_and_job_data(db, nursing, gemini, student):
     assert gemini.sent[0]["store"] is False
 
 
-def test_says_what_to_do_when_the_free_limit_is_used_up(db, nursing, gemini):
-    gemini.answers = [429]
-    with pytest.raises(guides.GuideError, match="free limit"):
-        guides.write_draft(db, nursing)
-
-
-def test_waits_and_tries_again_when_gemini_is_busy(db, nursing, gemini, monkeypatch):
+def test_uses_another_model_when_one_is_busy(db, nursing, gemini, monkeypatch):
     waited = []
     monkeypatch.setattr(guides.time, "sleep", waited.append)
-    gemini.answers = [503, 503, guide()]
-    assert guides.write_draft(db, nursing).content == guide()
-    assert len(waited) == 2
+    models = guides.settings.gemini_models
+    gemini.answers = [503, 429, guide()]
+    assert guides.write_draft(db, nursing).model == models[2]
+    assert [sent["model"] for sent in gemini.sent] == models
+    assert waited == [0]
 
-    gemini.answers = [503] * 4
-    with pytest.raises(guides.GuideError, match="too busy"):
+    gemini.answers = [503] * len(models) + [guide()]
+    assert guides.write_draft(db, nursing).model == models[0]
+    assert waited[-1] > 0
+
+    gemini.answers = [429] * 20
+    with pytest.raises(guides.GuideError, match="free limit"):
         guides.write_draft(db, nursing)

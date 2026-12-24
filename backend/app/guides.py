@@ -20,7 +20,10 @@ from app.models import Admin, Course, CourseGuide, now
 from app.schemas import GuideContent
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
-RETRY_AFTER = (4, 10, 20)  # Seconds. Free requests are often turned away for a moment.
+RETRY_AFTER = (10, 30)  # Seconds. Free requests are often turned away for a moment.
+
+# IPv4 only: where IPv6 is broken, each of Google's IPv6 addresses is waited on in turn.
+_gemini = httpx.Client(transport=httpx.HTTPTransport(local_address="0.0.0.0"))
 
 INSTRUCTIONS = """\
 You write short course guides for senior high school students in the Philippines who are \
@@ -83,13 +86,13 @@ def problems(course_code: str, content: GuideContent) -> list[str]:
     return found
 
 
-def _post(prompt: str) -> httpx.Response:
+def _post(prompt: str, model: str) -> httpx.Response:
     try:
-        return httpx.post(
+        return _gemini.post(
             GEMINI_URL,
             headers={"x-goog-api-key": settings.gemini_api_key.get_secret_value()},
             json={
-                "model": settings.gemini_model,
+                "model": model,
                 "system_instruction": INSTRUCTIONS,
                 "input": prompt,
                 "response_format": {
@@ -99,25 +102,26 @@ def _post(prompt: str) -> httpx.Response:
                 },
                 "store": False,
             },
-            timeout=90,
+            timeout=60,
         )
-    except httpx.ReadTimeout:
+    except httpx.HTTPError:
         return httpx.Response(504)  # Treated as busy, like its own 503.
-    except httpx.HTTPError as error:
-        raise GuideError("Could not reach Gemini. Check the connection and try again.") from error
 
 
-def _ask_gemini(prompt: str) -> str:
-    response = _post(prompt)
-    for seconds in RETRY_AFTER:
-        if response.status_code < 500:
-            break
-        time.sleep(seconds)
-        response = _post(prompt)
-    if response.status_code >= 500:
-        raise GuideError("Gemini is too busy right now. Run this again later.")
+def _ask_gemini(prompt: str) -> tuple[str, str]:
+    """Gemini's answer and the model that wrote it. A busy model is skipped for the next one."""
+    for wait in (0, *RETRY_AFTER):
+        time.sleep(wait)
+        for model in settings.gemini_models:
+            response = _post(prompt, model)
+            if response.status_code < 500 and response.status_code != 429:
+                return _read(response), model
     if response.status_code == 429:
         raise GuideError("Gemini's free limit is used up for now. Run this again later.")
+    raise GuideError("Gemini is too busy or can't be reached. Run this again later.")
+
+
+def _read(response: httpx.Response) -> str:
     if response.status_code in (401, 403):
         raise GuideError("Gemini refused the key. Check GEMINI_API_KEY in .env.")
     if not response.is_success:
@@ -144,7 +148,8 @@ def write_draft(db: Session, course: Course) -> CourseGuide:
     for _ in range(2):
         fix = "\n\nYour last answer was refused. " + " ".join(found) if found else ""
         try:
-            content = GuideContent.model_validate_json(_ask_gemini(prompt + fix))
+            answer, model = _ask_gemini(prompt + fix)
+            content = GuideContent.model_validate_json(answer)
         except ValidationError:
             found = ["It didn't have the right parts, or a part was too long or too short."]
             continue
@@ -154,7 +159,7 @@ def write_draft(db: Session, course: Course) -> CourseGuide:
                 course_id=course.id,
                 status="draft",
                 content=content.model_dump(),
-                model=settings.gemini_model,
+                model=model,
                 created_at=now(),
             )
             draft = db.merge(draft)
