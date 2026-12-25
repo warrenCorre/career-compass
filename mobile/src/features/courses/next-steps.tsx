@@ -1,45 +1,37 @@
 import { router } from 'expo-router';
-import { Linking } from 'react-native';
 
+import { LinkOut } from '@/components/button';
 import { Group, Row, Section } from '@/components/list';
-import { shortName } from '@/features/compare/names';
 import type { CourseDetail } from '@/lib/api';
+import { courseName } from '@/lib/course-name';
 import { useCategories, useResults, useSaved } from '@/lib/data';
 import { openField } from '@/lib/links';
-import { notify } from '@/lib/notice';
 
 const CHED_LIST = 'https://bpms.ched.gov.ph/priority-lists';
 
-export function NextSteps({ code, field: fieldName }: CourseDetail) {
+/** Another course that means something to the student: a match, or else one they saved. */
+function useOther(code: string) {
   const matches = useResults().data?.[0]?.matches ?? [];
   const saved = useSaved().data ?? [];
-  const other = [...matches, ...saved].find((course) => course.code !== code);
+  const match = matches.find((course) => course.code !== code);
+  if (match) {
+    const best = match === matches[0];
+    return { ...match, title: `Compare with my ${best ? 'best' : 'next'} match` };
+  }
+  const kept = saved.find((course) => course.code !== code);
+  return kept && { ...kept, title: 'Compare with a saved course' };
+}
+
+export function NextSteps({ code, field: fieldName }: Pick<CourseDetail, 'code' | 'field'>) {
+  const other = useOther(code);
   const field = useCategories().data?.find(({ name }) => name === fieldName);
   return (
     <Section title="Next steps">
       <Group>
-        {other && (
-          <Row
-            icon="compare"
-            title="Compare"
-            detail={`With ${shortName(other.name)}`}
-            onPress={() =>
-              router.navigate({ pathname: '/compare', params: { codes: `${code},${other.code}` } })
-            }
-          />
-        )}
-        {field && (
-          <Row
-            icon={field.icon}
-            title={`More in ${field.name}`}
-            detail={`${field.courses.length} courses`}
-            onPress={() => openField(field.id)}
-          />
-        )}
         <Row
           icon="school"
           title="Find a school"
-          detail="Colleges in every region, with free ones marked"
+          detail="Pick a region. State schools come first."
           onPress={() => router.navigate('/schools')}
         />
         <Row
@@ -48,15 +40,26 @@ export function NextSteps({ code, field: fieldName }: CourseDetail) {
           detail="Free tuition and scholarships"
           onPress={() => router.navigate('/aid')}
         />
-        <Row
-          icon="open"
-          title="Schools with a high quality rating"
-          detail="CHED's list, for its merit scholarship"
-          onPress={() =>
-            Linking.openURL(CHED_LIST).catch(() => notify(`Couldn't open ${CHED_LIST}`))
-          }
-        />
+        {other && (
+          <Row
+            icon="compare"
+            title={other.title}
+            detail={courseName(other.name).title}
+            onPress={() =>
+              router.navigate({ pathname: '/compare', params: { codes: `${code},${other.code}` } })
+            }
+          />
+        )}
+        {field && field.courses.length > 1 && (
+          <Row
+            icon="courses"
+            title="Other courses in this field"
+            detail={field.name}
+            onPress={() => openField(field.id)}
+          />
+        )}
       </Group>
+      <LinkOut title="CHED's list of schools with a high quality rating" url={CHED_LIST} />
     </Section>
   );
 }

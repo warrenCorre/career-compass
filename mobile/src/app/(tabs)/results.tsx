@@ -1,15 +1,14 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useNavigation } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Share } from 'react-native';
 
 import { Button, IconButton } from '@/components/button';
 import { Segments } from '@/components/controls';
 import { Screen } from '@/components/screen';
-import { Empty, Loading, Stale } from '@/components/state';
+import { Empty, Loading } from '@/components/state';
 import { Basis } from '@/features/results/basis';
 import { Matches } from '@/features/results/matches';
-import { ResultsShape } from '@/features/results/shape';
-import { Started } from '@/features/results/started';
+import { ResultsShape, TopShape } from '@/features/results/shape';
 import { Strengths } from '@/features/results/strengths';
 import { shareText } from '@/lib/assessment';
 import { useAssessment, useResults } from '@/lib/data';
@@ -25,7 +24,7 @@ export default function Results() {
   const kept = useResults();
   if (!kept.data) {
     return (
-      <Screen tab title="Results">
+      <Screen tab title="Your results" top={!kept.error && <TopShape />}>
         <Loading error={kept.error} retry={kept.retry}>
           <ResultsShape />
         </Loading>
@@ -46,19 +45,30 @@ function Shown({ kept, results }: ShownProps) {
   const [id, setId] = useState<string>();
   const [view, setView] = useState<'courses' | 'strengths'>('courses');
   const { answered, label } = useAssessment();
+  const navigation = useNavigation();
   const shown = results.find((result) => result.id === id) ?? results[0];
+
+  // Another tab was chosen, so next time this one starts on the newest matches. Coming back from a
+  // course or the list of results doesn't change what is shown.
+  useEffect(
+    () =>
+      navigation.addListener('blur', () => {
+        if (!navigation.getParent()?.isFocused()) return;
+        setId(undefined);
+        setView('courses');
+      }),
+    [navigation],
+  );
 
   if (!shown) {
     return (
-      <Screen tab title="Results" refresh={kept}>
-        <Stale error={kept.error} at={kept.at} />
+      <Screen tab title="Your results" refresh={kept}>
         <Empty
-          icon="results"
           title={answered ? "You're not done yet" : 'No results yet'}
           text={
             answered
               ? 'Your answers are kept. Finish the assessment to see the courses that fit you.'
-              : 'Answer some short questions about what you enjoy and do well. Then you see the courses that fit you, and why.'
+              : 'Take the assessment to see which courses fit you, and why.'
           }
         >
           <Button title={label} onPress={() => openAssessment()} />
@@ -73,16 +83,21 @@ function Shown({ kept, results }: ShownProps) {
   return (
     <Screen
       tab
-      title="Results"
+      title="Your results"
       refresh={kept}
-      actions={<IconButton icon="share" label="Share my matches" onPress={share} />}
+      actions={<IconButton icon="share" label="Share my matches" dark onPress={share} />}
+      top={
+        <>
+          <Basis results={results} shown={shown} onPick={setId} />
+          <Segments options={VIEWS} value={view} onChange={setView} />
+        </>
+      }
     >
-      <Stale error={kept.error} at={kept.at} />
-      <Basis results={results} shown={shown} onPick={setId} />
-      {course && shown === results[0] && <Started code={course} result={shown} />}
-      <Segments options={VIEWS} value={view} onChange={setView} />
-      {view === 'courses' ? <Matches result={shown} /> : <Strengths skills={shown.skills} />}
-      <Button title={label} kind="text" onPress={() => openAssessment()} />
+      {view === 'courses' ? (
+        <Matches kept={kept} result={shown} newest={shown === results[0]} from={course} />
+      ) : (
+        <Strengths kept={kept} skills={shown.skills} />
+      )}
     </Screen>
   );
 }

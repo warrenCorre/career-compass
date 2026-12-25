@@ -1,20 +1,22 @@
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { Segments } from '@/components/controls';
+import { SearchField } from '@/components/input';
 import { Screen } from '@/components/screen';
-import { FieldGrid } from '@/features/courses/field-grid';
+import { FieldStrips } from '@/features/courses/field-strip';
 import { Found } from '@/features/courses/found';
 import { Saved } from '@/features/courses/saved';
-import { SearchBar, useSearch } from '@/features/courses/search-bar';
+import { useSearch } from '@/features/courses/use-search';
 import { useCategories, useSaved } from '@/lib/data';
+import { space } from '@/lib/theme';
 
-type View = 'fields' | 'saved';
+type Shown = 'fields' | 'saved';
 
 export default function Courses() {
-  const view: View =
-    useLocalSearchParams<{ view?: string }>().view === 'saved' ? 'saved' : 'fields';
-  const setView = (next: View) => router.setParams({ view: next });
+  const shown: Shown = useLocalSearchParams<{ view?: string }>().view === 'saved' ? 'saved' : 'fields';
+  const show = (view: Shown) => router.setParams({ view });
   const { text, setText, typed, searching } = useSearch();
   const fields = useCategories();
   const saved = useSaved();
@@ -37,33 +39,35 @@ export default function Courses() {
       title="Courses"
       tab
       scroll={!searching}
-      refresh={view === 'saved' ? saved : fields}
+      refresh={shown === 'saved' ? saved : fields}
       top={
-        <>
-          <SearchBar text={text} onText={setText} />
+        <View style={searching ? styles.searching : styles.top}>
+          <SearchField label="Course, code or field" value={text} onChangeText={setText} maxLength={80} autoCapitalize="none" />
           {!searching && (
             <Segments
-              value={view}
-              onChange={setView}
+              value={shown}
+              onChange={show}
               options={[
                 { value: 'fields', title: 'Fields' },
-                {
-                  value: 'saved',
-                  title: saved.data?.length ? `Saved (${saved.data.length})` : 'Saved',
-                },
+                { value: 'saved', title: saved.data?.length ? `Saved (${saved.data.length})` : 'Saved' },
               ]}
             />
           )}
-        </>
+        </View>
       }
     >
       {searching ? (
         <Found typed={typed} onClear={() => setText('')} />
-      ) : view === 'saved' ? (
-        <Saved key={visit} onExplore={() => setView('fields')} />
+      ) : shown === 'saved' ? (
+        <Saved key={visit} onBrowse={() => show('fields')} />
       ) : (
-        <FieldGrid />
+        <FieldStrips />
       )}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  top: { gap: space.xs },
+  searching: { paddingBottom: space.l },
+});

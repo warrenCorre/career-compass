@@ -1,32 +1,31 @@
-import { router, useIsFocused } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
 import { Group, Row, Section } from '@/components/list';
-import { BestMatch, MatchRow } from '@/components/match';
-import { Bar, CardShape, Shapes } from '@/components/shapes';
+import { Screen } from '@/components/screen';
+import { Bar, RowShapes } from '@/components/shapes';
 import { Loading, Stale } from '@/components/state';
-import { Continue } from '@/features/home/continue';
-import { FieldStrip } from '@/features/home/field-strip';
-import { Header } from '@/features/home/header';
+import { Answer } from '@/features/home/answer';
+import { Fields } from '@/features/home/fields';
+import { Matches } from '@/features/home/matches';
+import { ProfileButton } from '@/features/home/profile-button';
 import { SavedCourses } from '@/features/home/saved-courses';
-import { StartPanel } from '@/features/home/start-panel';
-import { useCategories, useMe, useResults, useSaved } from '@/lib/data';
-import type { Assessment } from '@/lib/assessment';
-import { colors, radius, space } from '@/lib/theme';
+import { Start } from '@/features/home/start';
+import { useAssessment, useCategories, useMe, useResults, useSaved } from '@/lib/data';
+import { useLate } from '@/lib/late';
+import { colors, space } from '@/lib/theme';
 
 export default function Home() {
-  const { top } = useSafeAreaInsets();
-  const focused = useIsFocused();
   const me = useMe();
   const results = useResults();
   const saved = useSaved();
   const categories = useCategories();
-  const parts = [me, results, saved, categories];
+  const { answered } = useAssessment();
   const [refreshing, setRefreshing] = useState(false);
+  const parts = [me, results, saved, categories];
   const latest = results.data?.[0];
+  const name = me.data?.first_name;
 
   async function refresh() {
     setRefreshing(true);
@@ -34,123 +33,61 @@ export default function Home() {
     setRefreshing(false);
   }
 
+  let head;
+  // Unfinished answers are on the phone, so they don't have to wait for the server.
+  if (answered || (results.data && !latest)) head = <Start name={name} />;
+  else if (latest) head = <Answer result={latest} name={name} />;
+  else if (!results.error) head = <AnswerShape />;
+
   return (
-    <View style={styles.screen}>
-      {focused && <StatusBar style="light" />}
-      <ScrollView
-        contentContainerStyle={styles.page}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={refresh}
-            progressViewOffset={top}
-            colors={[colors.green]}
-            tintColor={colors.green}
-          />
-        }
-      >
-        <Header name={me.data?.first_name} />
-        <View style={styles.body}>
-          {!results.data ? (
-            <Loading error={results.error} retry={() => parts.forEach((part) => part.retry())}>
-              <HomeShapes />
-            </Loading>
-          ) : (
-            <>
-              <Stale error={results.error} at={results.at} />
-              {latest ? <Matches result={latest} /> : <StartPanel />}
-              {!latest && <FieldStrip />}
-            </>
-          )}
-          {(results.data || results.error) && (
-            <>
-              {/* Without either, one message above is enough. */}
-              {(results.data || saved.data) && <SavedCourses />}
-              <Section title="Plan for college">
-                <Group>
-                  <Row
-                    icon="school"
-                    title="Find a school"
-                    detail="In every region, with free ones marked"
-                    onPress={() => router.navigate('/schools')}
-                  />
-                  <Row
-                    icon="money"
-                    title="Pay for college"
-                    detail="Free tuition and scholarships"
-                    onPress={() => router.navigate('/aid')}
-                  />
-                </Group>
-              </Section>
-            </>
-          )}
-        </View>
-      </ScrollView>
-      {/* Keeps the phone's clock readable once the green header has scrolled away. */}
-      <View style={[styles.statusBar, { height: top }]} />
+    <Screen
+      tab
+      logo
+      actions={<ProfileButton name={name} />}
+      head={head}
+      refresh={{ refreshing, refresh }}
+    >
+      {results.data ? (
+        <>
+          <Stale error={results.error} at={results.at} />
+          {latest ? <Matches matches={latest.matches} others={!answered} /> : <Fields />}
+        </>
+      ) : (
+        <Loading error={results.error} retry={() => parts.forEach((part) => part.retry())}>
+          <RowShapes count={3} dials />
+        </Loading>
+      )}
+      {(results.data || results.error) && (
+        <>
+          <SavedCourses />
+          <Section title="Plan for college">
+            <Group>
+              <Row title="Find a school" onPress={() => router.navigate('/schools')} />
+              <Row title="Pay for college" onPress={() => router.navigate('/aid')} />
+            </Group>
+          </Section>
+        </>
+      )}
+    </Screen>
+  );
+}
+
+/** About as high as the answer, so that the rows under it stay where they are. */
+function AnswerShape() {
+  const shown = useLate(300);
+  return (
+    <View style={styles.shape}>
+      {shown && (
+        <>
+          <Bar width="45%" style={styles.bar} />
+          <Bar width="70%" height={48} style={styles.bar} />
+        </>
+      )}
     </View>
   );
 }
 
-function Matches({ result }: { result: Assessment }) {
-  const [best, ...others] = result.matches;
-  const top = result.matches.slice(0, 3);
-  return (
-    <>
-      <Continue />
-      <Section title="Your best match">
-        <BestMatch match={best} />
-      </Section>
-      {others.length > 0 && (
-        <Section
-          title="Other matches"
-          action={{ title: 'See all', onPress: () => router.navigate('/results') }}
-        >
-          <Group>
-            {others.slice(0, 3).map((match) => (
-              <MatchRow key={match.code} match={match} />
-            ))}
-            <Row
-              icon="compare"
-              title={`Compare your top ${top.length}`}
-              onPress={() =>
-                router.navigate({
-                  pathname: '/compare',
-                  params: { codes: top.map((match) => match.code).join(',') },
-                })
-              }
-            />
-          </Group>
-        </Section>
-      )}
-    </>
-  );
-}
-
-function HomeShapes() {
-  return (
-    <Shapes style={styles.shapes}>
-      <Bar width="50%" height={24} />
-      <View style={styles.cardShape}>
-        <Bar height={128} round={0} />
-        <View style={styles.cardLines}>
-          <Bar width="30%" height={24} round={radius.s} />
-          <Bar width="75%" height={24} />
-          <Bar />
-          <Bar width="60%" />
-        </View>
-      </View>
-      <CardShape />
-    </Shapes>
-  );
-}
-
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.page },
-  page: { paddingBottom: space.xxl + space.l },
-  body: { gap: space.xl, paddingHorizontal: space.l, paddingTop: space.xl },
-  shapes: { gap: space.m },
-  cardShape: { borderRadius: radius.m, overflow: 'hidden', backgroundColor: colors.white },
-  cardLines: { gap: space.m, padding: space.l },
-  statusBar: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.green },
+  shape: { height: 320, gap: space.m, paddingTop: space.l },
+  bar: { backgroundColor: colors.deep },
 });

@@ -1,19 +1,20 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { Link } from '@/components/button';
 import { Field } from '@/components/input';
-import { Logo } from '@/components/logo';
 import { Screen } from '@/components/screen';
-import { afterLogin, useFrom } from '@/features/account/from';
-import { Intro, Prompt, Submit } from '@/features/account/parts';
+import { Text } from '@/components/text';
+import { afterLogin, nameOf, useFrom } from '@/features/account/from';
+import { passEmail, useKnownEmail } from '@/features/account/known-email';
+import { Cap, Prompt, SendForm } from '@/features/account/parts';
 import { useForm } from '@/features/account/use-form';
 import { logIn } from '@/lib/api';
-import { colors, space } from '@/lib/theme';
+import { space } from '@/lib/theme';
 
 export default function Login() {
   const from = useFrom();
-  const { email = '' } = useLocalSearchParams<{ email?: string }>();
-  const form = useForm({ identifier: email, password: '' });
+  const form = useForm({ identifier: useKnownEmail(), password: '' });
   const { identifier, password } = form.values;
 
   function submit() {
@@ -28,17 +29,11 @@ export default function Login() {
     );
   }
 
-  const about = from.course ? 'this course' : from.field;
+  const about = nameOf(from);
   return (
-    <Screen circles>
-      <View style={styles.top}>
-        <Logo size={64} color={colors.green} needle={colors.white} />
-        <Intro
-          title="Welcome back"
-          text={about ? `Log in to see if ${about} fits you.` : 'Log in to see your matches and saved courses.'}
-        />
-      </View>
-      <View style={styles.fields}>
+    <Screen title="Log in" actions={<Cap />}>
+      {about && <Text>See if {about} fits you.</Text>}
+      <SendForm form={form} title="Log in" onSend={submit}>
         <Field
           label="Email or username"
           autoCapitalize="none"
@@ -56,29 +51,25 @@ export default function Login() {
           maxLength={128}
           {...form.bind('password', submit)}
         />
-        <Submit form={form} title="Log in" onPress={submit} />
-        <View>
-          <Prompt
-            title="Forgot your password?"
-            onPress={() =>
-              router.navigate({
-                pathname: '/forgot',
-                params: { ...from, email: identifier.includes('@') ? identifier.trim() : undefined },
-              })
-            }
-          />
-          <Prompt
-            text="New here?"
-            title="Create an account"
-            onPress={() => router.replace({ pathname: '/signup', params: from })}
-          />
-        </View>
+      </SendForm>
+      <View style={styles.ways}>
+        <Link
+          title="Forgot your password?"
+          onPress={() => {
+            passEmail(identifier.includes('@') ? identifier : undefined);
+            router.navigate({ pathname: '/forgot', params: from });
+          }}
+        />
+        <Prompt
+          text="New here?"
+          title="Create account"
+          onPress={() => router.replace({ pathname: '/signup', params: from })}
+        />
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  top: { gap: space.m },
-  fields: { gap: space.l },
+  ways: { gap: space.l },
 });

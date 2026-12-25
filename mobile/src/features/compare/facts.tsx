@@ -1,159 +1,101 @@
-import type { PropsWithChildren, ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Group, Panel, Section } from '@/components/list';
-import { Level, ReasonLine } from '@/components/match';
+import { Dial } from '@/components/dial';
+import { Group, Row } from '@/components/list';
+import { CourseLine } from '@/components/match';
 import { Bar, Shapes } from '@/components/shapes';
 import { Loading, Problem } from '@/components/state';
 import { Text } from '@/components/text';
-import { shortName } from '@/features/compare/names';
-import { Table, type Side } from '@/features/compare/table';
+import { Jobs, Reasons } from '@/features/compare/lists';
+import { ShortFacts } from '@/features/compare/short-facts';
+import { useSide, type Side } from '@/features/compare/side';
+import { MatchShape } from '@/features/results/shape';
 import type { SavedCourse } from '@/lib/api';
-import { showDay } from '@/lib/assessment';
-import { useAssessment, useCourse, useFit, useResults } from '@/lib/data';
-import { openAssessment } from '@/lib/links';
-import { payIsAbout } from '@/lib/pay';
-import { colors, radius, space } from '@/lib/theme';
+import { LEVELS, showDay } from '@/lib/assessment';
+import { courseName } from '@/lib/course-name';
+import { useAssessment, useResults } from '@/lib/data';
+import { openAssessment, openCourse } from '@/lib/links';
+import { space } from '@/lib/theme';
 
-function useSide(code: string) {
-  const course = useCourse(code);
-  return { ...course, code, ...useFit(code, course.data?.field) };
-}
-
-/** The same facts of two or three courses, one topic at a time. */
+/** Two or three courses, one fact at a time. What differs comes before what is the same. */
 export function Facts({ chosen }: { chosen: SavedCourse[] }) {
   const codes = chosen.map((course) => course.code);
   // Hooks can't run in a loop, so with two courses the third one repeats the first.
-  const sides = [useSide(codes[0]), useSide(codes[1]), useSide(codes[2] ?? codes[0])].slice(
-    0,
-    codes.length,
-  );
+  const sides = [useSide(codes[0]), useSide(codes[1]), useSide(codes[2] ?? codes[0])].slice(0, codes.length);
   const failed = sides.filter((side) => !side.data && side.error);
-  const names = chosen
-    .filter((course) => failed.some((side) => side.code === course.code))
-    .map((course) => shortName(course.name));
   const retry = () => failed.forEach((side) => side.retry());
-  const courses = sides.flatMap(({ data, fit, result }) => (data ? [{ ...data, fit, from: result?.created_at }] : []));
+  const courses: Side[] = sides.flatMap(({ data, fit, result }) => (data ? [{ ...data, fit, result }] : []));
 
   if (failed.length === sides.length) return <Loading error={failed[0].error} retry={retry} />;
   if (courses.length + failed.length < sides.length) return <FactsShape count={sides.length} />;
+  const missing = chosen.filter(({ code }) => failed.some((side) => side.code === code));
   return (
     <>
       {failed.length > 0 && (
-        <Panel style={styles.failed}>
-          <Problem message={`Couldn't load ${names.join(' and ')}.`} />
+        <View style={styles.failed}>
+          <Problem message={`Couldn't load ${missing.map(({ name }) => courseName(name).title).join(' and ')}.`} />
           <Button title="Try again" kind="outline" onPress={retry} />
-        </Panel>
+        </View>
       )}
-      {courses.length > 1 && <Table courses={courses} />}
       <Fits courses={courses} />
-      <Section title="Jobs it can lead to">
-        <Group>
-          {courses.map(({ code, name, jobs }) => (
-            <Fact key={code} name={name}>
-              <Text kind="small" tone="muted">
-                {jobs.map((job) => job.title).join('\n')}
-              </Text>
-            </Fact>
-          ))}
-        </Group>
-      </Section>
-      <Section title="About the pay">
-        <Text kind="small" tone="muted">
-          The averages count every kind of job in an industry, new and experienced. They aren&apos;t
-          starting salaries, and courses in the same industry share the same number.
-        </Text>
-        <Group>
-          {courses.map(({ code, name, pay }) => (
-            <Fact key={code} name={name}>
-              <Text kind="small" tone="muted">
-                {pay ? payIsAbout(pay.industry) : 'No number yet.'}
-              </Text>
-            </Fact>
-          ))}
-        </Group>
-      </Section>
-      <Text kind="small" tone="muted">
-        There is no winner here. Think about what matters to you, and talk it over with your family
-        or your guidance counselor.
-      </Text>
+      {courses.length > 1 && (
+        <>
+          <ShortFacts courses={courses} />
+          <Reasons courses={courses} />
+          <Jobs courses={courses} />
+        </>
+      )}
     </>
   );
 }
 
-function Fits({ courses }: { courses: (Side & { from?: string })[] }) {
-  const results = useResults();
+/** The courses themselves, with how well each one fits. */
+function Fits({ courses }: { courses: Side[] }) {
+  const results = useResults().data;
   const { label } = useAssessment();
-  if (results.data?.length === 0) {
-    return (
-      <Section title="How it fits you">
-        <Panel look="soft" style={styles.failed}>
-          <Text>Take the assessment to see how well each course fits you, and why.</Text>
-          <Button title={label} onPress={() => openAssessment()} />
-        </Panel>
-      </Section>
-    );
-  }
+  const dials = courses.some(({ fit }) => fit);
+  const detail = ({ fit, result }: Side) => {
+    if (result && result.id !== results?.[0].id) return `From older answers, ${showDay(result.created_at)}`;
+    if (results?.length && !fit && !result) return 'Your answers pointed to other fields.';
+  };
   return (
-    <Section title="Why it fits you, or not">
-      <Group>
-        {courses.map(({ code, name, field, fit, from }) => (
-          <Fact key={code} name={name} value={fit && <Level level={fit.level} />}>
-            {from && from !== results.data?.[0].created_at && (
-              <Text kind="small" tone="muted">
-                From an older result, {showDay(from)}
-              </Text>
-            )}
-            {fit?.reasons.map((reason) => <ReasonLine key={reason.text} reason={reason} />)}
-            {!fit?.reasons.length && (
-              <Text kind="small" tone="muted">
-                {fit
-                  ? 'Nothing about it stood out in your answers.'
-                  : results.data && !from
-                    ? `You haven't answered questions about ${field} yet.`
-                    : "This part isn't loaded yet."}
-              </Text>
-            )}
-          </Fact>
+    <View style={styles.fits}>
+      <Group dials={dials}>
+        {courses.map((course) => (
+          <Row
+            key={course.code}
+            start={dials && (course.fit ? <Dial points={course.fit.level} /> : <View />)}
+            label={[course.name, course.fit && LEVELS[course.fit.level], detail(course)].filter(Boolean).join('. ')}
+            title={<CourseLine name={course.name} level={course.fit?.level} />}
+            detail={detail(course)}
+            onPress={() => openCourse(course.code)}
+          />
         ))}
       </Group>
-    </Section>
-  );
-}
-
-type FactProps = PropsWithChildren<{ name: string; value?: ReactNode }>;
-
-/** One course in a topic: its name, a short answer at the end of the line, and the rest below. */
-function Fact({ name, value, children }: FactProps) {
-  return (
-    <View style={styles.fact}>
-      <View style={styles.line}>
-        <Text kind="strong" accessibilityLabel={name} style={styles.grow}>
-          {shortName(name)}
-        </Text>
-        <View style={styles.value}>{value}</View>
-      </View>
-      {children}
+      {results?.length === 0 && (
+        <View style={styles.failed}>
+          <Text>Take the assessment to see how well they fit you.</Text>
+          <Button title={label} onPress={() => openAssessment()} />
+        </View>
+      )}
     </View>
   );
 }
 
 export function FactsShape({ count }: { count: number }) {
   return (
-    <Shapes style={styles.shapes}>
-      {[0, 1].map((topic) => (
-        <View key={topic} style={styles.shape}>
-          <Bar width="45%" height={20} />
-          <View style={styles.block}>
-            {Array.from({ length: count }, (_, i) => (
-              <View key={i} style={styles.fact}>
-                <Bar width="60%" height={18} />
-                <Bar />
-                <Bar width="75%" />
-              </View>
-            ))}
-          </View>
+    <Shapes style={styles.shape}>
+      <View>
+        {Array.from({ length: count }, (_, i) => (
+          <MatchShape key={i} />
+        ))}
+      </View>
+      <Bar width="60%" height={20} />
+      {Array.from({ length: count }, (_, i) => (
+        <View key={i} style={styles.line}>
+          <Bar width="45%" height={16} />
+          <Bar width="22%" height={16} />
         </View>
       ))}
     </Shapes>
@@ -161,12 +103,9 @@ export function FactsShape({ count }: { count: number }) {
 }
 
 const styles = StyleSheet.create({
-  grow: { flex: 1 },
-  value: { flexShrink: 0 },
+  // The rows start right under the green header.
+  fits: { gap: space.m, marginTop: -space.s },
   failed: { gap: space.m },
-  fact: { gap: space.s, padding: space.l },
-  line: { flexDirection: 'row', alignItems: 'flex-start', gap: space.m },
-  shapes: { gap: space.xl },
-  shape: { gap: space.m },
-  block: { borderRadius: radius.m, backgroundColor: colors.white },
+  shape: { marginTop: -space.s },
+  line: { flexDirection: 'row', justifyContent: 'space-between' },
 });

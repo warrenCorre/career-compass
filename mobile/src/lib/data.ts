@@ -137,25 +137,28 @@ export function toggleSaved(course: SavedCourse) {
 /** The answers of an unfinished assessment, and what the button to it should say. */
 export function useAssessment() {
   const signedIn = useSession().status === 'signedIn';
-  const taken = !!useResults().data?.length;
-  const [answered, setAnswered] = useState(0);
+  const { data: results, at } = useResults();
+  const [{ answered, total }, setSoFar] = useState<{ answered: number; total?: number }>({ answered: 0 });
   const navigation = useNavigation();
   useEffect(() => {
     if (!signedIn) return;
     let active = true;
     const check = () =>
-      answeredSoFar().then((count) => active && setAnswered(count), nothing);
+      answeredSoFar().then((soFar) => active && setSoFar(soFar), nothing);
     check();
     const stop = navigation.addListener('focus', check);
     return () => {
       active = false;
       stop();
     };
-  }, [signedIn, navigation]);
+    // Results can arrive while they are already on another screen, and then nothing is unfinished.
+    // By time and not by id, because sending the same answers again brings the same result.
+  }, [signedIn, navigation, at]);
+  const taken = !!results?.length;
   const label = answered
     ? 'Continue the assessment'
     : taken
-      ? 'Take it again'
+      ? 'Take the assessment again'
       : 'Start the assessment';
-  return { answered, taken, label };
+  return { answered, total, taken, label };
 }

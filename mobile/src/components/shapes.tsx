@@ -3,7 +3,7 @@ import { StyleSheet, View, type DimensionValue, type ViewStyle } from 'react-nat
 
 import { Text } from '@/components/text';
 import { useLate } from '@/lib/late';
-import { colors } from '@/lib/theme';
+import { colors, corner, edge, space } from '@/lib/theme';
 
 // Grey shapes in the place of what is loading, so that the screen doesn't jump when it arrives.
 
@@ -25,32 +25,43 @@ export function Shapes({ children, style }: PropsWithChildren<{ style?: ViewStyl
 
 type BarProps = { width?: DimensionValue; height?: number; round?: number; style?: ViewStyle };
 
-export function Bar({ width = '100%', height = 14, round = 8, style }: BarProps) {
+export function Bar({ width = '100%', height = 14, round = 4, style }: BarProps) {
   return <View style={[styles.bar, { width, height, borderRadius: round }, style]} />;
 }
 
-/** Stands in for a white card. */
-export function CardShape({ lines = 3 }: { lines?: number }) {
+/** Stands in for rows of a list, with half a dial at the side for matches. */
+export function RowShapes({ count = 5, dials }: { count?: number; dials?: boolean }) {
   return (
-    <View style={styles.card}>
-      <Bar width="45%" height={18} />
-      <Bar width="85%" height={22} />
-      {Array.from({ length: lines }, (_, i) => (
-        <Bar key={i} width={i === lines - 1 ? '60%' : '100%'} />
+    <Shapes style={styles.rows}>
+      {Array.from({ length: count }, (_, i) => (
+        <View key={i} style={styles.row}>
+          {dials && <View style={styles.dial} />}
+          <View style={[styles.lines, dials && styles.after]}>
+            <Bar width={i % 2 ? '52%' : '66%'} height={16} />
+            <Bar width="40%" />
+          </View>
+        </View>
       ))}
-    </View>
+    </Shapes>
   );
 }
 
 const styles = StyleSheet.create({
-  group: { gap: 16 },
+  group: { gap: space.l },
   hidden: { opacity: 0 },
-  slow: { marginBottom: 12 },
+  slow: { marginBottom: space.m },
   bar: { backgroundColor: colors.shape },
-  card: {
-    gap: 12,
-    padding: 18,
-    borderRadius: 20,
-    backgroundColor: colors.white,
+  rows: { gap: 0 },
+  row: { height: 72, justifyContent: 'center' },
+  dial: {
+    position: 'absolute',
+    left: -edge,
+    width: 26,
+    height: 52,
+    borderTopRightRadius: 26,
+    borderBottomRightRadius: 26,
+    backgroundColor: colors.shape,
   },
+  lines: { gap: space.s },
+  after: { marginLeft: corner + edge },
 });

@@ -12,11 +12,13 @@ export function useForm<T extends Record<string, string>>(start: T) {
   const [errors, setErrors] = useState<Errors<T>>({});
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
+  // Known at once, where `busy` waits for the next draw and lets a quick second tap through.
+  const sending = useRef(false);
   const inputs = useRef(new Map<string, Input>());
 
   /** Shows errors at their fields and goes to the first one. `message` is for when no field has one. */
   function show(found: Errors<T>, message = '') {
-    const first = Object.keys(values).find((name) => found[name] && inputs.current.has(name));
+    const first = Object.keys(values).find((name) => found[name]);
     setErrors(found);
     setProblem(first ? '' : message);
     if (first) inputs.current.get(first)?.focus();
@@ -29,7 +31,8 @@ export function useForm<T extends Record<string, string>>(start: T) {
 
   /** Send the form. `place` says which field a refusal from the server belongs to. */
   async function send(work: () => Promise<unknown>, place?: (error: ApiError) => Name | undefined) {
-    if (busy) return;
+    if (sending.current) return;
+    sending.current = true;
     setProblem('');
     setBusy(true);
     try {
@@ -43,6 +46,7 @@ export function useForm<T extends Record<string, string>>(start: T) {
       if (name) found[name] = message;
       show(found as Errors<T>, message);
     }
+    sending.current = false;
     setBusy(false);
   }
 
@@ -57,6 +61,7 @@ export function useForm<T extends Record<string, string>>(start: T) {
     onChangeText: (value: string) => {
       setValues((old) => ({ ...old, [name]: value }));
       setErrors((old) => ({ ...old, [name]: undefined }));
+      setProblem('');
     },
     ...(typeof next === 'string'
       ? {

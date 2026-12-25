@@ -1,32 +1,35 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/button';
-import { Sheet } from '@/components/controls';
-import { Section } from '@/components/list';
+import { Button, Link } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { Empty, Loading } from '@/components/state';
 import { Facts, FactsShape } from '@/features/compare/facts';
 import { MOST, Picker } from '@/features/compare/picker';
 import { useAssessment, useCategories, useResults, useSaved } from '@/lib/data';
 import { openAssessment } from '@/lib/links';
+import { openSheet } from '@/lib/sheet';
+import { space } from '@/lib/theme';
 
 export default function Compare() {
-  const params = useLocalSearchParams<{ codes?: string }>();
+  const { codes = '' } = useLocalSearchParams<{ codes?: string }>();
+  // Other courses to compare are a new start.
+  return <Compared key={codes} start={codes.split(',')} />;
+}
+
+function Compared({ start }: { start: string[] }) {
   const results = useResults();
   const saved = useSaved();
   const fields = useCategories();
   const { label } = useAssessment();
   const [chosen, setChosen] = useState<string[]>();
-  const [choosing, setChoosing] = useState(false);
 
-  const known = (fields.data ?? []).flatMap((field) =>
-    field.courses.map((course) => ({ ...course, field: field.name })),
-  );
+  const known = (fields.data ?? []).flatMap((field) => field.courses);
   const matches = results.data?.[0]?.matches ?? [];
   const isMatch = (code: string) => matches.some((match) => match.code === code);
   const marked = (saved.data ?? []).filter((course) => !isMatch(course.code));
-  const asked = (params.codes ?? '').split(',').filter((code) => known.some((c) => c.code === code));
+  const asked = start.filter((code) => known.some((course) => course.code === code));
   const codes =
     chosen ??
     (asked.length ? [...new Set(asked)] : [...matches, ...marked].map((c) => c.code)).slice(0, MOST);
@@ -35,9 +38,9 @@ export default function Compare() {
     ({ code }) => asked.includes(code) && !isMatch(code) && !marked.some((c) => c.code === code),
   );
   const choices = [
-    { title: 'You started with', courses: others },
     { title: 'Your matches', courses: matches },
     { title: 'Saved courses', courses: marked },
+    { title: 'Other courses', courses: others },
   ].filter((group) => group.courses.length);
   const count = choices.reduce((sum, group) => sum + group.courses.length, 0);
 
@@ -52,41 +55,53 @@ export default function Compare() {
           error={loading ? undefined : problem}
           retry={() => missing.forEach((kept) => kept.retry())}
         >
-          <FactsShape count={2} />
+          <FactsShape count={Math.min(Math.max(start.length, 2), MOST)} />
         </Loading>
       </Screen>
     );
   }
 
-  return (
-    <Screen title="Compare">
-      {count < 2 ? (
+  const choose = () =>
+    openSheet({
+      title: 'Choose courses',
+      long: true,
+      content: <Picker choices={choices} start={courses.map(({ code }) => code)} onChange={setChosen} />,
+    });
+
+  if (count < 2) {
+    return (
+      <Screen title="Compare">
         <Empty
-          icon="compare"
           title={count ? 'You need one more course' : 'Nothing to compare yet'}
-          text="Save the courses you like, or take the assessment to get matches. Then compare them here."
+          text="Save the courses you like, or take the assessment to get matches."
         >
           <Button title={label} onPress={() => openAssessment()} />
-          <Button title="Look at courses" kind="outline" onPress={() => router.navigate('/courses')} />
+          <Button title="Browse courses" kind="outline" onPress={() => router.navigate('/courses')} />
         </Empty>
-      ) : courses.length < 2 ? (
-        <Empty icon="compare" title="Choose 2 or 3 courses" text="Then see them side by side.">
-          <Button title="Choose courses" onPress={() => setChoosing(true)} />
+      </Screen>
+    );
+  }
+  if (courses.length < 2) {
+    return (
+      <Screen title="Compare">
+        <Empty title="Choose 2 or 3 courses">
+          <Button title="Choose courses" onPress={choose} />
         </Empty>
-      ) : (
-        <>
-          <Section title="Side by side" action={{ title: 'Change', onPress: () => setChoosing(true) }} />
-          <Facts chosen={courses} />
-        </>
-      )}
-      <Sheet
-        title="Choose courses"
-        visible={choosing}
-        onClose={() => setChoosing(false)}
-        footer={<Button title="Done" disabled={codes.length < 2} onPress={() => setChoosing(false)} />}
-      >
-        <Picker choices={choices} codes={codes} onChange={setChosen} />
-      </Sheet>
+      </Screen>
+    );
+  }
+  return (
+    <Screen
+      title="Compare"
+      actions={
+        <View style={styles.change}>
+          <Link title="Change" label="Change the courses" dark onPress={choose} />
+        </View>
+      }
+    >
+      <Facts chosen={courses} />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ change: { paddingRight: space.l } });

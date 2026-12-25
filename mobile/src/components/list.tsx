@@ -1,11 +1,11 @@
 import { Children, type PropsWithChildren, type ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Link } from '@/components/button';
 import { Icon } from '@/components/icon';
-import { Photo } from '@/components/photo';
 import { Text } from '@/components/text';
 import { Touch } from '@/components/touch';
-import { colors, radius, space } from '@/lib/theme';
+import { beside, colors, edge, space } from '@/lib/theme';
 
 type SectionProps = PropsWithChildren<{
   title: string;
@@ -21,57 +21,26 @@ export function Section({ title, action, children }: SectionProps) {
         <Text kind="heading" style={styles.grow}>
           {title}
         </Text>
-        {action && (
-          <Touch
-            accessibilityLabel={`${action.title}, ${title}`}
-            onPress={action.onPress}
-            corners={radius.full}
-            style={styles.action}
-            outer={styles.actionPlace}
-          >
-            <Text kind="strong" tone="green">
-              {action.title}
-            </Text>
-          </Touch>
-        )}
+        {action && <Link title={action.title} label={`${action.title}, ${title}`} onPress={action.onPress} />}
       </View>
       {children}
     </View>
   );
 }
 
-type PanelProps = PropsWithChildren<{
-  look?: 'white' | 'soft' | 'gold' | 'green';
-  onPress?: () => void;
-  label?: string;
-  style?: StyleProp<ViewStyle>;
+type GroupProps = PropsWithChildren<{
+  /** The rows start with a dial, so the lines start where the text does. */
+  dials?: boolean;
 }>;
 
-/** A filled block with rounded corners. Give it `onPress` only when all of it opens one thing. */
-export function Panel({ look = 'white', onPress, label, style, children }: PanelProps) {
-  if (!onPress) return <View style={[styles.panel, styles[look], styles.pad, style]}>{children}</View>;
-  return (
-    <Touch
-      accessibilityLabel={label}
-      onPress={onPress}
-      corners={radius.m}
-      dark={look === 'green'}
-      style={[styles.pad, style]}
-      outer={styles[look]}
-    >
-      {children}
-    </Touch>
-  );
-}
-
-/** Rows that belong together, on one white block with lines between them. */
-export function Group({ children }: PropsWithChildren) {
+/** Rows from side to side, with lines between them. */
+export function Group({ dials, children }: GroupProps) {
   const rows = Children.toArray(children);
   return (
-    <View style={[styles.panel, styles.white]}>
+    <View style={styles.group}>
       {rows.map((row, i) => (
         <View key={i}>
-          {i > 0 && <View style={styles.divider} />}
+          {i > 0 && <View style={[styles.divider, dials && styles.dialDivider]} />}
           {row}
         </View>
       ))}
@@ -83,22 +52,29 @@ type RowProps = {
   title: ReactNode;
   detail?: ReactNode;
   icon?: string;
-  /** Shows the photo of this field at the start. */
-  photo?: string;
+  /** At the very side of the screen, such as a dial. */
+  start?: ReactNode;
   /** In place of the arrow. It can be tapped on its own. */
   end?: ReactNode;
+  /** The arrow means that another page opens. Turn it off for anything else. */
+  arrow?: boolean;
   tone?: 'ink' | 'danger';
   label?: string;
   onPress: () => void;
 };
 
 /** One line in a group that opens something. */
-export function Row({ title, detail, icon, photo, end, tone = 'ink', label, onPress }: RowProps) {
+export function Row({ title, detail, icon, start, end, arrow = !end, tone = 'ink', label, onPress }: RowProps) {
   return (
     <View style={styles.line}>
-      <Touch accessibilityLabel={label} onPress={onPress} style={styles.row} outer={styles.grow}>
-        {photo && <Photo field={photo} style={styles.thumb} />}
-        {icon && <Icon name={icon} size={24} color={tone === 'danger' ? colors.danger : colors.green} />}
+      <Touch
+        accessibilityLabel={label}
+        onPress={onPress}
+        style={[styles.row, start ? styles.startRow : undefined]}
+        outer={styles.grow}
+      >
+        {start && <View style={styles.start}>{start}</View>}
+        {icon && <Icon name={icon} color={colors[tone]} />}
         <View style={styles.rowText}>
           {typeof title === 'string' ? (
             <Text kind="strong" tone={tone}>
@@ -115,47 +91,43 @@ export function Row({ title, detail, icon, photo, end, tone = 'ink', label, onPr
             detail
           )}
         </View>
-        {!end && <Icon name="chevron" size={22} color={colors.muted} />}
+        {arrow && <Icon name="chevron" size={22} color={colors.muted} />}
       </Touch>
       {end && <View style={styles.end}>{end}</View>}
     </View>
   );
 }
 
+/** One of a few short points, in plain words. */
 export function Point({ text }: { text: string }) {
   return (
     <View style={styles.point}>
-      <View style={styles.dot} />
+      <Text accessible={false}>–</Text>
       <Text style={styles.grow}>{text}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: space.m },
+  section: { gap: space.s },
   sectionTop: { flexDirection: 'row', alignItems: 'center', gap: space.m },
   grow: { flex: 1 },
-  action: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space.m },
-  actionPlace: { marginVertical: -12, marginRight: -space.m },
-  panel: { borderRadius: radius.m, overflow: 'hidden' },
-  pad: { padding: space.l },
-  white: { backgroundColor: colors.white },
-  soft: { backgroundColor: colors.greenSoft },
-  gold: { backgroundColor: colors.goldSoft },
-  green: { backgroundColor: colors.green },
-  divider: { height: 1, marginHorizontal: space.l, backgroundColor: colors.line },
+  group: { marginHorizontal: -edge },
+  divider: { height: 1, marginLeft: edge, backgroundColor: colors.line },
+  dialDivider: { marginLeft: beside },
   line: { flexDirection: 'row' },
-  end: { justifyContent: 'center', paddingRight: space.xs },
+  end: { justifyContent: 'center', paddingRight: space.s },
   row: {
     minHeight: 60,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.m,
-    paddingHorizontal: space.l,
-    paddingVertical: space.m,
+    paddingLeft: edge,
+    paddingRight: space.l,
+    paddingVertical: space.s,
   },
+  startRow: { minHeight: 72, gap: 0, paddingLeft: 0 },
+  start: { width: beside },
   rowText: { flex: 1, gap: 2 },
-  thumb: { width: 48, height: 48, borderRadius: radius.s },
-  point: { flexDirection: 'row', gap: space.m },
-  dot: { width: 6, height: 6, borderRadius: 3, marginTop: 9, backgroundColor: colors.green },
+  point: { flexDirection: 'row', gap: space.s },
 });

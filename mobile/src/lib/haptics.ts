@@ -1,12 +1,15 @@
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 
-/** A light tick under the finger. Phones where touch feedback is off stay still. */
-export function tick() {
-  const done =
-    Platform.OS === 'android'
-      ? Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Clock_Tick)
-      : Haptics.selectionAsync();
-  // It is only a nice extra, so a phone that can't do it carries on.
-  done.catch(() => {});
+const { Clock_Tick, Confirm } = Haptics.AndroidHaptics;
+
+function play(android: Haptics.AndroidHaptics, ios: () => Promise<void>) {
+  // It is only a nice extra, so a phone that can't do it, or has it turned off, stays still.
+  (Platform.OS === 'android' ? Haptics.performAndroidHapticsAsync(android) : ios()).catch(() => {});
 }
+
+/** A light tick under the finger, for a choice. */
+export const tick = () => play(Clock_Tick, Haptics.selectionAsync);
+
+/** For the one moment that matters: the results are in. */
+export const arrived = () => play(Confirm, Haptics.notificationAsync);

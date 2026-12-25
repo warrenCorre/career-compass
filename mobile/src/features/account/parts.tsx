@@ -1,59 +1,52 @@
-import { useEffect, type ComponentProps } from 'react';
+import { useEffect, type ComponentProps, type PropsWithChildren } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/button';
-import { Field } from '@/components/input';
+import { Button, Link } from '@/components/button';
+import { Field, Form } from '@/components/input';
+import { Logo } from '@/components/logo';
 import { Problem } from '@/components/state';
 import { Text } from '@/components/text';
-import { Touch } from '@/components/touch';
-import { radius, space } from '@/lib/theme';
+import { colors, space } from '@/lib/theme';
 
-/** The start of a login screen: what it is for, in a line or two. */
-export function Intro({ title, text }: { title: string; text: string }) {
+/** The cap at the end of the green bar, on the screens before logging in. */
+export function Cap() {
   return (
-    <View style={styles.intro}>
-      <Text kind="display">{title}</Text>
-      <Text tone="muted">{text}</Text>
+    <View style={styles.cap} aria-hidden>
+      <Logo size={36} color={colors.white} needle={colors.green} />
     </View>
   );
 }
 
-type SubmitProps = {
+type SendFormProps = PropsWithChildren<{
   form: { problem: string; busy: boolean };
+  /** What the button says. */
   title: string;
   kind?: 'primary' | 'danger';
-  onPress: () => void;
-};
+  /** Between the fields and the button, for a way out of an error. */
+  way?: false | { text: string; title: string; onPress: () => void };
+  onSend: () => void;
+}>;
 
-/** The button of a form, right under its last field, with anything that went wrong above it. */
-export function Submit({ form, title, kind, onPress }: SubmitProps) {
+/** The fields in their box, with the button right under it, so both stay above the keyboard. */
+export function SendForm({ form, title, kind, way, onSend, children }: SendFormProps) {
   return (
-    <View style={styles.submit}>
+    <View style={styles.form}>
+      <Form>{children}</Form>
+      {way && <Prompt {...way} />}
       {!!form.problem && <Problem message={form.problem} />}
-      <Button title={title} kind={kind} busy={form.busy} onPress={onPress} />
+      <Button title={title} kind={kind} busy={form.busy} onPress={onSend} />
     </View>
   );
 }
 
-type PromptProps = { text?: string; title: string; onPress: () => void; disabled?: boolean };
+type PromptProps = { text: string; title: string; onPress: () => void };
 
-/** A quiet way to somewhere else, such as "New here? Create an account". */
-export function Prompt({ text, title, onPress, disabled }: PromptProps) {
+/** A quiet way to somewhere else, such as "New here? Create account". */
+export function Prompt({ text, title, onPress }: PromptProps) {
   return (
     <View style={styles.prompt}>
-      {text && <Text tone="muted">{text}</Text>}
-      <Touch
-        accessibilityLabel={text ? `${text} ${title}` : title}
-        disabled={disabled}
-        onPress={onPress}
-        corners={radius.s}
-        style={styles.link}
-        outer={!text && styles.alone}
-      >
-        <Text kind="strong" tone="green">
-          {title}
-        </Text>
-      </Touch>
+      <Text>{text}</Text>
+      <Link title={title} label={`${text} ${title}`} onPress={onPress} />
     </View>
   );
 }
@@ -62,7 +55,7 @@ export function Prompt({ text, title, onPress, disabled }: PromptProps) {
 export function NewPassword(props: ComponentProps<typeof Field>) {
   return (
     <Field
-      help="At least 8 characters, with a number."
+      help="At least 8 characters, with a number"
       {...props}
       secureTextEntry
       autoCapitalize="none"
@@ -85,9 +78,7 @@ export function useBackButton(back?: () => void) {
 }
 
 const styles = StyleSheet.create({
-  intro: { gap: space.xs },
-  submit: { gap: space.s },
-  prompt: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  link: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space.s },
-  alone: { marginLeft: -space.s },
+  cap: { paddingRight: space.l },
+  form: { gap: space.l },
+  prompt: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.xs },
 });

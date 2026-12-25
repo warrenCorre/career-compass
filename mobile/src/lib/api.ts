@@ -3,6 +3,7 @@ import type { Href } from 'expo-router';
 
 import type { components } from './api-types';
 import { clear, load, peek, put, restore } from './cache';
+import { notify } from './notice';
 import { loadToken, saveToken } from './storage';
 
 type Schemas = components['schemas'];
@@ -82,7 +83,7 @@ async function send<T>(path: string, { method = 'GET', body, token }: Options = 
 
 export type Session = {
   status: 'loading' | 'signedOut' | 'signedIn';
-  /** The screen to open after logging in, when they came from somewhere as a guest. */
+  /** The screen to open after logging in or out, when it isn't the first one. */
   next?: Href;
 };
 
@@ -125,11 +126,11 @@ async function start(result: Schemas['SessionOut'], next?: Href) {
   setSession({ status: 'signedIn', next });
 }
 
-async function end() {
+async function end(next?: Href) {
   login += 1;
   clear();
   refreshToken = accessToken = null;
-  setSession({ status: 'signedOut' });
+  setSession({ status: 'signedOut', next });
   await saveToken(null);
 }
 
@@ -144,9 +145,9 @@ export async function signUp(body: Schemas['SignupIn'], next?: Href) {
 export const checkUsername = (username: string) =>
   send<Schemas['UsernameOut']>('/auth/check-username', { method: 'POST', body: { username } });
 
-export async function logOut() {
+export async function logOut(next?: Href) {
   const token = refreshToken;
-  await end();
+  await end(next);
   if (token) {
     // Logging out has to work offline too, so a failure here is fine.
     await send('/auth/logout', { method: 'POST', body: { refresh_token: token } }).catch(() => {});
@@ -162,7 +163,10 @@ function renew(): Promise<string> {
     try {
       tokens = await send('/auth/refresh', { method: 'POST', body: { refresh_token: used } });
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401 && refreshToken === used) await end();
+      if (error instanceof ApiError && error.status === 401 && refreshToken === used) {
+        await end('/login');
+        notify('You were logged out. Please log in again.');
+      }
       throw error;
     }
     // They may have logged out while this was on its way.

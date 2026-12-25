@@ -1,9 +1,8 @@
-import { whoAmI, request } from '../api';
+import { ApiError, whoAmI, request } from '../api';
 import {
   answeredSoFar,
   dayLabels,
   groupSkills,
-  hasProgress,
   loadStart,
   placeOf,
   setAnswer,
@@ -16,6 +15,7 @@ import {
   type SecondPart,
   type Start,
 } from '../assessment';
+import { clear } from '../cache';
 
 const mockSaved: Record<string, string | null> = {};
 jest.mock('../storage', () => ({
@@ -24,7 +24,14 @@ jest.mock('../storage', () => ({
     mockSaved[user] = progress;
   },
 }));
-jest.mock('../api', () => ({ whoAmI: jest.fn(), request: jest.fn() }));
+jest.mock('../api', () => ({
+  whoAmI: jest.fn(),
+  request: jest.fn(),
+  // No signal.
+  ApiError: class extends Error {
+    status = 0;
+  },
+}));
 
 const questions = [
   { id: 'tech.1', text: 'One' },
@@ -46,9 +53,11 @@ const progress: Progress = {
   picks: ['arts'],
   second: [4],
   about: 'business,arts',
+  total: 3,
 };
 
 beforeEach(() => {
+  clear();
   mockSaved.maya = JSON.stringify(progress);
   jest.mocked(whoAmI).mockResolvedValue({ id: 'maya' } as never);
   jest.mocked(request).mockReset();
@@ -58,12 +67,28 @@ beforeEach(() => {
 });
 
 test('an unfinished assessment carries on where the student left off', async () => {
-  expect(await hasProgress()).toBe(true);
   expect(await loadStart()).toEqual({ questions, second, progress });
   expect(request).toHaveBeenLastCalledWith('/assessment/questions', {
     method: 'POST',
     body: { answers: { 'tech.1': 2, 'arts.1': 5 }, picks: ['arts'] },
   });
+});
+
+test('without signal, it carries on with the questions that the phone has', async () => {
+  await loadStart();
+  jest.mocked(request).mockRejectedValue(new ApiError(0, ''));
+  expect(await loadStart()).toEqual({ questions, second, progress });
+
+  // Another answer in part one can lead to other fields, so the old second part is no use.
+  mockSaved.maya = JSON.stringify({ ...progress, first: [2, 1] });
+  await expect(loadStart()).rejects.toThrow();
+});
+
+test('home knows how many questions there are once part two is known', async () => {
+  expect(await answeredSoFar()).toEqual({ answered: 3, total: 3 });
+  // They took back a pick, so the second part can still get longer or shorter.
+  mockSaved.maya = JSON.stringify(settle({ ...progress, picks: [] }, partAbout([])));
+  expect((await answeredSoFar()).total).toBeUndefined();
 });
 
 const nothing = { version: 1, first: [], picks: [], second: [] };
@@ -115,7 +140,7 @@ test('picks stay while they are still tied, and the field a guest came from is t
 test('starting over clears the phone, and begins at the first question', async () => {
   const fresh = startOver(progress);
   expect(placeOf({ questions, second: null, progress: fresh })).toEqual({ step: 'first', index: 0 });
-  expect(await answeredSoFar()).toBe(0);
+  expect(await answeredSoFar()).toEqual({ answered: 0 });
 });
 
 test.each([1, 28, 36, 80])('the progress bar never goes back when part two has %i questions', (length) => {

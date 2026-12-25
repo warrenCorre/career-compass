@@ -1,40 +1,36 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import type { PropsWithChildren } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
-import { IconButton } from '@/components/button';
-import { CourseName, SaveButton } from '@/components/match';
-import { Photo } from '@/components/photo';
+import { Button, IconButton } from '@/components/button';
 import { Screen } from '@/components/screen';
-import { Bar, CardShape, Shapes } from '@/components/shapes';
-import { Loading, Stale } from '@/components/state';
-import { Text } from '@/components/text';
-import { shortName } from '@/features/compare/names';
-import { CourseFacts } from '@/features/courses/facts';
-import { FitButton, HowItFits, useNoResult } from '@/features/courses/fit';
+import { Bar, Shapes } from '@/components/shapes';
+import { Empty, Loading, Stale } from '@/components/state';
+import { Cover } from '@/features/courses/cover';
+import { BoardExam, Pay } from '@/features/courses/facts';
+import { HowItFits, JoinButton } from '@/features/courses/fit';
 import { Guide } from '@/features/courses/guide';
 import { Jobs } from '@/features/courses/jobs';
 import { NextSteps } from '@/features/courses/next-steps';
-import { allCourses, knownCode } from '@/features/courses/search';
+import { allCourses } from '@/features/courses/search';
 import { shareCourse } from '@/features/courses/share';
-import type { CourseDetail, SavedCourse } from '@/lib/api';
-import { useCategories, useCourse } from '@/lib/data';
+import { Sources } from '@/features/courses/sources';
+import type { SavedCourse } from '@/lib/api';
+import { toggleSaved, useCategories, useCourse, useSaved } from '@/lib/data';
+import { useSession } from '@/lib/hooks';
 import { notify } from '@/lib/notice';
-import { radius, space } from '@/lib/theme';
-
-/** Short enough for the bar, where the end of a long name with a major would be cut off. */
-const barTitle = ({ name }: SavedCourse) =>
-  name.includes(' major in ')
-    ? `Major in ${name.split(' major in ')[1]}`
-    : shortName(name).replace('Bachelor of ', '');
+import { colors, edge, space } from '@/lib/theme';
 
 export default function CourseScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
+  const signedIn = useSession().status === 'signedIn';
   const kept = useCourse(code);
   const { data: course, at, error, retry } = kept;
   const fields = useCategories().data;
-  const noResult = useNoResult();
   // The list of fields is on the phone already, so the name shows before the rest is there.
   const known = course ?? allCourses(fields ?? []).find((listed) => listed.code === code);
+
+  if (error && fields && !known) return <NoCourse signedIn={signedIn} />;
 
   const share = () =>
     course &&
@@ -42,45 +38,57 @@ export default function CourseScreen() {
 
   return (
     <Screen
-      title={known && barTitle(known)}
-      titleAfter={200}
       refresh={kept}
-      actions={
-        course && (
-          <>
-            <IconButton icon="share" label="Share this course" onPress={share} />
-            <SaveButton course={course} />
-          </>
-        )
+      actions={course && <IconButton icon="share" label="Share this course" dark onPress={share} />}
+      footer={
+        known?.field &&
+        (signedIn ? (
+          <SaveCourse course={known} />
+        ) : (
+          <JoinButton field={known.field} course={code} />
+        ))
       }
-      footer={course && noResult && <FitButton field={course.field} course={code} />}
     >
+      {known?.field && <Cover name={known.name} field={known.field} />}
       <Stale error={error} at={at} />
-      {known?.field && (
-        <View style={styles.intro}>
-          <Photo field={known.field} style={styles.photo} />
-          <CourseName name={known.name} size="title" />
-          <Text tone="muted">
-            {[knownCode(known.code), known.field].filter(Boolean).join(' · ')}
-          </Text>
-        </View>
-      )}
+      {known?.field && <HowItFits field={known.field} course={code} />}
       {course ? (
         <>
-          <CourseFacts {...course} />
-          <HowItFits field={course.field} course={code} />
-          <Guide guide={course.guide} />
-          <Jobs jobs={course.jobs} guide={course.guide} />
-          <NextSteps {...course} />
-          <Sources {...course} />
+          {course.guide && (
+            <Part>
+              <Guide guide={course.guide} />
+            </Part>
+          )}
+          {course.jobs.length > 0 && (
+            <Part>
+              <Jobs jobs={course.jobs} guide={course.guide} />
+            </Part>
+          )}
+          <Part>
+            <BoardExam exam={course.exam} />
+          </Part>
+          {course.pay && (
+            <Part>
+              <Pay pay={course.pay} source={course.sources[1]} />
+            </Part>
+          )}
+          <Part>
+            <NextSteps {...course} />
+          </Part>
+          <Part>
+            <Sources {...course} />
+          </Part>
         </>
       ) : (
         <Loading error={error} retry={retry}>
           <Shapes>
-            {!known && <Bar height={140} round={radius.m} />}
-            {!known && <Bar width="70%" height={26} />}
-            <CardShape lines={5} />
-            <CardShape />
+            <Bar width="55%" height={22} />
+            {(['90%', '75%', '85%'] as const).map((width) => (
+              <View key={width} style={styles.job}>
+                <Bar width="45%" height={16} />
+                <Bar width={width} />
+              </View>
+            ))}
           </Shapes>
         </Loading>
       )}
@@ -88,26 +96,43 @@ export default function CourseScreen() {
   );
 }
 
-function Sources({ jobs, pay, sources: [jobSource, paySource] }: CourseDetail) {
+/** One question a student has, with a line above it. */
+const Part = ({ children }: PropsWithChildren) => <View style={styles.part}>{children}</View>;
+
+function SaveCourse({ course: { code, name } }: { course: SavedCourse }) {
+  const { data } = useSaved();
+  const saved = data?.some((course) => course.code === code);
   return (
-    <View style={styles.sources}>
-      {jobs.length > 0 && (
-        <Text kind="small" tone="muted">
-          Jobs: {jobSource.name}, {jobSource.publisher}, CC BY 4.0, shortened. They describe work in
-          the United States, so some details are different here.
-        </Text>
-      )}
-      {pay && (
-        <Text kind="small" tone="muted">
-          Pay: {paySource.name}, {paySource.publisher}.
-        </Text>
-      )}
-    </View>
+    <Button
+      title={saved ? 'Saved' : 'Save this course'}
+      icon={saved ? 'saved' : 'bookmark'}
+      kind={saved ? 'outline' : 'primary'}
+      disabled={!data}
+      onPress={() => toggleSaved({ code, name })}
+    />
+  );
+}
+
+function NoCourse({ signedIn }: { signedIn: boolean }) {
+  return (
+    <Screen>
+      <Empty title="We don't have this course" text="The link may be old or have a mistake in it.">
+        <Button
+          title="Browse courses"
+          onPress={() => router.navigate(signedIn ? '/courses' : '/explore')}
+        />
+      </Empty>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  intro: { gap: space.xs },
-  photo: { height: 140, marginBottom: space.m, borderRadius: radius.m },
-  sources: { gap: space.s },
+  part: {
+    marginRight: -edge,
+    paddingRight: edge,
+    paddingTop: space.l,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  job: { gap: space.s, paddingVertical: space.s },
 });

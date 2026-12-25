@@ -3,15 +3,14 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { Row } from '@/components/list';
-import { CourseName } from '@/components/match';
+import { Group } from '@/components/list';
+import { RowShapes } from '@/components/shapes';
 import { Empty, Loading } from '@/components/state';
 import { Text } from '@/components/text';
-import { RowShapes } from '@/features/courses/shapes';
-import { allCourses, knownCode, searchCourses, type Listed } from '@/features/courses/search';
+import { CourseRow } from '@/features/courses/course-row';
+import { allCourses, searchCourses, type Listed } from '@/features/courses/search';
 import { useCategories } from '@/lib/data';
-import { openCourse } from '@/lib/links';
-import { colors, radius, space } from '@/lib/theme';
+import { colors, edge, space } from '@/lib/theme';
 
 /** The courses that fit what is typed. */
 export function Found({ typed, onClear }: { typed: string; onClear: () => void }) {
@@ -32,6 +31,7 @@ export function Found({ typed, onClear }: { typed: string; onClear: () => void }
   }
   const courses = allCourses(data);
   const found = searchCourses(courses, typed);
+  const mixed = found.some(({ field }) => field !== found[0].field);
   return (
     <FlatList
       ref={list}
@@ -42,55 +42,33 @@ export function Found({ typed, onClear }: { typed: string; onClear: () => void }
       contentContainerStyle={[styles.content, { paddingBottom: bottom + space.xxl }]}
       ListHeaderComponent={
         found.length > 0 ? (
-          <Text kind="small" tone="muted" accessibilityLiveRegion="polite" style={styles.count}>
+          <Text kind="small" tone="muted" accessibilityLiveRegion="polite">
             {found.length === 1 ? '1 course' : `${found.length} courses`}
+            {!mixed && ` in ${found[0].field}`}
           </Text>
         ) : undefined
       }
       ListEmptyComponent={
         <Empty
-          icon="search"
           title={`Nothing found for "${typed}"`}
-          text={`Try a shorter word, or a field such as Health or Education. We have ${courses.length} courses, so yours may not be here yet.`}
+          text={`Try a shorter word, or a field such as Health. There are ${courses.length} courses here, so yours may not be one of them yet.`}
         >
-          <Button title="See all fields" kind="outline" onPress={onClear} />
+          <Button title="Browse courses" kind="outline" onPress={onClear} />
         </Empty>
       }
-      renderItem={({ item, index }) => (
-        <View
-          style={[
-            styles.row,
-            index === 0 && styles.first,
-            index === found.length - 1 && styles.last,
-          ]}
-        >
-          {index > 0 && <View style={styles.divider} />}
-          <Row
-            photo={item.field}
-            label={`${item.name}, ${item.field}`}
-            title={<CourseName name={item.name} />}
-            detail={
-              <Text kind="small" tone="muted" numberOfLines={1}>
-                {[knownCode(item.code), item.field].filter(Boolean).join(' · ')}
-              </Text>
-            }
-            onPress={() => openCourse(item.code)}
-          />
-        </View>
+      ItemSeparatorComponent={Divider}
+      renderItem={({ item }) => (
+        <Group>
+          <CourseRow {...item} field={mixed ? item.field : undefined} />
+        </Group>
       )}
     />
   );
 }
 
+const Divider = () => <View style={styles.divider} />;
+
 const styles = StyleSheet.create({
-  content: {
-    flexGrow: 1,
-    paddingHorizontal: space.l,
-    paddingTop: space.s,
-  },
-  count: { marginBottom: space.s },
-  row: { backgroundColor: colors.white, overflow: 'hidden' },
-  first: { borderTopLeftRadius: radius.m, borderTopRightRadius: radius.m },
-  last: { borderBottomLeftRadius: radius.m, borderBottomRightRadius: radius.m },
-  divider: { height: 1, marginHorizontal: space.l, backgroundColor: colors.line },
+  content: { flexGrow: 1, paddingHorizontal: edge, paddingTop: space.m },
+  divider: { height: 1, marginRight: -edge, backgroundColor: colors.line },
 });

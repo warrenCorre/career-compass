@@ -7,7 +7,7 @@ import { Empty } from '@/components/state';
 export default function NotFound() {
   return (
     <Screen>
-      <Empty icon="search" title="This page isn't here" text="The link may be old, or typed wrong.">
+      <Empty title="This page isn't here.">
         <Button title="Go to the start" onPress={() => router.replace('/')} />
       </Empty>
     </Screen>

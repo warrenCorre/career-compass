@@ -1,4 +1,5 @@
 import type { CourseDetail } from '@/lib/api';
+import { payIsAbout } from '@/lib/pay';
 
 const pesos = (amount: number) => `₱${String(amount).replace(/\B(?=(\d{3})+$)/g, ',')}`;
 
@@ -21,7 +22,7 @@ export function shareCourse({
     jobs.length && `Jobs it can lead to:\n${jobs.map((job) => `- ${job.title}`).join('\n')}`,
     pay &&
       `Average monthly pay, ${pay.year}: ${pesos(pay.monthly)}\n` +
-        `This is for everyone in ${pay.industry ?? 'all industries'}, new and experienced. It isn't a starting salary.`,
+        `${payIsAbout(pay.industry)} It isn't a starting salary, and it isn't about this course alone.`,
     exam && `Board exam: ${exam.name}`,
     sources.length && `Sources: ${sources.join('; ')}`,
     'Shared from CareerCompass',

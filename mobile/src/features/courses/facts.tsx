@@ -2,81 +2,100 @@ import { StyleSheet, View } from 'react-native';
 
 import { LinkOut } from '@/components/button';
 import { Expandable } from '@/components/controls';
-import { Group } from '@/components/list';
+import { Group, Section } from '@/components/list';
 import { Peso, Text } from '@/components/text';
 import type { CourseDetail } from '@/lib/api';
 import { payIsAbout } from '@/lib/pay';
-import { space } from '@/lib/theme';
+import { colors, edge, fonts, space } from '@/lib/theme';
 
-/** What a student or parent wants to know first. Each fact opens to show what is behind it. */
-export function CourseFacts({ pay, exam }: Pick<CourseDetail, 'pay' | 'exam'>) {
+export function BoardExam({ exam }: Pick<CourseDetail, 'exam'>) {
   return (
-    <Group>
-      {pay && <Pay pay={pay} />}
+    <Section title="Board exam">
       {exam ? (
-        <Expandable title="Board exam" detail={() => <Text>Yes, for {exam.name}</Text>}>
-          <Text kind="small" tone="muted">
-            After you graduate, you take the government&apos;s licensure exam for {exam.name}. The
-            Professional Regulation Commission (PRC) holds it.
-          </Text>
-          <LinkOut title="See exam schedules at PRC" url={exam.url} />
-        </Expandable>
-      ) : (
-        <View style={styles.fact}>
-          <Text kind="strong">Board exam</Text>
-          <Text>None in PRC&apos;s exam schedule</Text>
-        </View>
-      )}
-    </Group>
-  );
-}
-
-function Pay({ pay }: { pay: NonNullable<CourseDetail['pay']> }) {
-  return (
-    <Expandable
-      title="Average monthly pay"
-      detail={() => (
         <>
-          <Text kind="title" tone="green" accessibilityRole="none">
-            <Peso amount={pay.monthly} />
-          </Text>
+          <Text kind="strong">Yes, the {exam.name} board exam</Text>
           <Text kind="small" tone="muted">
-            {payIsAbout(pay.industry)} Not a starting salary.
+            You take it after you graduate, to get your license. The Professional Regulation
+            Commission (PRC) gives it.
+          </Text>
+          <LinkOut title="See exam dates at PRC" url={exam.url} />
+        </>
+      ) : (
+        <>
+          <Text kind="strong">No board exam found for this course</Text>
+          <Text kind="small" tone="muted">
+            We looked in the exam schedule of the Professional Regulation Commission (PRC). Ask the
+            school to be sure.
           </Text>
         </>
       )}
-    >
-      {pay.industry && (
-        <View style={styles.compare}>
-          <Average of={pay.industry} amount={pay.monthly} />
-          <Average of="All industries" amount={pay.monthly_all} />
-        </View>
-      )}
-      <Text kind="small" tone="muted">
-        This counts everyone in {pay.year}, in every kind of job, new and experienced, in
-        workplaces with 10 or more people.
-        {!pay.industry && ' It covers all industries, because this course leads to many of them.'}
-      </Text>
-    </Expandable>
+    </Section>
   );
 }
 
-function Average({ of, amount }: { of: string; amount: number }) {
+type PayProps = { pay: NonNullable<CourseDetail['pay']>; source: CourseDetail['sources'][number] };
+
+export function Pay({ pay, source }: PayProps) {
+  const { year, industry, monthly, monthly_all } = pay;
   return (
-    <View style={styles.line}>
-      <Text kind="small" style={styles.grow}>
-        {of}
+    <Section title={`Average monthly pay, ${year}`}>
+      <View style={styles.amounts}>
+        <Text style={styles.amount} maxFontSizeMultiplier={1.4}>
+          <Peso amount={monthly} />
+        </Text>
+        {industry && (
+          <View accessible style={styles.other}>
+            <Text kind="small" tone="muted">
+              All industries
+            </Text>
+            <Text style={styles.all} maxFontSizeMultiplier={1.4}>
+              <Peso amount={monthly_all} />
+            </Text>
+          </View>
+        )}
+      </View>
+      <Text>{payIsAbout(industry)}</Text>
+      <Text kind="small" style={styles.not}>
+        Not a starting salary. Not just this course.
       </Text>
-      <Text kind="strong">
-        <Peso amount={amount} />
-      </Text>
-    </View>
+      <View style={styles.more}>
+        <Group>
+          <Expandable title="About this number">
+            <Text>
+              It counts new and experienced workers in every kind of job, in workplaces with 10 or
+              more people.
+              {!industry && ' It covers every industry, because this course leads to many of them.'}
+            </Text>
+            {industry && <Text>The survey calls this industry “{industry}”.</Text>}
+            <Text>
+              From the {source.name}, by the {source.publisher}.
+            </Text>
+            <LinkOut title="See the survey" url={source.url} />
+          </Expandable>
+        </Group>
+      </View>
+    </Section>
   );
 }
 
 const styles = StyleSheet.create({
-  fact: { gap: space.xs, padding: space.l },
-  compare: { gap: space.s },
-  line: { flexDirection: 'row', gap: space.l },
-  grow: { flex: 1 },
+  // On a narrow phone with large text, the second amount goes under the first.
+  amounts: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    columnGap: space.l,
+  },
+  amount: { fontFamily: fonts.slab, fontSize: 40, lineHeight: 48 },
+  other: { alignItems: 'flex-end' },
+  all: { fontFamily: fonts.slab, fontSize: 20, lineHeight: 28 },
+  not: { fontFamily: fonts.semi },
+  more: {
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    marginTop: space.s,
+    marginRight: -edge,
+    paddingRight: edge,
+  },
 });

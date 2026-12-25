@@ -1,14 +1,17 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { colors } from '@/lib/theme';
+
+/** The needle and the progress line turn and grow together. */
+export const TURN = { duration: 220, easing: Easing.out(Easing.cubic) };
 
 /** How far the student is, from 0 to 1. */
 export function ProgressBar({ done }: { done: number }) {
   const shown = useSharedValue(done);
   useEffect(() => {
-    shown.set(withTiming(done, { duration: 200 }));
+    shown.set(withTiming(done, TURN));
   }, [shown, done]);
   const fill = useAnimatedStyle(() => ({ transform: [{ translateX: `${(shown.get() - 1) * 100}%` }] }));
   return (
@@ -27,6 +30,6 @@ export function ProgressBar({ done }: { done: number }) {
 }
 
 const styles = StyleSheet.create({
-  track: { height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.shape },
-  fill: { height: 8, borderRadius: 4, backgroundColor: colors.green },
+  track: { height: 4, overflow: 'hidden', backgroundColor: colors.deep },
+  fill: { height: 4, backgroundColor: colors.white },
 });

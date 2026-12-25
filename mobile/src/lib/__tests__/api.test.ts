@@ -48,10 +48,14 @@ test('an expired access token is renewed and the request sent again', async () =
   await expect(api.request('/a')).resolves.toBe('ok');
 });
 
-test('a login that was ended on the server signs the student out', async () => {
+test('a login that was ended on the server signs the student out and says so', async () => {
   server.mockReturnValue({ status: 401, body: { detail: 'Please log in again.' } });
   await expect(api.request('/me')).rejects.toThrow('Please log in again.');
   expect(api.getSession().status).toBe('signedOut');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- the copy that this api uses
+  const notice: typeof import('../notice') = require('../notice');
+  expect(notice.getNotice()).toMatch('You were logged out');
+  notice.hideNotice();
   expect(mockSaved).toBeNull();
 });
 

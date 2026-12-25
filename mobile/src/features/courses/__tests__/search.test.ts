@@ -1,4 +1,4 @@
-import { searchCourses } from '../search';
+import { knownCode, searchCourses } from '../search';
 
 const course = (code: string, name: string, field: string) => ({ code, name, field });
 const courses = [
@@ -10,12 +10,15 @@ const courses = [
     'Technology',
   ),
   course('BSMLS', 'Bachelor of Science in Medical Laboratory Science', 'Health & Medical Science'),
+  course('BSMT', 'Bachelor of Science in Midwifery', 'Health & Medical Science'),
   course('BSN', 'Bachelor of Science in Nursing', 'Health & Medical Science'),
   course(
     'BSNutrition',
     'Bachelor of Science in Nutrition and Dietetics',
     'Health & Medical Science',
   ),
+  course('BSPE', 'Bachelor of Special Needs Education', 'Education'),
+  course('BSED-MAPEH', 'Bachelor of Secondary Education major in MAPEH', 'Education'),
   course('BEED', 'Bachelor of Elementary Education', 'Education'),
   course('BSED-Math', 'Bachelor of Secondary Education major in Mathematics', 'Education'),
   course('BSCE', 'Bachelor of Science in Civil Engineering', 'Engineering'),
@@ -30,7 +33,7 @@ const courses = [
 const search = (typed: string) => searchCourses(courses, typed).map(({ code }) => code);
 
 test.each([
-  ['a code', 'bsn', ['BSN', 'BSNutrition']],
+  ['a code', 'bsn', ['BSN', 'BSNutrition', 'BSPE']],
   ['a code without the degree', 'IT', ['BSIT', 'BSIT-Multimedia']],
   ['a code with a space or dots', 'B.S. IT', ['BSIT', 'BSIT-Multimedia']],
   ['the start of words', 'civil eng', ['BSCE']],
@@ -41,7 +44,11 @@ test.each([
   ['first letters', 'BSTM', ['BSTourismMgt']],
   ['the wrong degree', 'BS Psychology', ['ABPsych']],
   ['the wrong degree in a code', 'bspsych', ['ABPsych']],
-  ['a field', 'educ', ['BEED', 'BSED-Math']],
+  ['a field', 'educ', ['BSPE', 'BSED-MAPEH', 'BEED', 'BSED-Math']],
+  ['the code of schools, not ours', 'bsece', ['BSEEcE']],
+  ['a code that means something else in our data', 'BSMT', ['BSMLS']],
+  ['another such code', 'bspe', ['BSED-MAPEH']],
+  ['words, when our code is misleading', 'midwife', ['BSMT']],
 ])('finds a course by %s', (_how, typed, found) => {
   expect(search(typed)).toEqual(found);
 });
@@ -56,4 +63,8 @@ test('"science" is about the course, not the degree', () => {
 
 test.each(['law', 'internet', 'nursing xyz', '...', ''])('finds nothing for "%s"', (typed) => {
   expect(search(typed)).toEqual([]);
+});
+
+test('shows only the codes that schools use', () => {
+  expect(['BSN', 'BSPE', 'BSMT', 'ABPsych'].map(knownCode)).toEqual(['BSN', 'BSNEd', undefined, undefined]);
 });

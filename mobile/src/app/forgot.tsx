@@ -1,23 +1,23 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Link } from '@/components/button';
 import { Field } from '@/components/input';
 import { Screen } from '@/components/screen';
 import { Text } from '@/components/text';
 import { afterLogin, useFrom } from '@/features/account/from';
-import { Intro, NewPassword, Prompt, Submit, useBackButton } from '@/features/account/parts';
+import { passEmail, useKnownEmail } from '@/features/account/known-email';
+import { Cap, NewPassword, Prompt, SendForm, useBackButton } from '@/features/account/parts';
 import { useForm } from '@/features/account/use-form';
 import { askForResetCode, logIn, resetPassword } from '@/lib/api';
-import { goBack } from '@/lib/links';
 import { notify } from '@/lib/notice';
 import { space } from '@/lib/theme';
 import { checkEmail, checkPassword } from '@/lib/validate';
 
 export default function Forgot() {
   const from = useFrom();
-  const { email: typed = '' } = useLocalSearchParams<{ email?: string }>();
-  const form = useForm({ email: typed, code: '', new_password: '' });
+  const form = useForm({ email: useKnownEmail(), code: '', new_password: '' });
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [sentAgain, setSentAgain] = useState(false);
   const email = form.values.email.trim();
@@ -39,19 +39,13 @@ export default function Forgot() {
       });
     };
     return (
-      <Screen
-        key="email"
-        circles
-        onBack={goBack}
-      >
+      <Screen key="email" title="Forgot your password?" actions={<Cap />}>
         <Stack.Screen options={{ gestureEnabled: true }} />
-        <Intro
-          title="Forgot your password?"
-          text="Enter the email you signed up with, and we'll send you a 6-number code."
-        />
-        <View style={styles.fields}>
+        <Text>We&apos;ll email you a 6-number code.</Text>
+        <SendForm form={form} title="Send the code" onSend={sendCode}>
           <Field
             label="Email"
+            help="The one you signed up with"
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="email"
@@ -59,13 +53,8 @@ export default function Forgot() {
             maxLength={254}
             {...form.bind('email', sendCode)}
           />
-          <Submit form={form} title="Send the code" onPress={sendCode} />
-          <Prompt
-            title="I already have a code"
-            disabled={form.busy}
-            onPress={() => emailIsFine() && toCode()}
-          />
-        </View>
+        </SendForm>
+        <Link title="I already have a code" onPress={() => !form.busy && emailIsFine() && toCode()} />
       </Screen>
     );
   }
@@ -77,7 +66,8 @@ export default function Forgot() {
       await logIn({ identifier: email, password: new_password }, afterLogin(from));
     } catch {
       // The code is used up, so trying this screen again can't work.
-      router.dismissTo({ pathname: '/login', params: { ...from, email } });
+      passEmail(email);
+      router.dismissTo({ pathname: '/login', params: from });
     }
     notify('Your password is changed.');
   }
@@ -86,22 +76,23 @@ export default function Forgot() {
       code: /^[0-9]{6}$/.test(code) ? undefined : 'Enter the 6 numbers from the email.',
       new_password: checkPassword(new_password),
     });
-    if (fine) form.send(change, (error) => (error.status === 400 ? 'code' : undefined));
+    if (!fine) return;
+    form.send(change, (error) => {
+      // The email is on the step before this one, and so is what's wrong with it.
+      if (error.fields.email) toEmail();
+      return error.status === 400 ? 'code' : undefined;
+    });
   }
   return (
-    <Screen
-      key="code"
-      circles
-      onBack={toEmail}
-    >
+    <Screen key="code" title="Check your email" actions={<Cap />} onBack={toEmail}>
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <Intro
-        title="Check your email"
-        text={`If ${email} has an account, the code is in its inbox or spam folder. It works for 15 minutes.`}
-      />
-      <View style={styles.fields}>
+      <Text>
+        If {email} has an account, the code is in its inbox or spam folder. It works for 15 minutes.
+      </Text>
+      <SendForm form={form} title="Change password" onSend={submit}>
         <Field
           label="Code"
+          help="6 numbers"
           autoFocus
           keyboardType="number-pad"
           autoComplete="one-time-code"
@@ -109,32 +100,28 @@ export default function Forgot() {
           {...form.bind('code', 'new_password')}
         />
         <NewPassword label="New password" {...form.bind('new_password', submit)} />
-        <Submit form={form} title="Change password" onPress={submit} />
-        <View>
-          {sentAgain ? (
-            <Text tone="muted" accessibilityLiveRegion="polite">
-              Sent again. Only the newest code works.
-            </Text>
-          ) : (
-            <Prompt
-              text="No email yet?"
-              title="Send it again"
-              disabled={form.busy}
-              onPress={() =>
-                form.send(async () => {
-                  await askForResetCode(email);
-                  setSentAgain(true);
-                })
-              }
-            />
-          )}
-          <Prompt text="Wrong address?" title="Change it" disabled={form.busy} onPress={toEmail} />
-        </View>
+      </SendForm>
+      <View style={styles.ways}>
+        {sentAgain ? (
+          <Text accessibilityLiveRegion="polite">Sent again. Only the newest code works.</Text>
+        ) : (
+          <Prompt
+            text="No email yet?"
+            title="Send it again"
+            onPress={() =>
+              form.send(async () => {
+                await askForResetCode(email);
+                setSentAgain(true);
+              })
+            }
+          />
+        )}
+        <Prompt text="Wrong address?" title="Change it" onPress={toEmail} />
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  fields: { gap: space.l },
+  ways: { gap: space.l },
 });

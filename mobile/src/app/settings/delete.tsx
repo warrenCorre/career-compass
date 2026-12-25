@@ -1,8 +1,10 @@
+import { StyleSheet, View } from 'react-native';
+
 import { Field } from '@/components/input';
-import { Panel, Point } from '@/components/list';
+import { Point } from '@/components/list';
 import { Screen } from '@/components/screen';
 import { Text } from '@/components/text';
-import { Submit } from '@/features/account/parts';
+import { SendForm } from '@/features/account/parts';
 import { useForm } from '@/features/account/use-form';
 import { deleteAccount, whoAmI } from '@/lib/api';
 import { notify } from '@/lib/notice';
@@ -28,22 +30,27 @@ export default function DeleteMyAccount() {
 
   return (
     <Screen title="Delete account">
-      <Panel style={{ gap: space.s }}>
+      <View style={styles.what}>
         <Text kind="heading">This removes</Text>
         <Point text="Your name, age, username and email" />
         <Point text="Your answers and results" />
         <Point text="Your saved courses" />
-        <Text style={{ marginTop: space.s }}>We can&apos;t bring them back.</Text>
-      </Panel>
-      <Field
-        label="Your password"
-        secureTextEntry
-        autoCapitalize="none"
-        autoComplete="current-password"
-        maxLength={128}
-        {...form.bind('password', submit)}
-      />
-      <Submit form={form} title="Delete for good" kind="danger" onPress={submit} />
+        <Text>We can&apos;t bring them back.</Text>
+      </View>
+      <SendForm form={form} title="Delete for good" kind="danger" onSend={submit}>
+        <Field
+          label="Your password"
+          secureTextEntry
+          autoCapitalize="none"
+          autoComplete="current-password"
+          maxLength={128}
+          {...form.bind('password', submit)}
+        />
+      </SendForm>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  what: { gap: space.s },
+});

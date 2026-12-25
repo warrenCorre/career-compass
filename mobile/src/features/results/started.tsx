@@ -1,9 +1,13 @@
-import { Group, Row } from '@/components/list';
-import { CourseName } from '@/components/match';
+import { StyleSheet, View } from 'react-native';
+
+import { Dial } from '@/components/dial';
+import { Row } from '@/components/list';
+import { CourseLine } from '@/components/match';
 import { Text } from '@/components/text';
 import { LEVELS, type Assessment } from '@/lib/assessment';
 import { useCategories, useFit } from '@/lib/data';
 import { openCourse } from '@/lib/links';
+import { edge } from '@/lib/theme';
 
 type Props = { code: string; result: Assessment };
 
@@ -15,27 +19,24 @@ export function Started({ code, result }: Props) {
   if (!course || !field || result.matches[0]?.code === code) return null;
 
   const covered = result.fields.includes(field.name);
-  const answer = !covered
-    ? `Your answers pointed to other fields than ${field.name}.`
-    : fit
-      ? `${LEVELS[fit.level]}. Open it to see why.`
-      : 'Open it to see how it fits you.';
+  const level = covered ? fit?.level : undefined;
+  const other = covered ? undefined : `Your answers pointed to other fields than ${field.name}.`;
   return (
-    <Group>
+    <View style={styles.wide}>
       <Row
-        photo={field.name}
-        label={`You started from ${course.name}. ${answer}`}
+        start={level && <Dial points={level} />}
+        label={`You started from ${course.name}. ${level ? `${LEVELS[level]}.` : (other ?? '')}`}
         title={
           <>
-            <Text kind="caption" tone="green">
-              You started from
-            </Text>
-            <CourseName name={course.name} />
+            <Text kind="small">You started from</Text>
+            <CourseLine name={course.name} level={level} />
           </>
         }
-        detail={answer}
+        detail={other}
         onPress={() => openCourse(code)}
       />
-    </Group>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({ wide: { marginHorizontal: -edge } });

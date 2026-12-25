@@ -5,7 +5,7 @@ type Props = Omit<PressableProps, 'style' | 'children'> & {
   children: ReactNode;
   /** The corners that the ripple has to stay inside. */
   corners?: number;
-  /** For something on a green or dark surface. */
+  /** For something on a green surface. */
   dark?: boolean;
   style?: StyleProp<ViewStyle>;
   /** How it sits among its neighbours: flex, width and margins. */
@@ -15,11 +15,11 @@ type Props = Omit<PressableProps, 'style' | 'children'> & {
 /** Anything that can be tapped. It answers with a ripple on Android, and by fading elsewhere. */
 export function Touch({ corners = 0, dark, style, outer, children, ...props }: Props) {
   return (
-    <View style={[styles.clip, { borderRadius: corners }, outer]}>
+    <View style={[styles.clip, !!corners && { borderRadius: corners }, outer]}>
       <Pressable
         accessibilityRole="button"
         android_ripple={{
-          color: dark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(74, 106, 59, 0.14)',
+          color: dark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(26, 32, 22, 0.1)',
           foreground: true,
         }}
         {...props}

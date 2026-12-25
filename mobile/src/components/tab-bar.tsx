@@ -1,22 +1,28 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { StyleSheet, View } from 'react-native';
+import Svg, { G } from 'react-native-svg';
 
+import { Needle } from '@/components/dial';
 import { Icon } from '@/components/icon';
 import { Text } from '@/components/text';
 import { Touch } from '@/components/touch';
 import { useAssessment } from '@/lib/data';
 import { openAssessment } from '@/lib/links';
 import { hideNotice } from '@/lib/notice';
-import { colors, radius, space } from '@/lib/theme';
+import { colors, fonts, space } from '@/lib/theme';
 
 const TABS: Record<string, { title: string; icon: string }> = {
-  index: { title: 'Home', icon: 'dashboard' },
+  index: { title: 'Home', icon: 'home' },
   courses: { title: 'Courses', icon: 'courses' },
   results: { title: 'Results', icon: 'results' },
   account: { title: 'Profile', icon: 'person' },
 };
 
-/** The four main screens, with the assessment raised in the middle. */
+/** How far the arch rises above the bar. */
+const RISE = 10;
+const ARCH = 82;
+
+/** The four main screens, with the assessment in the middle on a green arch. */
 export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   const { label } = useAssessment();
   const tabs = state.routes.map((route, i) => {
@@ -32,14 +38,18 @@ export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
           hideNotice();
           navigateToTab(route.key);
         }}
-        corners={radius.s}
-        outer={styles.place}
+        outer={styles.grow}
         style={styles.tab}
       >
-        <View style={[styles.pill, on && styles.pillOn]}>
-          <Icon name={icon} size={24} color={on ? colors.green : colors.muted} />
-        </View>
-        <Text kind="caption" tone={on ? 'green' : 'muted'} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+        {on && <View style={styles.mark} />}
+        <Icon name={on ? `${icon}On` : icon} color={on ? colors.ink : colors.muted} />
+        <Text
+          kind="caption"
+          tone={on ? 'ink' : 'muted'}
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.3}
+          style={on && styles.titleOn}
+        >
           {title}
         </Text>
       </Touch>
@@ -48,23 +58,23 @@ export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   return (
     <View style={[styles.bar, { paddingBottom: insets.bottom }]}>
       {tabs.slice(0, 2)}
-      <View style={styles.place}>
-        <View style={styles.round}>
-          <Touch
-            accessibilityLabel={label}
-            onPress={() => openAssessment()}
-            corners={radius.full}
-            dark
-            style={styles.assess}
-          >
-            <Icon name="compass" size={30} color={colors.white} />
-          </Touch>
-        </View>
-        <View style={styles.tab} aria-hidden>
-          <Text kind="caption" tone="muted" numberOfLines={1} maxFontSizeMultiplier={1.3}>
+      <View style={styles.middle}>
+        <Touch
+          accessibilityLabel={label}
+          onPress={() => openAssessment()}
+          dark
+          outer={[styles.arch, { bottom: -insets.bottom }]}
+          style={[styles.assess, { paddingBottom: insets.bottom + space.s }]}
+        >
+          <Svg width={34} height={34} viewBox="-9 -28 34 34" aria-hidden>
+            <G transform="rotate(-60)">
+              <Needle length={30} thick={4} />
+            </G>
+          </Svg>
+          <Text kind="caption" tone="white" numberOfLines={1} maxFontSizeMultiplier={1.3} style={styles.titleOn}>
             Assess
           </Text>
-        </View>
+        </Touch>
       </View>
       {tabs.slice(2)}
     </View>
@@ -79,25 +89,19 @@ const styles = StyleSheet.create({
     borderTopColor: colors.line,
     backgroundColor: colors.white,
   },
-  place: { flex: 1 },
-  tab: {
-    minHeight: 64,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: space.xs,
-    paddingBottom: space.s,
-  },
-  pill: { width: 56, height: 32, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
-  pillOn: { backgroundColor: colors.greenSoft },
-  round: {
+  grow: { flex: 1 },
+  tab: { minHeight: 64, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  mark: { position: 'absolute', top: 0, width: 40, height: 4, backgroundColor: colors.green },
+  titleOn: { fontFamily: fonts.bold },
+  middle: { width: ARCH + space.xs },
+  arch: {
     position: 'absolute',
-    zIndex: 1,
-    top: -22,
+    top: -RISE,
     alignSelf: 'center',
-    borderWidth: 4,
-    borderColor: colors.white,
-    borderRadius: radius.full,
-    backgroundColor: colors.white,
+    width: ARCH,
+    borderTopLeftRadius: ARCH / 2,
+    borderTopRightRadius: ARCH / 2,
+    backgroundColor: colors.green,
   },
-  assess: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.green },
+  assess: { flexGrow: 1, alignItems: 'center', justifyContent: 'flex-end', gap: space.xs },
 });

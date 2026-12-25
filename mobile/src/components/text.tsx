@@ -1,15 +1,8 @@
-import { Platform, StyleSheet, Text as NativeText, type TextProps } from 'react-native';
+import { StyleSheet, Text as NativeText, type TextProps } from 'react-native';
 
-import { colors, type } from '@/lib/theme';
+import { colors, fonts, type } from '@/lib/theme';
 
-const TONES = {
-  ink: colors.ink,
-  muted: colors.muted,
-  green: colors.green,
-  white: colors.white,
-  gold: colors.gold,
-  danger: colors.danger,
-};
+const TONES = { ink: colors.ink, muted: colors.muted, white: colors.white, danger: colors.danger };
 
 type Props = TextProps & { kind?: keyof typeof type; tone?: keyof typeof TONES; center?: boolean };
 
@@ -20,13 +13,15 @@ export function Text({ kind = 'body', tone = 'ink', center, style, ...props }: P
   return (
     <NativeText
       accessibilityRole={isHeading(kind) ? 'header' : undefined}
+      // Large words grow less with the phone's text size, or they no longer fit on a line.
+      maxFontSizeMultiplier={isHeading(kind) ? 1.4 : undefined}
       {...props}
       style={[type[kind], { color: TONES[tone] }, center && styles.center, style]}
     />
   );
 }
 
-/** An amount in pesos. The app's font has no peso sign, so the phone's own font shows it. */
+/** An amount in pesos. The body font has no peso sign, and the heading font does. */
 export function Peso({ amount }: { amount: number }) {
   return (
     <>
@@ -38,5 +33,5 @@ export function Peso({ amount }: { amount: number }) {
 
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
-  sign: { fontFamily: Platform.select({ ios: 'System', default: 'sans-serif' }), fontWeight: '700' },
+  sign: { fontFamily: fonts.slab },
 });

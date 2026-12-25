@@ -8,8 +8,15 @@ export const allCourses = (fields: Category[]): Listed[] =>
     field.courses.map(({ code, name }) => ({ code, name, field: field.name })),
   );
 
-/** Codes such as "BSN" are used by schools. Others, such as "ABCreativeWriting", are only ours. */
-export const knownCode = (code: string) => (/^[A-Z-]+$/.test(code) ? code : undefined);
+/** The codes that schools surely use for these courses. */
+const REAL = 'BSCS BSIS BSIT BSMLS BSN BSPT BECEd BEED BSCE BSCpE BSEE BSIE BSME BFA BSHM BSA BSBA'.split(' ');
+/** And where schools use another code than we do. */
+const CORRECTED: Record<string, string> = { BSChemE: 'BSChE', BSEEcE: 'BSECE', BSOPT: 'BSOT', BSPE: 'BSNEd' };
+/** Our codes that mean another course at schools, and what to search them by instead. */
+const MISLEADING: Record<string, string> = { BSCA: 'BSCulinary', BSHRM: 'BSHumanResource', BSMT: 'BSMidwifery' };
+
+/** What schools call a course for short, or nothing when that isn't sure. */
+export const knownCode = (code: string): string | undefined => (REAL.includes(code) ? code : CORRECTED[code]);
 
 /** What students call a course when that can't be read from its name or code. */
 const ALSO_CALLED: [RegExp, string][] = [
@@ -17,7 +24,8 @@ const ALSO_CALLED: [RegExp, string][] = [
   [/\beng(r|g|ineer)\b/, 'engineering'],
   [/\bteach(er|ing)\b/, 'education'],
   [/\bnurse\b/, 'nursing'],
-  [/\bmed(ical)? ?tech\w*/, 'medical laboratory'],
+  [/^bs ?mt$|\bmed(ical)? ?tech\w*/, 'medical laboratory'],
+  [/^bs ?pe$|\bphysical educ\w*/, 'mapeh'],
   [/\bmass ?comm?\w*/, 'communication'],
   [/\b(acctg|cpa)\b/, 'accountancy'],
   [/\bsped\b/, 'special needs'],
@@ -49,7 +57,7 @@ function toQuery(typed: string) {
 
 function describe({ code, name, field = '' }: Listed) {
   const subject = withoutFillers(toWords(toWords(name).join(' ').replace(DEGREE, '')));
-  const parts = toWords(code);
+  const parts = toWords(knownCode(code) ?? MISLEADING[code] ?? code);
   return {
     code: parts.join(''),
     // BSIT is also searched as "IT", and Computer Science as "CS".

@@ -1,70 +1,92 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { IconButton } from '@/components/button';
-import { Icon } from '@/components/icon';
+import { Dial } from '@/components/dial';
 import { Row } from '@/components/list';
-import { Photo } from '@/components/photo';
 import { Text } from '@/components/text';
-import { Touch } from '@/components/touch';
 import type { SavedCourse } from '@/lib/api';
 import { LEVELS, type CourseMatch } from '@/lib/assessment';
+import { courseName, nameSize } from '@/lib/course-name';
 import { toggleSaved, useSaved } from '@/lib/data';
 import { openCourse } from '@/lib/links';
-import { colors, radius, space } from '@/lib/theme';
+import { beside, edge, fonts, space } from '@/lib/theme';
 
-type Reason = CourseMatch['reasons'][number];
+export type Reason = CourseMatch['reasons'][number];
 
-const looks = {
-  strong: { color: colors.greenDark, backgroundColor: colors.greenSoft },
-  good: { color: colors.blue, backgroundColor: colors.blueSoft },
-  possible: { color: colors.gold, backgroundColor: colors.goldSoft },
+type CourseLineProps = {
+  name: string;
+  level?: CourseMatch['level'];
+  /** Its place in the student's results. */
+  rank?: number;
 };
 
-/** `short` leaves out the word "match", for narrow places that already say what it is about. */
-export function Level({ level, short }: Pick<CourseMatch, 'level'> & { short?: boolean }) {
+/** A course in a list: what sets it apart in bold, then how well it fits and the degree. */
+export function CourseLine({ name, level, rank }: CourseLineProps) {
+  const { title, degree } = courseName(name);
   return (
-    <Text kind="caption" accessibilityLabel={LEVELS[level]} style={[styles.level, looks[level]]}>
-      {short ? LEVELS[level].split(' ')[0] : LEVELS[level]}
-    </Text>
-  );
-}
-
-/** A course name with the degree in small letters, so that the part that differs stands out. */
-export function CourseName({ name, size = 'strong' }: { name: string; size?: 'strong' | 'title' }) {
-  const [, degree, subject] = /^(Bachelor of (?:Science|Arts)) in (.+)$/.exec(name) ?? [];
-  return (
-    <View accessible accessibilityLabel={name} accessibilityRole={size === 'title' ? 'header' : undefined}>
-      {degree && (
-        <Text kind="small" tone="muted">
-          {degree} in
-        </Text>
-      )}
-      <Text kind={size} accessibilityRole="none">
-        {subject ?? name}
+    <View style={styles.name}>
+      <Text kind="strong">{rank ? `${rank}. ${title}` : title}</Text>
+      <Text kind="small" tone="muted">
+        {level && (
+          <Text kind="small" style={styles.level}>
+            {LEVELS[level]}.{' '}
+          </Text>
+        )}
+        {degree}
       </Text>
     </View>
   );
 }
 
-export function ReasonLine({ reason }: { reason: Reason }) {
-  const watch = reason.kind === 'watch';
+type BigNameProps = {
+  name: string;
+  /** The largest it may be. It gets smaller for long words and long names. */
+  size?: number;
+  tone?: 'ink' | 'white';
+  /** The room it has, when that is less than the width of the screen. */
+  width?: number;
+  /** Before the degree, such as "Tala, your best match is". */
+  before?: string;
+};
+
+const SIZES = [64, 52, 44, 36, 32, 28, 24, 20];
+
+/** A course name as the largest thing on a screen, with its degree above it. */
+export function BigName({ name, size = 52, tone = 'white', width, before }: BigNameProps) {
+  const { width: screen, fontScale } = useWindowDimensions();
+  const { lead, big } = courseName(name);
+  const grown = Math.min(fontScale, 1.2);
+  const room = (width ?? screen - 2 * edge) / grown;
+  const fontSize = nameSize(big, room, SIZES.filter((one) => one <= size));
+  return (
+    <View accessible accessibilityRole="header" accessibilityLabel={[before, name].filter(Boolean).join(' ')}>
+      <Text tone={tone}>
+        {before && `${before}\n`}
+        {lead}
+      </Text>
+      <Text
+        tone={tone}
+        maxFontSizeMultiplier={1.2}
+        style={{ fontFamily: fonts.slab, fontSize, lineHeight: Math.round(fontSize * 1.08) + 1 }}
+      >
+        {big}
+      </Text>
+    </View>
+  );
+}
+
+/** Why a course fits, in one line. What to watch out for has a small dial that points down. */
+export function ReasonLine({ reason, tone = 'ink' }: { reason: Reason; tone?: 'ink' | 'white' }) {
   return (
     <View style={styles.reason}>
-      <View style={styles.reasonIcon}>
-        <Icon name={watch ? 'info' : 'check'} size={18} color={watch ? colors.amber : colors.green} />
-      </View>
-      <Text kind="small" tone={watch ? 'ink' : 'muted'} style={styles.grow}>
-        {reason.text}
-      </Text>
+      {reason.kind === 'watch' && (
+        <View style={styles.watch}>
+          <Dial points="watch" radius={18} onGreen={tone === 'white'} />
+        </View>
+      )}
+      <Text tone={tone}>{reason.text}</Text>
     </View>
   );
-}
-
-/** The first reasons, never leaving out what a student should watch out for. */
-export function pickReasons(reasons: Reason[], count: number) {
-  const watch = reasons.find((reason) => reason.kind === 'watch');
-  const first = reasons.filter((reason) => reason !== watch).slice(0, watch ? count - 1 : count);
-  return watch ? [...first, watch] : first;
 }
 
 /** Saves a course or takes it off the list. Shown only once it is known whether it is saved. */
@@ -77,51 +99,19 @@ export function SaveButton({ course, dark }: { course: SavedCourse; dark?: boole
       icon={saved ? 'saved' : 'bookmark'}
       label={`${saved ? 'Saved' : 'Save'} ${course.name}`}
       selected={saved}
-      color={dark ? colors.white : colors.green}
       dark={dark}
       onPress={() => toggleSaved({ code: course.code, name: course.name })}
     />
   );
 }
 
-/** The student's best match, with the photo of its field. All of it opens the course. */
-export function BestMatch({ match, reasons = 2 }: { match: CourseMatch; reasons?: number }) {
-  return (
-    <View>
-      <Touch
-        accessibilityLabel={`Your best match: ${match.name}. ${LEVELS[match.level]}.`}
-        onPress={() => openCourse(match.code)}
-        corners={radius.m}
-        outer={styles.best}
-      >
-        <Photo field={match.field} style={styles.photo} />
-        <View style={styles.bestText}>
-          <Level level={match.level} />
-          <CourseName name={match.name} size="title" />
-          {pickReasons(match.reasons, reasons).map((reason) => (
-            <ReasonLine key={reason.text} reason={reason} />
-          ))}
-        </View>
-      </Touch>
-      <View style={styles.save}>
-        <SaveButton course={match} />
-      </View>
-    </View>
-  );
-}
-
-/** Another match, as a row in a group. */
-export function MatchRow({ match }: { match: CourseMatch }) {
+/** One of the student's matches, in a `Group dials`. */
+export function MatchRow({ match, rank }: { match: CourseMatch; rank?: number }) {
   return (
     <Row
-      photo={match.field}
-      label={`${match.name}. ${LEVELS[match.level]}.`}
-      title={<CourseName name={match.name} />}
-      detail={
-        <View style={styles.rowDetail}>
-          <Level level={match.level} />
-        </View>
-      }
+      start={<Dial points={match.level} />}
+      label={`${rank ? `${rank}. ` : ''}${match.name}. ${LEVELS[match.level]}.`}
+      title={<CourseLine name={match.name} level={match.level} rank={rank} />}
       end={<SaveButton course={match} />}
       onPress={() => openCourse(match.code)}
     />
@@ -129,25 +119,9 @@ export function MatchRow({ match }: { match: CourseMatch }) {
 }
 
 const styles = StyleSheet.create({
-  grow: { flex: 1 },
-  level: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: space.m,
-    paddingVertical: space.xs,
-    borderRadius: radius.s,
-    overflow: 'hidden',
-  },
-  reason: { flexDirection: 'row', gap: space.s },
-  reasonIcon: { paddingTop: 1 },
-  best: { backgroundColor: colors.white },
-  photo: { width: '100%', height: 128 },
-  bestText: { gap: space.s, padding: space.l },
-  save: {
-    position: 'absolute',
-    top: space.m,
-    right: space.m,
-    borderRadius: radius.full,
-    backgroundColor: colors.white,
-  },
-  rowDetail: { marginTop: space.xs },
+  name: { gap: 1 },
+  level: { fontFamily: fonts.semi },
+  // It pulls the dial out to the side of the screen, where the dial of the course is.
+  reason: { minHeight: 36, justifyContent: 'center', marginLeft: beside - edge, paddingVertical: space.xs },
+  watch: { position: 'absolute', left: -beside, top: 0, bottom: 0, justifyContent: 'center' },
 });

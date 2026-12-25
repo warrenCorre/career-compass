@@ -1,6 +1,6 @@
 import type { components } from './api-types';
-import { request, whoAmI } from './api';
-import { drop, peek, put } from './cache';
+import { ApiError, request, whoAmI } from './api';
+import { drop, load, peek, put } from './cache';
 import { loadProgress, saveProgress } from './storage';
 
 type Schemas = components['schemas'];
@@ -27,6 +27,8 @@ export type Progress = {
   second: number[];
   /** The fields that the second part's answers are about. */
   about?: string;
+  /** How many questions there are, once the second part is known. */
+  total?: number;
   /** The code of the course that made them start, to come back to with the results. */
   course?: string;
 };
@@ -81,18 +83,32 @@ export function settle(progress: Progress, part: SecondPart, from?: string): Pro
   const own = part.choices.filter(({ name }) => name === from).map(({ key }) => key);
   const picks = kept.length && kept.length <= part.pick ? kept : own;
   // There are no questions while the student still has to choose.
-  if (!part.questions.length) return { ...progress, picks };
+  if (!part.questions.length) return { ...progress, picks, total: undefined };
   const about = part.fields.map(({ key }) => key).join();
   const same = (progress.about ?? about) === about;
-  return { ...progress, picks, about, second: same ? progress.second : [] };
+  const total = progress.first.length + part.questions.length;
+  return { ...progress, picks, about, total, second: same ? progress.second : [] };
 }
 
 const withIds = (questions: Question[], answers: number[]) =>
   Object.fromEntries(answers.map((value, i) => [questions[i].id, value]));
 
-export function getSecondPart(questions: Question[], progress: Progress): Promise<SecondPart> {
+/** The second part, as it was for these answers and picks. */
+type KeptPart = { asked: string; part: SecondPart };
+
+export async function getSecondPart(questions: Question[], progress: Progress): Promise<SecondPart> {
   const body = { answers: withIds(questions, progress.first), picks: progress.picks };
-  return request('/assessment/questions', { method: 'POST', body });
+  const asked = JSON.stringify(body);
+  try {
+    const part = await request<SecondPart>('/assessment/questions', { method: 'POST', body });
+    put<KeptPart>('second-part', { asked, part });
+    return part;
+  } catch (error) {
+    const kept = peek<KeptPart>('second-part')?.data;
+    // Without signal they can carry on, as long as nothing in the first part changed.
+    if (error instanceof ApiError && !error.status && kept?.asked === asked) return kept.part;
+    throw error;
+  }
 }
 
 export async function submit(questions: Question[], second: SecondPart, progress: Progress) {
@@ -104,11 +120,12 @@ export async function submit(questions: Question[], second: SecondPart, progress
     method: 'POST',
     body: { answers, picks: progress.picks },
   });
+  // Before the result shows, or Home would still offer to carry on. The result has arrived, so a
+  // phone that can't clear the answers is no reason to say it failed.
+  await saveProgress(progress.user, null).catch(() => {});
   const before = peek<Assessment[]>('results')?.data;
   if (before) put('results', [result, ...before.filter((old) => old.id !== result.id)]);
   else drop('results');
-  // The result has arrived, so a phone that can't clear the answers is no reason to say it failed.
-  await saveProgress(progress.user, null).catch(() => {});
 }
 
 /** Every result of the student, latest first. */
@@ -140,19 +157,25 @@ async function loadOwnProgress(user: string): Promise<Progress | null> {
   }
 }
 
-/** How many questions of an unfinished assessment are answered. */
-export async function answeredSoFar(): Promise<number> {
+/** How many questions of an unfinished assessment are answered, and of how many when that is known. */
+export async function answeredSoFar(): Promise<{ answered: number; total?: number }> {
   const progress = await loadOwnProgress((await whoAmI()).id);
-  return progress ? progress.first.length + progress.second.length : 0;
+  if (!progress) return { answered: 0 };
+  return { answered: progress.first.length + progress.second.length, total: progress.total };
 }
 
-export const hasProgress = async () => (await answeredSoFar()) > 0;
+const getFirstPart = () => request<Schemas['FirstPartOut']>('/assessment/questions');
+
+/** The newest questions, or without signal the ones the phone has. */
+const loadFirstPart = () =>
+  load('questions', getFirstPart).catch((error) => {
+    const kept = peek<Schemas['FirstPartOut']>('questions');
+    if (!kept) throw error;
+    return kept.data;
+  });
 
 export async function loadStart(): Promise<Start> {
-  const [me, { version, questions }] = await Promise.all([
-    whoAmI(),
-    request<Schemas['FirstPartOut']>('/assessment/questions'),
-  ]);
+  const [me, { version, questions }] = await Promise.all([whoAmI(), loadFirstPart()]);
   const saved = await loadOwnProgress(me.id);
   // Answers to older questions can't be used.
   const progress = saved?.version === version ? saved : nothingYet(me.id, version);
@@ -167,10 +190,10 @@ export const setAnswer = (answers: number[], index: number, value: number) =>
 
 export const LEVELS = { strong: 'Strong match', good: 'Good match', possible: 'Possible match' };
 
-const SKILL_GROUPS: { kind: Skill['kind']; title: string; detail: string }[] = [
-  { kind: 'strength', title: 'You enjoy it and do it well', detail: 'Look for courses that use these a lot.' },
-  { kind: 'enjoy', title: 'You enjoy it', detail: 'You rated your skill lower here. College can build it.' },
-  { kind: 'able', title: 'You do it well', detail: "You're good at these, even if you enjoy other things more." },
+const SKILL_GROUPS: { kind: Skill['kind']; title: string }[] = [
+  { kind: 'strength', title: 'You enjoy and are good at' },
+  { kind: 'enjoy', title: 'You enjoy' },
+  { kind: 'able', title: 'You are good at' },
 ];
 
 /** The student's skills in the groups to show, without the empty ones. */
