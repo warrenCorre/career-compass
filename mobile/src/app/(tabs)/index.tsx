@@ -72,13 +72,13 @@ export default function Home() {
                     icon="school"
                     title="Find a school"
                     detail="In every region, with free ones marked"
-                    onPress={() => router.push('/schools')}
+                    onPress={() => router.navigate('/schools')}
                   />
                   <Row
                     icon="money"
                     title="Pay for college"
                     detail="Free tuition and scholarships"
-                    onPress={() => router.push('/aid')}
+                    onPress={() => router.navigate('/aid')}
                   />
                 </Group>
               </Section>
@@ -114,7 +114,7 @@ function Matches({ result }: { result: Assessment }) {
               icon="compare"
               title={`Compare your top ${top.length}`}
               onPress={() =>
-                router.push({
+                router.navigate({
                   pathname: '/compare',
                   params: { codes: top.map((match) => match.code).join(',') },
                 })

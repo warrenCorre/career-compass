@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -44,6 +44,7 @@ export default function Forgot() {
         circles
         onBack={goBack}
       >
+        <Stack.Screen options={{ gestureEnabled: true }} />
         <Intro
           title="Forgot your password?"
           text="Enter the email you signed up with, and we'll send you a 6-number code."
@@ -93,6 +94,7 @@ export default function Forgot() {
       circles
       onBack={toEmail}
     >
+      <Stack.Screen options={{ gestureEnabled: false }} />
       <Intro
         title="Check your email"
         text={`If ${email} has an account, the code is in its inbox or spam folder. It works for 15 minutes.`}

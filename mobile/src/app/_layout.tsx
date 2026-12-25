@@ -5,6 +5,7 @@ import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import symbols from 'expo-symbols/androidWeights/regular';
 import { useEffect, useRef } from 'react';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
@@ -25,6 +26,8 @@ export default function RootLayout() {
     Figtree_400Regular,
     Figtree_600SemiBold,
     Figtree_800ExtraBold,
+    // The icons, so that they aren't missing on the first screen.
+    [symbols.name]: symbols.font,
   });
   const ready = (fontsLoaded || !!fontError) && status !== 'loading';
 
@@ -44,7 +47,7 @@ export default function RootLayout() {
       // Pages that need no login stay open under the login screens, so start from the first screen.
       if (router.canDismiss()) router.dismissAll();
       router.replace(status === 'signedIn' ? '/' : '/welcome');
-      if (next) router.push(next);
+      if (next) router.navigate(next);
     });
   }, [status, next]);
 

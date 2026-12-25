@@ -36,20 +36,20 @@ export default function Profile() {
       )}
       <Section title="Your account">
         <Group>
-          <Row icon="person" title="My details" onPress={() => router.push('/settings/details')} />
-          <Row icon="lock" title="Change password" onPress={() => router.push('/settings/password')} />
-          <Row icon="privacy" title="Privacy" onPress={() => router.push('/privacy')} />
+          <Row icon="person" title="My details" onPress={() => router.navigate('/settings/details')} />
+          <Row icon="lock" title="Change password" onPress={() => router.navigate('/settings/password')} />
+          <Row icon="privacy" title="Privacy" onPress={() => router.navigate('/privacy')} />
         </Group>
       </Section>
       <Section title="Plan for college">
         <Group>
-          <Row icon="school" title="Find a school" onPress={() => router.push('/schools')} />
-          <Row icon="money" title="Pay for college" onPress={() => router.push('/aid')} />
+          <Row icon="school" title="Find a school" onPress={() => router.navigate('/schools')} />
+          <Row icon="money" title="Pay for college" onPress={() => router.navigate('/aid')} />
         </Group>
       </Section>
       <Group>
         <Row icon="logout" title="Log out" onPress={() => setLeaving(true)} />
-        <Row icon="delete" title="Delete account" tone="danger" onPress={() => router.push('/settings/delete')} />
+        <Row icon="delete" title="Delete account" tone="danger" onPress={() => router.navigate('/settings/delete')} />
       </Group>
 
       <Sheet title="Log out?" visible={leaving} onClose={() => setLeaving(false)}>

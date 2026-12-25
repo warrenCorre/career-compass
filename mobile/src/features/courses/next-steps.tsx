@@ -24,7 +24,7 @@ export function NextSteps({ code, field: fieldName }: CourseDetail) {
             title="Compare"
             detail={`With ${shortName(other.name)}`}
             onPress={() =>
-              router.push({ pathname: '/compare', params: { codes: `${code},${other.code}` } })
+              router.navigate({ pathname: '/compare', params: { codes: `${code},${other.code}` } })
             }
           />
         )}
@@ -40,13 +40,13 @@ export function NextSteps({ code, field: fieldName }: CourseDetail) {
           icon="school"
           title="Find a school"
           detail="Colleges in every region, with free ones marked"
-          onPress={() => router.push('/schools')}
+          onPress={() => router.navigate('/schools')}
         />
         <Row
           icon="money"
           title="Pay for college"
           detail="Free tuition and scholarships"
-          onPress={() => router.push('/aid')}
+          onPress={() => router.navigate('/aid')}
         />
         <Row
           icon="open"

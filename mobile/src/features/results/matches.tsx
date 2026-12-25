@@ -36,7 +36,7 @@ export function Matches({ result }: { result: Assessment }) {
           <Button
             title={`Compare the top ${top.length}`}
             icon="compare"
-            onPress={() => router.push({ pathname: '/compare', params: { codes: top.join(',') } })}
+            onPress={() => router.navigate({ pathname: '/compare', params: { codes: top.join(',') } })}
           />
         </Section>
       )}

@@ -42,7 +42,7 @@ export function AidProgram({ program }: { program: Program }) {
         <Button
           title="See state schools"
           kind="outline"
-          onPress={() => router.push({ pathname: '/schools', params: { type: 'state' } })}
+          onPress={() => router.navigate({ pathname: '/schools', params: { type: 'state' } })}
         />
       )}
       <LinkOut title="Open the official page" url={program.url} />

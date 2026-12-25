@@ -1,4 +1,5 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { Platform, useWindowDimensions } from 'react-native';
 
 const icons = {
   ComputerDesktopIcon: { ios: 'desktopcomputer', android: 'computer', web: 'computer' },
@@ -51,5 +52,8 @@ const icons = {
 /** `name` is an icon name from the API, or one of the app's own. */
 export function Icon({ name, size, color }: { name: string; size: number; color: string }) {
   const symbol = icons[name as keyof typeof icons] ?? icons.AcademicCapIcon;
-  return <SymbolView name={symbol} size={size} tintColor={color} />;
+  // On Android an icon is text, which would outgrow its box when the phone's text size is larger.
+  const { fontScale } = useWindowDimensions();
+  const drawn = Platform.OS === 'android' ? size / fontScale : size;
+  return <SymbolView name={symbol} size={drawn} tintColor={color} style={{ width: size, height: size }} />;
 }

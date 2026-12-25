@@ -114,7 +114,7 @@ export default function Signup() {
         <Submit form={form} title="Create account" onPress={submit} />
         <View>
           <Prompt text="Already have an account?" title="Log in" onPress={() => toLogin()} />
-          <Prompt title="How we use your details" onPress={() => router.push('/privacy')} />
+          <Prompt title="How we use your details" onPress={() => router.navigate('/privacy')} />
         </View>
       </View>
     </Screen>

@@ -61,7 +61,7 @@ export default function Login() {
           <Prompt
             title="Forgot your password?"
             onPress={() =>
-              router.push({
+              router.navigate({
                 pathname: '/forgot',
                 params: { ...from, email: identifier.includes('@') ? identifier.trim() : undefined },
               })

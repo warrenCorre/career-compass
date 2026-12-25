@@ -84,8 +84,8 @@ export function Notice() {
   return (
     <Animated.View
       key={text}
-      entering={FadeIn.duration(200)}
-      exiting={FadeOut.duration(150)}
+      entering={FadeIn.duration(150)}
+      exiting={FadeOut.duration(75)}
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
       style={[styles.notice, { bottom: bottom + 88 }]}

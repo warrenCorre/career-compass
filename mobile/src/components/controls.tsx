@@ -1,6 +1,6 @@
 import { useState, type PropsWithChildren, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeIn, SlideInDown } from 'react-native-reanimated';
+import Animated, { Easing, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/button';
@@ -25,7 +25,6 @@ export function Chip({ title, on = false, role = 'checkbox', icon, onPress }: Ch
       accessibilityRole={role}
       aria-checked={role === 'button' ? undefined : on}
       onPress={onPress}
-      hitSlop={{ top: 4, bottom: 4 }}
       corners={radius.full}
       dark={on}
       style={[styles.chip, on && styles.chipOn]}
@@ -94,9 +93,7 @@ export function Expandable({ title, detail, children }: ExpandableProps) {
         <Icon name={open ? 'up' : 'down'} size={24} color={colors.muted} />
       </Touch>
       {open && (
-        <Animated.View entering={FadeIn.duration(200)} style={styles.expanded}>
-          {children}
-        </Animated.View>
+        <View style={styles.expanded}>{children}</View>
       )}
     </View>
   );
@@ -162,7 +159,7 @@ export function Option({ title, on, onPress }: { title: string; on: boolean; onP
 const styles = StyleSheet.create({
   grow: { flex: 1 },
   chip: {
-    minHeight: 40,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,

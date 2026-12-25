@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
-import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
+import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
@@ -10,23 +10,19 @@ import { Touch } from '@/components/touch';
 import { CHOICES } from '@/lib/assessment';
 import { colors, radius, space } from '@/lib/theme';
 
-/** Which way the student went to get here, or nothing when the screen opened on it. */
-export type Way = 'forward' | 'back' | undefined;
-
 /** From this height there is room for a larger question and larger answers. */
 const TALL = 740;
 
-const entering = { forward: FadeInRight.duration(180), back: FadeInLeft.duration(180) };
+const appear = FadeIn.duration(100);
 
 type Props = {
   text: string;
   chosen?: number;
-  way: Way;
   onAnswer: (value: number) => void;
 };
 
 /** The question changes and the answers stay where they are, under the thumb. */
-export function QuestionView({ text, chosen, way, onAnswer }: Props) {
+export function QuestionView({ text, chosen, onAnswer }: Props) {
   const { bottom } = useSafeAreaInsets();
   const tall = useWindowDimensions().height >= TALL;
   const scroller = useRef<ScrollViewInstance>(null);
@@ -42,9 +38,11 @@ export function QuestionView({ text, chosen, way, onAnswer }: Props) {
         <Text kind="small" tone="muted">
           How much is this like you?
         </Text>
-        <Animated.View key={text} entering={way && entering[way]} style={styles.statement}>
-          <Text kind={tall ? 'display' : 'title'}>{text}</Text>
-        </Animated.View>
+        <LayoutAnimationConfig skipEntering>
+          <Animated.View key={text} entering={appear} style={styles.statement}>
+            <Text kind={tall ? 'display' : 'title'}>{text}</Text>
+          </Animated.View>
+        </LayoutAnimationConfig>
       </View>
       <View accessibilityRole="radiogroup" style={styles.answers}>
         {CHOICES.map(({ value, label }) => {

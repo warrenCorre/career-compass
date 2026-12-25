@@ -120,7 +120,8 @@ async function start(result: Schemas['SessionOut'], next?: Href) {
   put('me', result.user);
   refreshToken = result.refresh_token;
   accessToken = result.access_token;
-  await saveToken(refreshToken);
+  // A phone that can't store the login keeps it until the app closes.
+  await saveToken(refreshToken).catch(() => {});
   setSession({ status: 'signedIn', next });
 }
 
@@ -168,7 +169,7 @@ function renew(): Promise<string> {
     if (refreshToken !== used) throw new ApiError(401, 'Please log in again.');
     refreshToken = tokens.refresh_token;
     accessToken = tokens.access_token;
-    await saveToken(refreshToken);
+    await saveToken(refreshToken).catch(() => {});
     return tokens.access_token;
   })().finally(() => {
     renewing = null;

@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 export function tick() {
   const done =
     Platform.OS === 'android'
-      ? Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Segment_Tick)
+      ? Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Clock_Tick)
       : Haptics.selectionAsync();
   // It is only a nice extra, so a phone that can't do it carries on.
   done.catch(() => {});

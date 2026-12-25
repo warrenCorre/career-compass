@@ -26,7 +26,7 @@ export function FitButton({ field, course }: From) {
   ) : (
     <Button
       title="Create a free account"
-      onPress={() => router.push({ pathname: '/signup', params: { field, course } })}
+      onPress={() => router.navigate({ pathname: '/signup', params: { field, course } })}
     />
   );
 }
@@ -68,7 +68,7 @@ export function FitNote({ field, course }: From) {
           <Button
             title="I have an account"
             kind="text"
-            onPress={() => router.push({ pathname: '/login', params: { field, course } })}
+            onPress={() => router.navigate({ pathname: '/login', params: { field, course } })}
           />
         </View>
       )}

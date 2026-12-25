@@ -1,6 +1,6 @@
 import { useState, type PropsWithChildren, type ReactNode } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Background } from '@/components/background';
@@ -54,7 +54,7 @@ export function Screen({
   return (
     <View style={styles.screen}>
       {circles && <Background />}
-      <View style={[{ paddingTop: insets.top }, scrolled && styles.raised]}>
+      <View style={[styles.head, { paddingTop: insets.top }, scrolled && styles.raised]}>
         <View style={[styles.bar, tab && styles.tabBar]}>
           {!tab && <IconButton icon="back" label="Go back" onPress={onBack} />}
           <Text
@@ -95,7 +95,9 @@ export function Screen({
           {children}
         </KeyboardAwareScrollView>
       ) : (
-        <View style={styles.fill}>{children}</View>
+        <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+          {children}
+        </KeyboardAvoidingView>
       )}
       {footer && <View style={[styles.footer, { paddingBottom: bottom + space.m }]}>{footer}</View>}
     </View>
@@ -105,7 +107,9 @@ export function Screen({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   fill: { flex: 1 },
-  raised: { borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.page },
+  // The line is always there, so that showing it doesn't move the page.
+  head: { borderBottomWidth: 1, borderBottomColor: 'transparent' },
+  raised: { borderBottomColor: colors.line, backgroundColor: colors.page },
   bar: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.xs },
   tabBar: { minHeight: 64, paddingLeft: space.l },
   title: { flex: 1 },

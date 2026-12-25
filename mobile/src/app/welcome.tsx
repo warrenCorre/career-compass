@@ -58,9 +58,9 @@ export default function Welcome() {
           </Text>
         </View>
         <View style={styles.actions}>
-          <Button title="Find my course" onPress={() => router.push('/signup')} />
-          <Button title="Look around" kind="outline" onPress={() => router.push('/explore')} />
-          <Button title="Log in" kind="text" onPress={() => router.push('/login')} />
+          <Button title="Find my course" onPress={() => router.navigate('/signup')} />
+          <Button title="Look around" kind="outline" onPress={() => router.navigate('/explore')} />
+          <Button title="Log in" kind="text" onPress={() => router.navigate('/login')} />
         </View>
       </ScrollView>
     </View>

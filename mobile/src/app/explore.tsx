@@ -15,13 +15,13 @@ export default function Explore() {
   return (
     <Screen
       title="Explore courses"
-      actions={<Button title="Log in" kind="text" onPress={() => router.push('/login')} />}
+      actions={<Button title="Log in" kind="text" onPress={() => router.navigate('/login')} />}
       scroll={!searching}
       refresh={fields}
       top={<SearchBar text={text} onText={setText} />}
       footer={
         searching ? undefined : (
-          <Button title="Find what fits me" onPress={() => router.push('/signup')} />
+          <Button title="Find what fits me" onPress={() => router.navigate('/signup')} />
         )
       }
     >
@@ -36,13 +36,13 @@ export default function Explore() {
                 icon="school"
                 title="Find a school"
                 detail="Colleges in every region, with free ones marked"
-                onPress={() => router.push('/schools')}
+                onPress={() => router.navigate('/schools')}
               />
               <Row
                 icon="money"
                 title="Pay for college"
                 detail="Free tuition and scholarships"
-                onPress={() => router.push('/aid')}
+                onPress={() => router.navigate('/aid')}
               />
             </Group>
           </Section>

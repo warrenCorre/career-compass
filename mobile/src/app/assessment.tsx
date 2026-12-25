@@ -10,7 +10,7 @@ import { Text } from '@/components/text';
 import { FieldsView } from '@/features/assessment/fields';
 import { Intro } from '@/features/assessment/intro';
 import { ProgressBar } from '@/features/assessment/progress';
-import { QuestionShapes, QuestionView, type Way } from '@/features/assessment/question';
+import { QuestionShapes, QuestionView } from '@/features/assessment/question';
 import { SendView } from '@/features/assessment/send';
 import { ApiError } from '@/lib/api';
 import {
@@ -36,7 +36,7 @@ import { saveProgress } from '@/lib/storage';
 import { space } from '@/lib/theme';
 
 /** Long enough to see which answer was chosen. */
-const SHOW_CHOICE = 150;
+const SHOW_CHOICE = 200;
 /** A double tap must not answer the next question too. */
 const DOUBLE_TAP = 300;
 
@@ -111,7 +111,6 @@ function Questions({ start, field, course, reload }: QuestionsProps) {
   }));
   const [second, setSecond] = useState(start.second);
   const [place, setPlace] = useState(() => placeOf(start));
-  const [way, setWay] = useState<Way>();
   const [resumed, setResumed] = useState(start.progress.first.length > 0);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -130,9 +129,8 @@ function Questions({ start, field, course, reload }: QuestionsProps) {
     saveProgress(next.user, JSON.stringify(next)).catch(() => {});
   };
 
-  const go = (next: Place, direction: 'forward' | 'back' = 'forward') => {
+  const go = (next: Place) => {
     setPlace(next);
-    setWay(direction);
     setError(undefined);
   };
 
@@ -210,13 +208,13 @@ function Questions({ start, field, course, reload }: QuestionsProps) {
   };
 
   const back = () => {
-    if (busy) return;
+    if (busy) return leave(answered);
     clearTimeout(moving.current);
     const { step, index } = place;
-    if (step === 'send') go({ step: 'second', index: second!.questions.length - 1 }, 'back');
-    else if (step === 'fields') go({ step: 'first', index: questions.length - 1 }, 'back');
-    else if (index > 0) go({ step, index: index - 1 }, 'back');
-    else if (step === 'second') go({ step: 'fields', index: 0 }, 'back');
+    if (step === 'send') go({ step: 'second', index: second!.questions.length - 1 });
+    else if (step === 'fields') go({ step: 'first', index: questions.length - 1 });
+    else if (index > 0) go({ step, index: index - 1 });
+    else if (step === 'second') go({ step: 'fields', index: 0 });
     else leave(answered);
   };
 
@@ -233,7 +231,7 @@ function Questions({ start, field, course, reload }: QuestionsProps) {
     setResumed(false);
     setSecond(null);
     setProgress({ ...startOver(progress), course: progress.course });
-    go({ step: 'first', index: 0 }, 'back');
+    go({ step: 'first', index: 0 });
   };
 
   const { step, index } = place;
@@ -297,7 +295,6 @@ function Questions({ start, field, course, reload }: QuestionsProps) {
         <QuestionView
           text={list[index].text}
           chosen={progress[step as 'first' | 'second'][index]}
-          way={way}
           onAnswer={answer}
         />
       ) : (

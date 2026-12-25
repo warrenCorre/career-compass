@@ -1,5 +1,6 @@
 import { useNavigation } from 'expo-router';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
 
 import {
   getAid,
@@ -51,7 +52,15 @@ function useKept<T>(key: string | null, get: () => Promise<T>, freshFor: number)
       if (!now || Date.now() - now.at > freshFor) update();
     };
     check();
-    return navigation.addListener('focus', check);
+    const onFocus = navigation.addListener('focus', check);
+    // Phones keep an app open for days.
+    const onReturn = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && navigation.isFocused()) check();
+    });
+    return () => {
+      onFocus();
+      onReturn.remove();
+    };
   }, [key, freshFor, update, navigation]);
 
   return {

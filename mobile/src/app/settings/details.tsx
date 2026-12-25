@@ -1,3 +1,4 @@
+import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -58,6 +59,7 @@ function Details({ me }: { me: User }) {
 
   return (
     <Screen title="My details" onBack={back}>
+      <Stack.Screen options={{ gestureEnabled: !changed }} />
       <View style={styles.fields}>
         <Field
           label="First name"

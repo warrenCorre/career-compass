@@ -72,7 +72,7 @@ function SavedList({ saved, onExplore }: { saved: SavedCourse[]; onExplore: () =
           kind="outline"
           icon="compare"
           onPress={() =>
-            router.push({
+            router.navigate({
               pathname: '/compare',
               params: {
                 codes: saved

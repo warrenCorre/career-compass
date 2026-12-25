@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { Row } from '@/components/list';
@@ -15,6 +16,7 @@ import { colors, radius, space } from '@/lib/theme';
 /** The courses that fit what is typed. */
 export function Found({ typed, onClear }: { typed: string; onClear: () => void }) {
   const { data, error, retry } = useCategories();
+  const { bottom } = useSafeAreaInsets();
   const list = useRef<FlatList<Listed>>(null);
   // The best match is on top, so a changed search starts there again.
   useEffect(() => list.current?.scrollToOffset({ offset: 0, animated: false }), [typed]);
@@ -37,7 +39,7 @@ export function Found({ typed, onClear }: { typed: string; onClear: () => void }
       keyExtractor={(course) => course.code}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: bottom + space.xxl }]}
       ListHeaderComponent={
         found.length > 0 ? (
           <Text kind="small" tone="muted" accessibilityLiveRegion="polite" style={styles.count}>
@@ -85,7 +87,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: space.l,
     paddingTop: space.s,
-    paddingBottom: space.xxl,
   },
   count: { marginBottom: space.s },
   row: { backgroundColor: colors.white, overflow: 'hidden' },

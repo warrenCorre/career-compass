@@ -26,7 +26,6 @@ export function Section({ title, action, children }: SectionProps) {
             accessibilityLabel={`${action.title}, ${title}`}
             onPress={action.onPress}
             corners={radius.full}
-            hitSlop={6}
             style={styles.action}
             outer={styles.actionPlace}
           >
@@ -136,8 +135,8 @@ const styles = StyleSheet.create({
   section: { gap: space.m },
   sectionTop: { flexDirection: 'row', alignItems: 'center', gap: space.m },
   grow: { flex: 1 },
-  action: { minHeight: 36, justifyContent: 'center', paddingHorizontal: space.m },
-  actionPlace: { marginVertical: -6, marginRight: -space.m },
+  action: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space.m },
+  actionPlace: { marginVertical: -12, marginRight: -space.m },
   panel: { borderRadius: radius.m, overflow: 'hidden' },
   pad: { padding: space.l },
   white: { backgroundColor: colors.white },

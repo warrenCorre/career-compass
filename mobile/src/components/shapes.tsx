@@ -1,34 +1,25 @@
-import { useEffect, type PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
 import { StyleSheet, View, type DimensionValue, type ViewStyle } from 'react-native';
-import Animated, {
-  FadeIn,
-  ReduceMotion,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
 
+import { Text } from '@/components/text';
+import { useLate } from '@/lib/late';
 import { colors } from '@/lib/theme';
 
 // Grey shapes in the place of what is loading, so that the screen doesn't jump when it arrives.
 
-/** Groups the shapes. They wait a moment, so that a fast answer doesn't flash. */
+/** Groups the shapes. They stay away at first, so that a fast answer doesn't flash. */
 export function Shapes({ children, style }: PropsWithChildren<{ style?: ViewStyle }>) {
-  const light = useSharedValue(1);
-  useEffect(() => {
-    light.set(withRepeat(withTiming(0.45, { duration: 800 }), -1, true, undefined, ReduceMotion.System));
-  }, [light]);
-  const pulse = useAnimatedStyle(() => ({ opacity: light.get() }));
+  const shown = useLate(300);
+  const slow = useLate(4000);
   return (
-    <Animated.View
-      entering={FadeIn.delay(150).duration(200)}
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel="Loading"
-    >
-      <Animated.View style={[styles.group, style, pulse]}>{children}</Animated.View>
-    </Animated.View>
+    <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading">
+      {slow && (
+        <Text kind="small" tone="muted" accessibilityLiveRegion="polite" style={styles.slow}>
+          This is taking longer than usual. Still trying.
+        </Text>
+      )}
+      <View style={[styles.group, style, !shown && styles.hidden]}>{children}</View>
+    </View>
   );
 }
 
@@ -53,6 +44,8 @@ export function CardShape({ lines = 3 }: { lines?: number }) {
 
 const styles = StyleSheet.create({
   group: { gap: 16 },
+  hidden: { opacity: 0 },
+  slow: { marginBottom: 12 },
   bar: { backgroundColor: colors.shape },
   card: {
     gap: 12,
