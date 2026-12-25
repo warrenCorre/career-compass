@@ -25,10 +25,65 @@ export type Progress = {
   first: number[];
   picks: string[];
   second: number[];
+  /** The fields that the second part's answers are about. */
+  about?: string;
 };
 
 /** Everything the assessment screen needs to start, or to carry on from last time. */
 export type Start = { questions: Question[]; second: SecondPart | null; progress: Progress };
+
+const nothingYet = (user: string, version: number): Progress => ({
+  user,
+  version,
+  first: [],
+  picks: [],
+  second: [],
+});
+
+/** Throws the answers away. */
+export function startOver({ user, version }: Progress): Progress {
+  saveProgress(null).catch(() => {});
+  return nothingYet(user, version);
+}
+
+export type Place = { step: 'first' | 'fields' | 'second' | 'send'; index: number };
+
+/** Where to carry on. */
+export function placeOf({ questions, second, progress }: Start): Place {
+  const answered = progress.second.length;
+  if (progress.first.length < questions.length) return { step: 'first', index: progress.first.length };
+  if (!second?.questions.length || !answered) return { step: 'fields', index: 0 };
+  if (answered < second.questions.length) return { step: 'second', index: answered };
+  return { step: 'send', index: 0 };
+}
+
+const FIRST_PART = 1 / 3;
+
+/**
+ * How full the bar is, from 0 to 1. Nobody knows how long part two is until part one is done, so
+ * part one always fills a third. That way the bar never falls back.
+ */
+export function shareDone({ step, index }: Place, { questions, second }: Omit<Start, 'progress'>) {
+  if (step === 'first') return (index / questions.length) * FIRST_PART;
+  if (step === 'fields') return FIRST_PART;
+  if (step === 'send') return 1;
+  return FIRST_PART + (index / second!.questions.length) * (1 - FIRST_PART);
+}
+
+/**
+ * What still counts now that the leading fields are known. Changing an answer in part one can change
+ * them, and then the picks and the answers about the old fields don't belong anymore.
+ */
+export function settle(progress: Progress, part: SecondPart, from?: string): Progress {
+  const kept = progress.picks.filter((pick) => part.choices.some(({ key }) => key === pick));
+  const own = part.choices.filter(({ name }) => name === from).map(({ key }) => key);
+  const picks = kept.length && kept.length <= part.pick ? kept : own;
+  // There are no questions while the student still has to choose.
+  if (!part.questions.length) return { ...progress, picks };
+  const about = part.fields.map(({ key }) => key).join();
+  const same = (progress.about ?? about) === about;
+  return { ...progress, picks, about, second: same ? progress.second : [] };
+}
 
 const withIds = (questions: Question[], answers: number[]) =>
   Object.fromEntries(answers.map((value, i) => [questions[i].id, value]));
@@ -50,7 +105,8 @@ export async function submit(questions: Question[], second: SecondPart, progress
   const before = peek<Assessment[]>('results')?.data;
   if (before) put('results', [result, ...before.filter((old) => old.id !== result.id)]);
   else drop('results');
-  await saveProgress(null);
+  // The result has arrived, so a phone that can't clear the answers is no reason to say it failed.
+  await saveProgress(null).catch(() => {});
 }
 
 /** Every result of the student, latest first. */
@@ -99,10 +155,10 @@ export async function loadStart(): Promise<Start> {
   ]);
   const saved = await loadOwnProgress(me.id);
   // Answers to older questions can't be used.
-  const progress =
-    saved?.version === version ? saved : { user: me.id, version, first: [], picks: [], second: [] };
-  const firstDone = progress.first.length === questions.length;
-  return { questions, progress, second: firstDone ? await getSecondPart(questions, progress) : null };
+  const progress = saved?.version === version ? saved : nothingYet(me.id, version);
+  if (progress.first.length < questions.length) return { questions, progress, second: null };
+  const second = await getSecondPart(questions, progress);
+  return { questions, second, progress: settle(progress, second) };
 }
 
 /** Put an answer in, or change one. */

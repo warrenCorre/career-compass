@@ -1,5 +1,21 @@
 import { whoAmI, request } from '../api';
-import { dayLabels, groupSkills, hasProgress, loadStart, shareText, submit, type Progress } from '../assessment';
+import {
+  answeredSoFar,
+  dayLabels,
+  groupSkills,
+  hasProgress,
+  loadStart,
+  placeOf,
+  setAnswer,
+  settle,
+  shareDone,
+  shareText,
+  startOver,
+  submit,
+  type Progress,
+  type SecondPart,
+  type Start,
+} from '../assessment';
 
 let mockSaved: string | null = null;
 jest.mock('../storage', () => ({
@@ -14,8 +30,23 @@ const questions = [
   { id: 'tech.1', text: 'One' },
   { id: 'arts.1', text: 'Two' },
 ];
-const second = { fields: [], choices: [], pick: 0, questions: [{ id: 'arts.film.can', text: 'Three' }] };
-const progress: Progress = { user: 'maya', version: 1, first: [2, 5], picks: ['arts'], second: [4] };
+const field = (key: string) => ({ key, name: key.toUpperCase() });
+/** The second part, for a student who chose from a tie between tech, arts and health. */
+const partAbout = (keys: string[], pick = 1): SecondPart => ({
+  fields: ['business', ...keys].map(field),
+  choices: ['tech', 'arts', 'health'].map(field),
+  pick,
+  questions: keys.map((key) => ({ id: `${key}.film.can`, text: 'Three' })),
+});
+const second = partAbout(['arts']);
+const progress: Progress = {
+  user: 'maya',
+  version: 1,
+  first: [2, 5],
+  picks: ['arts'],
+  second: [4],
+  about: 'business,arts',
+};
 
 beforeEach(() => {
   mockSaved = JSON.stringify(progress);
@@ -43,6 +74,61 @@ test.each([
   const start = await loadStart();
   expect(start.progress).toEqual({ user: 'maya', version: 1, first: [], picks: [], second: [] });
   expect(start.second).toBeNull();
+});
+
+test('it opens on the first question without an answer, on every kind of screen', () => {
+  const at = (first: number[], answers: number[], part: SecondPart | null = second) =>
+    placeOf({ questions, second: part, progress: { ...progress, first, second: answers } });
+  expect(at([], [], null)).toEqual({ step: 'first', index: 0 });
+  expect(at([2], [], null)).toEqual({ step: 'first', index: 1 });
+  expect(at([2, 5], [])).toEqual({ step: 'fields', index: 0 });
+  // Everything is answered, but sending it failed.
+  expect(at([2, 5], [4])).toEqual({ step: 'send', index: 0 });
+  // They took back a pick after answering, so there are no questions yet.
+  expect(at([2, 5], [4], partAbout([]))).toEqual({ step: 'fields', index: 0 });
+});
+
+test('answers about other fields are never used for the new ones', async () => {
+  mockSaved = JSON.stringify({ ...progress, picks: ['health'] });
+  jest.mocked(request).mockImplementation(async (_path, options) =>
+    options?.method ? partAbout(['health']) : { version: 1, questions },
+  );
+  expect((await loadStart()).progress).toMatchObject({ picks: ['health'], second: [] });
+});
+
+test('picks stay while they are still tied, and the field a guest came from is ticked', () => {
+  const choose = (picks: string[], part: SecondPart, from?: string) =>
+    settle({ ...progress, picks }, part, from).picks;
+  expect(choose(['arts'], second, 'TECH')).toEqual(['arts']);
+  expect(choose([], partAbout([]), 'TECH')).toEqual(['tech']);
+  expect(choose([], partAbout([]), 'LAW')).toEqual([]);
+  // Two were chosen before, and now there is room for one: the student chooses again.
+  expect(choose(['arts', 'tech'], partAbout([]))).toEqual([]);
+});
+
+test('starting over clears the phone, and begins at the first question', async () => {
+  const fresh = startOver(progress);
+  expect(placeOf({ questions, second: null, progress: fresh })).toEqual({ step: 'first', index: 0 });
+  expect(await answeredSoFar()).toBe(0);
+});
+
+test.each([1, 28, 36, 80])('the progress bar never goes back when part two has %i questions', (length) => {
+  const list = (count: number) => Array.from({ length: count }, (_, i) => ({ id: `${i}`, text: '' }));
+  const start: Start = {
+    questions: list(16),
+    second: { ...second, questions: list(length) },
+    progress: startOver(progress),
+  };
+  const shown: number[] = [];
+  for (let i = 0; i <= 16 + length; i++) {
+    shown.push(shareDone(placeOf(start), start));
+    const part = start.progress.first.length < 16 ? 'first' : 'second';
+    const answers = start.progress[part];
+    start.progress = { ...start.progress, [part]: setAnswer(answers, answers.length, 3) };
+  }
+  expect(shown[0]).toBe(0);
+  expect(shown.at(-1)).toBe(1);
+  shown.forEach((share, i) => expect(share).toBeGreaterThanOrEqual(shown[i - 1] ?? 0));
 });
 
 test('answers are kept when sending them fails, and cleared once they arrive', async () => {
