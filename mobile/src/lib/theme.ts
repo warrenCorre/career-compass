@@ -20,9 +20,6 @@ export const colors = {
   page: '#F4F6F2',
   white: '#FFFFFF',
   danger: '#A5342B',
-  // The names below are used by screens that are still to be moved over.
-  soft: '#F9FAFB',
-  background: '#FFFFFF',
 };
 
 export const fonts = {
