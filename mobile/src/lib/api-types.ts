@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/check-username": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Username
+         * @description Signing up says the same when a username is taken, so this gives nothing new away.
+         */
+        post: operations["check_username_api_auth_check_username_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -122,6 +142,23 @@ export interface paths {
         head?: never;
         /** Update Me */
         patch: operations["update_me_api_me_patch"];
+        trace?: never;
+    };
+    "/api/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Password */
+        post: operations["change_password_api_me_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/me/delete": {
@@ -682,6 +719,8 @@ export interface components {
             close_call: boolean;
             /** Matches */
             matches: components["schemas"]["CourseMatchOut"][];
+            /** Skills */
+            skills: components["schemas"]["SkillOut"][];
         };
         /** CategoryOut */
         CategoryOut: {
@@ -697,6 +736,13 @@ export interface components {
             color: string;
             /** Courses */
             courses: components["schemas"]["CourseOut"][];
+        };
+        /** ChangePasswordIn */
+        ChangePasswordIn: {
+            /** Password */
+            password: string;
+            /** New Password */
+            new_password: string;
         };
         /** CourseCountOut */
         CourseCountOut: {
@@ -1004,6 +1050,16 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** SkillOut */
+        SkillOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "strength" | "enjoy" | "able";
+            /** Label */
+            label: string;
+        };
         /** SourceOut */
         SourceOut: {
             /** Name */
@@ -1063,6 +1119,16 @@ export interface components {
              */
             created_at: string;
         };
+        /** UsernameIn */
+        UsernameIn: {
+            /** Username */
+            username: string;
+        };
+        /** UsernameOut */
+        UsernameOut: {
+            /** Available */
+            available: boolean;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1105,6 +1171,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_username_api_auth_check_username_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsernameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsernameOut"];
                 };
             };
             /** @description Validation Error */
@@ -1322,6 +1421,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_password_api_me_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -1,3 +1,4 @@
+import uuid
 from typing import Annotated
 
 from fastapi import Cookie, Depends, HTTPException, Request, status
@@ -22,10 +23,17 @@ def client_ip(request: Request) -> str:
 ClientIp = Annotated[str, Depends(client_ip)]
 
 
-def current_user(
-    db: Db, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
-) -> User:
-    ids = read_access_token(credentials.credentials) if credentials else None
+def token_ids(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> tuple[uuid.UUID, uuid.UUID] | None:
+    """The student and the login that a request's token says it is from."""
+    return read_access_token(credentials.credentials) if credentials else None
+
+
+TokenIds = Annotated[tuple[uuid.UUID, uuid.UUID] | None, Depends(token_ids)]
+
+
+def current_user(db: Db, ids: TokenIds) -> User:
     if ids:
         user_id, family_id = ids
         # Checking the family makes logout and password resets take effect at once.

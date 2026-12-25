@@ -48,6 +48,14 @@ class SignupIn(BaseModel):
     password: NewPassword
 
 
+class UsernameIn(BaseModel):
+    username: Username
+
+
+class UsernameOut(BaseModel):
+    available: bool
+
+
 class LoginIn(BaseModel):
     identifier: Annotated[
         str,
@@ -93,6 +101,11 @@ class ProfileIn(BaseModel):
     first_name: Name | None = None
     last_name: Name | None = None
     age: Age | None = None
+
+
+class ChangePasswordIn(BaseModel):
+    password: Password
+    new_password: NewPassword
 
 
 class DeleteAccountIn(BaseModel):
@@ -167,12 +180,18 @@ class CourseMatchOut(BaseModel):
     reasons: list[ReasonOut]
 
 
-class AssessmentOut(FromDb):
+class SkillOut(FromDb):
+    kind: Literal["strength", "enjoy", "able"]
+    label: str
+
+
+class AssessmentOut(BaseModel):
     id: uuid.UUID
     created_at: datetime
     fields: list[str]
     close_call: bool
     matches: list[CourseMatchOut]
+    skills: list[SkillOut]
 
 
 Sentence = Annotated[str, Field(min_length=10, max_length=300)]

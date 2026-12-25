@@ -64,6 +64,20 @@ def test_reasons_match_what_the_student_said():
     assert [r.kind for r in match.reasons] == ["enjoy", "able", "watch"]
 
 
+def test_skills_are_the_ones_the_student_said_yes_to():
+    answers = answer(["tech", "arts"], default=3)
+    answers |= {"tech.support.like": 2, "tech.support.can": 4}
+    answers |= {"tech.coding.like": 5, "tech.coding.can": 5}
+    answers |= {"tech.data.like": 5, "tech.data.can": 2}
+    answers |= {"tech.logic.like": 1, "tech.logic.can": 1}
+    answers |= {"tech.removed.like": 5, "tech.removed.can": 5}  # from an older set of questions
+    assert [(s.kind, s.label) for s in assessment.skills(answers)] == [
+        ("strength", "writing code"),
+        ("enjoy", "working with data"),
+        ("able", "fixing computers and networks"),
+    ]
+
+
 def test_student_takes_the_assessment_and_sees_the_same_result_later(client, student):
     me = bearer(student)
     assert client.get("/api/assessment", headers=me).json() == []
@@ -84,6 +98,7 @@ def test_student_takes_the_assessment_and_sees_the_same_result_later(client, stu
     assert matches[0]["level"] == "strong"
     assert matches[0]["reasons"][0]["kind"] == "strength"
     assert result.json()["close_call"] is False
+    assert {s["kind"] for s in result.json()["skills"]} == {"strength"}
     assert client.get("/api/assessment", headers=me).json() == [result.json()]
 
     # The same answers, sent in another order, give the same matches.

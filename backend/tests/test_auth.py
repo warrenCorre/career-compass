@@ -123,6 +123,42 @@ def test_password_reset(client, student, codes):
     assert reset(client, codes[0]).status_code == 400
 
 
+def test_change_password_logs_out_every_other_phone(client, student, codes):
+    def change(password, new_password="newpassword2"):
+        data = {"password": password, "new_password": new_password}
+        return client.post("/api/me/password", headers=bearer(student), json=data).status_code
+
+    other_phone = login(client).json()
+    client.post("/api/auth/forgot-password", json={"email": "ana@example.com"})
+    assert change("wrong") == 403
+    assert change("password1", "short1") == 422
+    assert client.get("/api/me", headers=bearer(other_phone)).status_code == 200
+
+    assert change("password1") == 204
+    assert client.get("/api/me", headers=bearer(student)).status_code == 200
+    assert client.get("/api/me", headers=bearer(other_phone)).status_code == 401
+    assert refresh(client, other_phone["refresh_token"]).status_code == 401
+    assert login(client).status_code == 401
+    assert login(client, password="newpassword2").status_code == 200
+    # A code asked for before the change can't undo it.
+    assert reset(client, codes[0]).status_code == 400
+
+
+def test_guessing_the_current_password_is_limited(client, student):
+    data = {"password": "wrong", "new_password": "newpassword2"}
+    tries = [
+        client.post("/api/me/password", headers=bearer(student), json=data).status_code
+        for _ in range(6)
+    ]
+    assert tries == [403] * 5 + [429]
+
+
+@pytest.mark.parametrize(("username", "available"), [("ANA.cruz", False), ("ana.cruz2", True)])
+def test_check_username(client, student, username, available):
+    answer = client.post("/api/auth/check-username", json={"username": username})
+    assert answer.json() == {"available": available}
+
+
 def test_forgot_password_never_says_who_has_an_account(client, student, codes):
     known = client.post("/api/auth/forgot-password", json={"email": "ana@example.com"})
     unknown = client.post("/api/auth/forgot-password", json={"email": "nobody@example.com"})
