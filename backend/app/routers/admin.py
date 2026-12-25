@@ -183,6 +183,12 @@ def _guide_of(db: Db, course: Course) -> AdminGuideOut:
     return _guide_out(course, {guide.status: guide.content for guide in saved})
 
 
+def _lock_guide(db: Db, course: Course) -> AdminGuideOut:
+    """The guide as it is now. Of two people changing it at the same moment, the second waits."""
+    db.execute(select(Course.id).where(Course.id == course.id).with_for_update())
+    return _guide_of(db, course)
+
+
 @router.get("/guides")
 def list_guides(db: Db) -> list[AdminGuideOut]:
     saved: dict[int, dict[str, dict]] = {}
@@ -202,9 +208,10 @@ def publish_guide(
     db: Db,
 ) -> AdminGuideOut:
     """Show this text to students. The admin may have edited the draft first."""
-    # Locked, so that of two people publishing at the same moment, the second is refused.
-    db.execute(select(Course.id).where(Course.id == course.id).with_for_update())
-    if _guide_of(db, course).version != data.version:
+    now_saved = _lock_guide(db, course)
+    if not now_saved.draft and now_saved.published == data.content:
+        return now_saved  # sent again, because the reply to the first one got lost
+    if now_saved.version != data.version:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
             "Someone changed this guide after you opened it, so your text was not published. "
@@ -221,8 +228,18 @@ def publish_guide(
 def remove_guide(
     which: Literal["draft", "published"],
     course: Annotated[Course, Depends(find_course)],
+    version: Annotated[str, Query(max_length=100)],
     db: Db,
 ) -> None:
+    now_saved = _lock_guide(db, course)
+    if getattr(now_saved, which) is None:
+        return
+    if now_saved.version != version:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Someone changed this guide after you opened it, so nothing was removed. "
+            "Open the newest version first.",
+        )
     db.execute(
         delete(CourseGuide).where(CourseGuide.course_id == course.id, CourseGuide.status == which)
     )

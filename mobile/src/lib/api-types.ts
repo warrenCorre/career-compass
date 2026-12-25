@@ -2115,7 +2115,9 @@ export interface operations {
     };
     remove_guide_api_admin_guides__code___which__delete: {
         parameters: {
-            query?: never;
+            query: {
+                version: string;
+            };
             header?: never;
             path: {
                 which: "draft" | "published";

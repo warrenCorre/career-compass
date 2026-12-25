@@ -12,7 +12,7 @@ import {
   type SavedCourse,
 } from './api';
 import { answeredSoFar, getResults, type CourseMatch } from './assessment';
-import { load, peek, put, subscribe } from './cache';
+import { load, peek, put, subscribe, whose } from './cache';
 import { tick } from './haptics';
 import { useSession } from './hooks';
 import { instantSwitch } from './instant';
@@ -104,20 +104,23 @@ const saving = new Map<string, () => void>();
 /** Save a course, or take it off the list. It shows right away, and goes back if that fails. */
 export function toggleSaved(course: SavedCourse) {
   tick();
-  const running = saving.get(course.code);
+  const student = whose();
+  const key = `${student} ${course.code}`;
+  const running = saving.get(key);
   if (running) return running();
   const isSaved = !!peek<SavedCourse[]>('saved')?.data.some((c) => c.code === course.code);
   const toggle = instantSwitch(
     isSaved,
     (on) => setSaved(course.code, on),
     (on, problem) => {
+      if (student !== whose()) return;
       const others = (peek<SavedCourse[]>('saved')?.data ?? []).filter((c) => c.code !== course.code);
       put('saved', on ? [course, ...others] : others);
       if (problem) notify(problem);
     },
   );
-  saving.set(course.code, toggle);
-  toggle().finally(() => saving.delete(course.code));
+  saving.set(key, toggle);
+  toggle().finally(() => saving.delete(key));
 }
 
 /** The answers of an unfinished assessment, and what the button to it should say. */

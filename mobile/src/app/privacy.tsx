@@ -13,7 +13,7 @@ const parts = [
   },
   {
     title: 'On your phone',
-    text: 'So that they work without signal, your results, saved courses and the pages you opened are also kept on your phone until you log out. An unfinished assessment stays, so that you can carry on.',
+    text: 'So that they work without signal, your name, age, username, email, results, saved courses and the pages you opened are also kept on your phone until you log out. An unfinished assessment stays, so that you can carry on.',
   },
   {
     title: 'Why',
@@ -21,7 +21,7 @@ const parts = [
   },
   {
     title: 'Who can see it',
-    text: 'The people who run CareerCompass can see your name, age, username and email to help with your account. Their page shows results only as totals, not by student. Reset codes are sent with Brevo, an email service, which gets your email address for that. The app never sends your details or your answers to an AI service.',
+    text: 'The people who run CareerCompass can see your name, age, username and email to help with your account. Their page shows results only as totals, not by student. To find problems, the server also notes which account asked for which page, and when. Reset codes are sent with Brevo, an email service, which gets your email address for that. The app never sends your details or your answers to an AI service.',
   },
   {
     title: 'Your choices',

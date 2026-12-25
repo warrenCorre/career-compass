@@ -69,7 +69,14 @@ export default function AssessmentScreen() {
   if (!ready && unfinished === false) {
     return <Intro from={field} onBack={() => leave(0)} onStart={() => setReady(true)} />;
   }
-  if (start) return <Questions start={start} field={field} />;
+  if (start) {
+    const reload = async () => {
+      await saveProgress(null).catch(() => {});
+      setStart(undefined);
+      open();
+    };
+    return <Questions start={start} field={field} reload={reload} />;
+  }
   return (
     <Screen title="Assessment" scroll={false} onBack={() => leave(0)}>
       <View style={error ? styles.failed : styles.fill}>
@@ -87,7 +94,14 @@ export default function AssessmentScreen() {
   );
 }
 
-function Questions({ start, field }: { start: Start; field?: string }) {
+type QuestionsProps = {
+  start: Start;
+  field?: string;
+  /** Get the newest questions, without the answers. */
+  reload: () => void;
+};
+
+function Questions({ start, field, reload }: QuestionsProps) {
   const { questions } = start;
   const navigation = useNavigation();
   const [progress, setProgress] = useState(start.progress);
@@ -231,7 +245,7 @@ function Questions({ start, field }: { start: Start; field?: string }) {
 
   // The questions changed while they were answering, so these answers can't be used anymore.
   const outdated = error instanceof ApiError && error.status === 400;
-  const again = <Button title="Start over" onPress={clear} />;
+  const again = <Button title="Start over" onPress={reload} />;
 
   let footer;
   if (step === 'fields' && second) {

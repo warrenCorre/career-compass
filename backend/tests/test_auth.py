@@ -6,13 +6,13 @@ import pytest
 from argon2 import PasswordHasher
 from sqlalchemy import select, update
 
-from app import security
+from app import limits, security
 from app.models import PasswordReset, RefreshToken, User, now
 from app.routers import auth
 from tests.conftest import STUDENT, bearer
 
 
-def login(client, identifier="ana@example.com", password="password1"):
+def login(client, identifier="ana@example.com", password="rainy-mango1"):
     return client.post("/api/auth/login", json={"identifier": identifier, "password": password})
 
 
@@ -38,6 +38,8 @@ def test_login_with_email_or_username(client, student, identifier):
         {"age": 16},
         {"password": "short1"},
         {"password": "nonumbers"},
+        {"password": "Password123!"},
+        {"password": "12345678"},
         {"email": "nope"},
         {"username": "has space"},
         {"first_name": "   "},
@@ -70,6 +72,20 @@ def test_successful_login_resets_the_limit(client, student):
         for _ in range(4):
             assert login(client, password="wrong").status_code == 401
         assert login(client).status_code == 200
+
+
+def test_one_address_cannot_lock_someone_out_everywhere(client, student, db):
+    for _ in range(60):
+        login(client, password="wrong")
+    limits.clear(db, "login", "ana@example.com", "testclient")  # as if from another address
+    db.commit()
+    assert login(client).status_code == 200
+
+
+def test_one_address_can_only_be_wrong_so_often(client, student, monkeypatch):
+    monkeypatch.setattr(auth, "WRONG_LOGINS_PER_ADDRESS", 3)
+    assert [login(client).status_code for _ in range(5)] == [200] * 5
+    assert [login(client, f"student{i}").status_code for i in range(4)] == [401] * 3 + [429]
 
 
 def test_deactivated_student_is_locked_out(client, student, db):
@@ -133,6 +149,30 @@ def test_a_copied_token_is_noticed_when_both_phones_use_the_login(client, studen
     assert refresh(client, theirs["refresh_token"]).status_code == 401
 
 
+def test_an_old_password_cannot_undo_a_reset(client, student, codes, monkeypatch):
+    """Someone who knows the old password changes it at the moment the student resets it."""
+    client.post("/api/auth/forgot-password", json={"email": "ana@example.com"})
+    started, go_on = Event(), Event()
+    hit = limits.hit
+
+    def slow_hit(db, *parts, **rules):
+        hit(db, *parts, **rules)
+        if parts[0] == "change-password":
+            started.set()
+            go_on.wait(10)
+
+    monkeypatch.setattr(limits, "hit", slow_hit)
+    with ThreadPoolExecutor(1) as pool:
+        change = {"password": "rainy-mango1", "new_password": "stolen-mango1"}
+        changed = pool.submit(client.post, "/api/me/password", json=change, headers=bearer(student))
+        assert started.wait(10)
+        reset = {"email": "ana@example.com", "code": codes[0], "new_password": "new-mango2"}
+        assert client.post("/api/auth/reset-password", json=reset).status_code == 200
+        go_on.set()
+        assert changed.result().status_code == 403
+    assert login(client, password="new-mango2").status_code == 200
+
+
 def test_password_reset_also_ends_a_refresh_on_its_way(client, student, codes, monkeypatch):
     client.post("/api/auth/forgot-password", json={"email": "ana@example.com"})
     started, go_on = Event(), Event()
@@ -157,7 +197,7 @@ def test_password_reset_also_ends_a_refresh_on_its_way(client, student, codes, m
 
 
 def test_login_updates_old_password_hashes_and_clears_expired_logins(client, student, db):
-    old = PasswordHasher(time_cost=1, memory_cost=65536, parallelism=4).hash("password1")
+    old = PasswordHasher(time_cost=1, memory_cost=65536, parallelism=4).hash("rainy-mango1")
     db.execute(update(User).values(password_hash=old))
     db.execute(update(RefreshToken).values(expires_at=now() - timedelta(seconds=1)))
     db.commit()
@@ -174,7 +214,7 @@ def test_logout_only_ends_this_login(client, student):
     assert client.get("/api/me", headers=bearer(other_phone)).status_code == 200
 
 
-def reset(client, code, password="newpassword2"):
+def reset(client, code, password="new-mango2"):
     data = {"email": "ana@example.com", "code": code, "new_password": password}
     return client.post("/api/auth/reset-password", json=data)
 
@@ -183,7 +223,7 @@ def test_password_reset(client, student, codes):
     client.post("/api/auth/forgot-password", json={"email": "ana@example.com"})
     assert reset(client, codes[0]).status_code == 200
     assert login(client).status_code == 401
-    assert login(client, password="newpassword2").status_code == 200
+    assert login(client, password="new-mango2").status_code == 200
     assert client.get("/api/me", headers=bearer(student)).status_code == 401
     assert reset(client, codes[0]).status_code == 400
 
@@ -202,33 +242,33 @@ def test_password_reset_lets_a_blocked_student_back_in(client, student, codes, i
     assert reset(client, wrong).status_code == 400
     assert login(client, identifier).status_code == 429
     assert reset(client, codes[0]).status_code == 200
-    assert login(client, identifier, "newpassword2").status_code == 200
+    assert login(client, identifier, "new-mango2").status_code == 200
     assert login(client, "ben@example.com").status_code == 429
 
 
 def test_change_password_logs_out_every_other_phone(client, student, codes):
-    def change(password, new_password="newpassword2"):
+    def change(password, new_password="new-mango2"):
         data = {"password": password, "new_password": new_password}
         return client.post("/api/me/password", headers=bearer(student), json=data).status_code
 
     other_phone = login(client).json()
     client.post("/api/auth/forgot-password", json={"email": "ana@example.com"})
     assert change("wrong") == 403
-    assert change("password1", "short1") == 422
+    assert change("rainy-mango1", "short1") == 422
     assert client.get("/api/me", headers=bearer(other_phone)).status_code == 200
 
-    assert change("password1") == 204
+    assert change("rainy-mango1") == 204
     assert client.get("/api/me", headers=bearer(student)).status_code == 200
     assert client.get("/api/me", headers=bearer(other_phone)).status_code == 401
     assert refresh(client, other_phone["refresh_token"]).status_code == 401
     assert login(client).status_code == 401
-    assert login(client, password="newpassword2").status_code == 200
+    assert login(client, password="new-mango2").status_code == 200
     # A code asked for before the change can't undo it.
     assert reset(client, codes[0]).status_code == 400
 
 
 def test_guessing_the_current_password_is_limited(client, student):
-    data = {"password": "wrong", "new_password": "newpassword2"}
+    data = {"password": "wrong", "new_password": "new-mango2"}
     tries = [
         client.post("/api/me/password", headers=bearer(student), json=data).status_code
         for _ in range(6)
@@ -281,7 +321,7 @@ def test_delete_account(client, student, db):
         return client.post("/api/me/delete", headers=bearer(student), json={"password": password})
 
     assert delete("wrong").status_code == 403
-    assert delete("password1").status_code == 204
+    assert delete("rainy-mango1").status_code == 204
     assert db.query(User).count() == db.query(RefreshToken).count() == 0
 
 

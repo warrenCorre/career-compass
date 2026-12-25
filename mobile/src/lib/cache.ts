@@ -17,6 +17,9 @@ const running = new Map<string, Promise<unknown>>();
 const listeners = new Set<() => void>();
 let account = 0;
 
+/** Another number after every login and logout. */
+export const whose = () => account;
+
 // One after another, so that clearing can't remove something that was kept after it.
 let disk: Promise<unknown> = Promise.resolve();
 const onDisk = (work: () => Promise<unknown>) => {
@@ -54,15 +57,18 @@ export function load<T>(key: string, get: () => Promise<T>): Promise<T> {
   const same = running.get(key);
   if (same) return same as Promise<T>;
   const asked = account;
-  const work = get()
-    .then((data) => {
-      if (asked !== account) throw new Error('Please try again.');
-      put(key, data);
-      return data;
-    })
-    .finally(() => {
-      if (running.get(key) === work) running.delete(key);
-    });
+  const ask = async (): Promise<T> => {
+    const before = kept.get(key);
+    const data = await get();
+    if (asked !== account) throw new Error('Please try again.');
+    // The student changed this while the answer was on its way, so the answer may be from before that.
+    if (kept.get(key) !== before) return ask();
+    put(key, data);
+    return data;
+  };
+  const work = ask().finally(() => {
+    if (running.get(key) === work) running.delete(key);
+  });
   running.set(key, work);
   return work;
 }

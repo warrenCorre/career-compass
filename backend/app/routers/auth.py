@@ -43,6 +43,7 @@ REFRESH_LIFETIME = timedelta(days=60)
 REFRESH_RETRY_WINDOW = timedelta(seconds=30)
 RESET_CODE_LIFETIME = timedelta(minutes=15)
 RESET_CODE_ATTEMPTS = 5
+WRONG_LOGINS_PER_ADDRESS = 200  # in 15 minutes
 
 
 def issue_tokens(db: Session, user: User, family_id: uuid.UUID) -> TokensOut:
@@ -106,9 +107,11 @@ def check_username(data: UsernameIn, db: Db, ip: ClientIp) -> UsernameOut:
 @router.post("/login")
 def login(data: LoginIn, db: Db, ip: ClientIp) -> SessionOut:
     window = timedelta(minutes=15)
-    limits.hit(db, "login-ip", ip, limit=1000, per=window)
-    limits.hit(db, "login-account", data.identifier, limit=50, per=window)
+    # Counts wrong tries only, so a whole school on one address can log in at once.
+    limits.hit(db, "login-ip", ip, limit=WRONG_LOGINS_PER_ADDRESS, per=window)
+    # Before the next one, so that one address can't use up all the tries of an account.
     limits.hit(db, "login", data.identifier, ip, limit=5, per=window)
+    limits.hit(db, "login-account", data.identifier, limit=50, per=window)
 
     # Locked, so logging in can't undo a password change that happens at the same moment.
     user = db.scalar(
@@ -123,6 +126,7 @@ def login(data: LoginIn, db: Db, ip: ClientIp) -> SessionOut:
     if is_outdated(user.password_hash):
         user.password_hash = hash_password(data.password)
     limits.clear(db, "login", data.identifier, ip)
+    limits.forgive(db, "login-ip", ip)
     return start_session(db, user)
 
 

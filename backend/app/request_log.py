@@ -11,6 +11,8 @@ from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 logger = logging.getLogger("uvicorn.error")
+# Its lines have what students and admins search for in them.
+logging.getLogger("uvicorn.access").disabled = True
 
 
 class RequestLog:

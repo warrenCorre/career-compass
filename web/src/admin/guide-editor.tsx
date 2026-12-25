@@ -143,7 +143,7 @@ function Editor({
   function deleteDraft() {
     if (!window.confirm('Delete this draft? You can have a new one written later.')) return;
     run(async () => {
-      await api(`/admin/guides/${guide.code}/draft`, 'DELETE');
+      await api(`/admin/guides/${guide.code}/draft?version=${guide.version}`, 'DELETE');
       goOn();
     });
   }
@@ -152,7 +152,7 @@ function Editor({
     if (!window.confirm('Take this guide away from students? The published text is deleted.')) return;
     if (guide.draft && !mayLeave()) return;
     run(async () => {
-      await api(`/admin/guides/${guide.code}/published`, 'DELETE');
+      await api(`/admin/guides/${guide.code}/published?version=${guide.version}`, 'DELETE');
       forgetChanges();
       openNewest();
     });

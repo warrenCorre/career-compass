@@ -180,13 +180,17 @@ function renew(): Promise<string> {
 export async function request<T>(path: string, options: Omit<Options, 'token'> = {}): Promise<T> {
   const mine = login;
   const token = accessToken ?? (await renew());
+  let answer: T;
   try {
-    return await send<T>(path, { ...options, token });
+    answer = await send<T>(path, { ...options, token });
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401 || mine !== login) throw error;
     const current = accessToken && accessToken !== token ? accessToken : await renew();
-    return send<T>(path, { ...options, token: current });
+    answer = await send<T>(path, { ...options, token: current });
   }
+  // They logged out while this was on its way, and nothing of theirs may be kept after that.
+  if (mine !== login) throw new ApiError(401, 'Please log in again.');
+  return answer;
 }
 
 export const getMe = () => request<User>('/me');
@@ -234,8 +238,11 @@ export function getSchools({ search, region, type }: SchoolQuery, offset = 0): P
 let saving: Promise<unknown> = Promise.resolve();
 
 export async function getSaved(): Promise<SavedCourse[]> {
-  // A course saved a moment ago may still be on its way to the server.
-  await saving;
+  // Courses saved a moment ago may still be on their way to the server, one after another.
+  for (let last; last !== saving; ) {
+    last = saving;
+    await last;
+  }
   return request<SavedCourse[]>('/me/saved');
 }
 

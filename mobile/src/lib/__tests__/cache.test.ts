@@ -48,3 +48,18 @@ test('screens that ask at once share a request, and a failure keeps what was the
   expect(get).toHaveBeenCalledTimes(1);
   expect(cache.peek('aid')?.data).toBe('old');
 });
+
+test('an answer from before a change is asked for again, so the change stays', async () => {
+  const answers = [['law'], ['nursing', 'law']];
+  let arrive: () => void = () => {};
+  const waiting = new Promise<void>((resolve) => (arrive = resolve));
+  const asked = cache.load('saved', async () => {
+    const answer = answers.shift();
+    await waiting;
+    return answer;
+  });
+  cache.put('saved', ['nursing', 'law']);
+  arrive();
+  expect(await asked).toEqual(['nursing', 'law']);
+  expect(cache.peek('saved')?.data).toEqual(['nursing', 'law']);
+});

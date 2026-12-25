@@ -11,10 +11,23 @@ from pydantic import (
     StringConstraints,
 )
 
+# What people try first when they guess passwords, often with numbers after it.
+_EASY_WORDS = {
+    *("password", "passw0rd", "p@ssw0rd", "p@ssword", "qwerty", "qwertyuiop", "asdfghjkl"),
+    *("iloveyou", "mahalkita", "mahalko", "pilipinas", "philippines", "letmein", "welcome"),
+    *("abc", "abcd", "abcde", "abcdef", "abcdefg", "student", "admin", "administrator"),
+    *("careercompass", "sunshine", "princess", "football", "basketball", "monkey", "dragon"),
+    *("superman", "batman", "pokemon", "blackpink", "changeme", "secret", "q1w2e3r4", "1q2w3e4r"),
+}
 
-def _has_number(value: str) -> str:
+
+def _new_password(value: str) -> str:
     if not any(c.isdigit() for c in value):
         raise ValueError("Password must contain at least one number")
+    plain = value.lower()
+    word = plain.strip("0123456789!@#$%^&*._- ")
+    if not word or word in _EASY_WORDS or plain in _EASY_WORDS:
+        raise ValueError("That password is easy to guess. Add a few words that only you would use.")
     return value
 
 
@@ -24,7 +37,7 @@ Username = Annotated[
 ]
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
 Age = Annotated[int, Field(ge=17, le=100)]
-NewPassword = Annotated[str, Field(min_length=8, max_length=128), AfterValidator(_has_number)]
+NewPassword = Annotated[str, Field(min_length=8, max_length=128), AfterValidator(_new_password)]
 Password = Annotated[str, Field(min_length=1, max_length=128)]
 MIN_ADMIN_PASSWORD = 12
 InviteToken = Annotated[str, Field(min_length=20, max_length=100)]

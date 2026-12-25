@@ -5,7 +5,7 @@ import random
 from datetime import timedelta
 
 from fastapi import HTTPException, status
-from sqlalchemy import case, delete
+from sqlalchemy import case, delete, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -50,3 +50,12 @@ def hit(db: Session, *parts: str, limit: int, per: timedelta) -> None:
 
 def clear(db: Session, *parts: str) -> None:
     db.execute(delete(RateLimit).where(RateLimit.key == _key(*parts)))
+
+
+def forgive(db: Session, *parts: str) -> None:
+    """Take one attempt back, for limits that only count what went wrong."""
+    db.execute(
+        update(RateLimit)
+        .where(RateLimit.key == _key(*parts), RateLimit.count > 0)
+        .values(count=RateLimit.count - 1)
+    )

@@ -31,6 +31,8 @@ def update_me(data: ProfileIn, user: CurrentUser, db: Db) -> UserOut:
 @router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
 def change_password(data: ChangePasswordIn, user: CurrentUser, ids: TokenIds, db: Db) -> None:
     limits.hit(db, "change-password", str(user.id), limit=5, per=timedelta(minutes=15))
+    # Locked and read again, so an old password can't undo a reset from the same moment.
+    db.refresh(user, with_for_update={"key_share": True})
     if not verify_password(data.password, user.password_hash):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Your current password is wrong.")
     user.password_hash = hash_password(data.new_password)
@@ -51,6 +53,7 @@ def change_password(data: ChangePasswordIn, user: CurrentUser, ids: TokenIds, db
 @router.post("/delete", status_code=status.HTTP_204_NO_CONTENT)
 def delete_me(data: DeleteAccountIn, user: CurrentUser, db: Db) -> None:
     limits.hit(db, "delete-account", str(user.id), limit=5, per=timedelta(minutes=15))
+    db.refresh(user, with_for_update=True)
     if not verify_password(data.password, user.password_hash):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Wrong password.")
     db.delete(user)

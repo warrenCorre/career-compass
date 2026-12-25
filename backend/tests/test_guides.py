@@ -91,7 +91,8 @@ def test_students_see_a_guide_only_after_an_admin_publishes_it(
     guides.write_draft(db, nursing)
     assert client.get("/api/courses/BSN").json()["guide"] == edited
 
-    assert client.delete(path, headers=ORIGIN).status_code == 204
+    version = nursing_guide(client)["version"]
+    assert client.delete(f"{path}?version={version}", headers=ORIGIN).status_code == 204
     assert client.get("/api/courses/BSN").json()["guide"] is None
 
 
@@ -100,7 +101,7 @@ def test_only_admins_can_see_drafts_or_publish(client):
     path = "/api/admin/guides/BSN/published"
     body = {"content": guide(), "version": ""}
     assert client.put(path, json=body, headers=ORIGIN).status_code == 401
-    assert client.delete(path, headers=ORIGIN).status_code == 401
+    assert client.delete(f"{path}?version=", headers=ORIGIN).status_code == 401
 
 
 def test_a_second_reviewer_cannot_overwrite_the_first(client, db, nursing, gemini, totp):  # noqa: F811
@@ -123,8 +124,14 @@ def test_a_second_reviewer_cannot_overwrite_the_first(client, db, nursing, gemin
     shown = client.get("/api/courses/BSN").json()["guide"]
     assert shown["good_fit"][0] == "You like working in a team."
 
-    # The answer to a save is enough to save again.
-    assert publish("You stay calm.", saved.json()["version"]).status_code == 200
+    # The answer to a save is enough to save again. Sending it twice does no harm.
+    newest = publish("You stay calm.", saved.json()["version"])
+    assert newest.status_code == 200
+    assert publish("You stay calm.", saved.json()["version"]).json() == newest.json()
+
+    # An old page can't take away what someone published after it.
+    assert client.delete(f"{path}?version={both_opened}", headers=ORIGIN).status_code == 409
+    assert client.get("/api/courses/BSN").json()["guide"]["good_fit"][0] == "You stay calm."
 
 
 @pytest.mark.parametrize(

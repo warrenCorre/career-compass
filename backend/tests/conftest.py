@@ -69,7 +69,7 @@ STUDENT = {
     "age": 17,
     "username": "Ana.Cruz",
     "email": "Ana@Example.com",
-    "password": "password1",
+    "password": "rainy-mango1",
 }
 
 

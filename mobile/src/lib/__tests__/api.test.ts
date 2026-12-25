@@ -130,3 +130,15 @@ test('saved courses are read only after a save that is still on its way', async 
   await Promise.all([save, list]);
   expect(calls('/me/saved')).toBe(1);
 });
+
+test('an answer that arrives after logging out is not passed on', async () => {
+  server.mockImplementation((path) => (path === '/auth/refresh' ? renewed : { status: 200, body: { id: 'ana' } }));
+  await api.request('/me');
+  const late = api.updateMe({ first_name: 'Ana' });
+  const refused = expect(late).rejects.toThrow('Please log in again.');
+  await api.logOut();
+  await refused;
+  // Imported here, because every test has its own copy.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  expect(require('../cache').peek('me')).toBeUndefined();
+});

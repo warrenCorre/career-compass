@@ -23,9 +23,9 @@ export function Privacy() {
         </p>
         <h2>On your phone</h2>
         <p>
-          So that they work without signal, your results, saved courses and the pages you opened are
-          also kept on your phone until you log out. An unfinished assessment stays, so that you can
-          carry on.
+          So that they work without signal, your name, age, username, email, results, saved courses
+          and the pages you opened are also kept on your phone until you log out. An unfinished
+          assessment stays, so that you can carry on.
         </p>
         <h2>Why</h2>
         <p>
@@ -35,7 +35,8 @@ export function Privacy() {
         <h2>Who can see it</h2>
         <p>
           The people who run CareerCompass can see your name, age, username and email to help with
-          your account. Their page shows results only as totals, not by student. Reset codes are sent
+          your account. Their page shows results only as totals, not by student. To find problems,
+          the server also notes which account asked for which page, and when. Reset codes are sent
           with Brevo, an email service, which gets your email address for that.
         </p>
         <p>The app never sends your details or your answers to an AI service.</p>
