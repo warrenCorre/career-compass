@@ -1,32 +1,88 @@
-import { useState, type FormEvent } from 'react';
-import { Link, NavLink, Navigate, Route, Routes } from 'react-router';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, NavLink, Navigate, Route, Routes, useNavigate } from 'react-router';
 
 import { Logo } from '../logo';
+import { SkipLink } from '../skip-link';
 import { AcceptInvite } from './accept-invite';
-import { api, type Admin as AdminUser } from './api';
-import { GuideEditor, Guides } from './guides';
+import { api, onSessionEnd, type Admin as AdminUser } from './api';
+import { GuidePage } from './guide-editor';
+import { Guides } from './guides';
 import { Overview } from './overview';
 import { Staff } from './staff';
 import { Students } from './students';
-import { Button, Field, Problem, useApi } from './ui';
+import { Button, Field, Heading, Loading, Problem, useApi } from './ui';
+import { forgetChanges, mayLeave } from './unsaved';
 
 export default function Admin() {
   return (
-    <Routes>
-      <Route path="invite" element={<AcceptInvite />} />
-      <Route path="*" element={<SignedIn />} />
-    </Routes>
+    <>
+      <title>Admin: CareerCompass</title>
+      <meta name="robots" content="noindex" />
+      <Routes>
+        <Route path="invite" element={<AcceptInvite />} />
+        <Route path="*" element={<Start />} />
+      </Routes>
+    </>
   );
 }
 
-function SignedIn() {
-  const { data: me, error, reload } = useApi<AdminUser>('/admin/me');
-  if (!me && !error) return <p className="p-8 text-muted">Loading…</p>;
-  if (!me) return <Login onDone={reload} />;
-  return <Panel me={me} />;
+function Start() {
+  const { data, error, reload } = useApi<AdminUser>('/admin/me');
+  const [loggedIn, setLoggedIn] = useState<AdminUser>();
+  const me = loggedIn ?? data;
+  if (me) return <Session first={me} />;
+  if (error?.status === 401) return <Login onDone={setLoggedIn} />;
+  return (
+    <main className="mx-auto max-w-sm px-5 pt-16">
+      <Logo className="mb-6 h-10" />
+      {error ? <Problem message={error.message} retry={reload} /> : <Loading />}
+    </main>
+  );
 }
 
-function Login({ onDone }: { onDone: () => void }) {
+/** The panel, and over it the log in when the session ends, so that nothing typed is lost. */
+function Session({ first }: { first: AdminUser }) {
+  const navigate = useNavigate();
+  const [me, setMe] = useState(first);
+  const [ended, setEnded] = useState(false);
+  const waiting = useRef<(() => void)[]>([]);
+
+  useEffect(() => {
+    onSessionEnd(() => {
+      setEnded(true);
+      return new Promise((resolve) => waiting.current.push(resolve));
+    });
+    return () => onSessionEnd();
+  }, []);
+
+  function logInAgain(person: AdminUser) {
+    if (person.id === me.id) {
+      waiting.current.forEach((resolve) => resolve());
+    } else {
+      // Someone else: what the first person was doing is dropped, not sent in their name.
+      forgetChanges();
+      navigate('/admin', { replace: true });
+    }
+    waiting.current = [];
+    setMe(person);
+    setEnded(false);
+  }
+
+  return (
+    <>
+      <div inert={ended}>
+        <Panel key={me.id} me={me} />
+      </div>
+      {ended && (
+        <div className="fixed inset-0 z-20 overflow-y-auto bg-page pb-8">
+          <Login again onDone={logInAgain} />
+        </div>
+      )}
+    </>
+  );
+}
+
+function Login({ again, onDone }: { again?: boolean; onDone: (me: AdminUser) => void }) {
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -36,20 +92,22 @@ function Login({ onDone }: { onDone: () => void }) {
     setBusy(true);
     setProblem('');
     try {
-      await api('/admin/login', 'POST', form);
-      onDone();
+      onDone(await api<AdminUser>('/admin/login', 'POST', form));
     } catch (error) {
       setProblem((error as Error).message);
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   return (
     <main className="mx-auto max-w-sm px-5 pt-16">
       <Logo className="h-10" />
-      <h1 className="mt-6 text-3xl">Admin and staff log in</h1>
+      <Heading className="mt-6">{again ? 'Log in again' : 'Admin and staff log in'}</Heading>
+      {again && (
+        <p className="mt-2">Your session ended. After you log in, you can go on where you were.</p>
+      )}
       <form onSubmit={submit} className="mt-6 space-y-4">
-        <Field label="Email" name="email" type="email" autoComplete="username" required />
+        <Field label="Email" name="email" type="email" autoComplete="username" autoFocus={again} required />
         <Field label="Password" name="password" type="password" autoComplete="current-password" required />
         <Field
           label="6-number code from your authenticator app"
@@ -82,8 +140,10 @@ function Panel({ me }: { me: AdminUser }) {
   const [problem, setProblem] = useState('');
   const isAdmin = me.role === 'admin';
   async function logOut() {
+    if (!mayLeave()) return;
     try {
       await api('/admin/logout', 'POST');
+      forgetChanges();
       window.location.assign('/admin');
     } catch (error) {
       setProblem((error as Error).message);
@@ -91,6 +151,7 @@ function Panel({ me }: { me: AdminUser }) {
   }
   return (
     <>
+      <SkipLink />
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
           <Link to="/admin" aria-label="Overview">
@@ -120,12 +181,12 @@ function Panel({ me }: { me: AdminUser }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-5 py-8">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-5 py-8 outline-none">
         <Problem message={problem} />
         <Routes>
           <Route index element={<Overview />} />
           <Route path="guides" element={<Guides />} />
-          <Route path="guides/:code" element={<GuideEditor />} />
+          <Route path="guides/:code" element={<GuidePage />} />
           {isAdmin && <Route path="students" element={<Students />} />}
           {isAdmin && <Route path="staff" element={<Staff />} />}
           <Route path="*" element={<Navigate to="/admin" replace />} />

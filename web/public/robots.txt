@@ -1,0 +1,3 @@
+# /admin is left out on purpose: its pages say noindex, and search engines must be able to open them to see that.
+User-agent: *
+Disallow: /api/

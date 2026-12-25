@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ComponentProps } from 'react';
 
-import { api } from './api';
+import { api, type ApiError } from './api';
 
 export function Button({
   kind = 'primary',
@@ -33,28 +33,59 @@ export function Field({ label, ...props }: ComponentProps<'input'> & { label: st
   );
 }
 
-export function Problem({ message }: { message: string }) {
+/** The page's heading, which is also the title of the browser tab. */
+export function Heading({
+  children,
+  className = '',
+  ...props
+}: ComponentProps<'h1'> & { children: string }) {
+  return (
+    <>
+      <title>{`${children}: CareerCompass`}</title>
+      <h1 {...props} className={`text-3xl outline-none ${className}`}>
+        {children}
+      </h1>
+    </>
+  );
+}
+
+export function Loading() {
+  return <p className="text-muted">Loading…</p>;
+}
+
+export function Problem({ message, retry }: { message?: string; retry?: () => void }) {
   return message ? (
-    <p role="alert" className="font-semibold text-danger">
-      {message}
-    </p>
+    <div role="alert" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p className="font-semibold text-danger">{message}</p>
+      {retry && (
+        <Button kind="outline" onClick={retry}>
+          Try again
+        </Button>
+      )}
+    </div>
   ) : null;
 }
 
-/** Load something from the API, and again when `reload` is called. */
+type Result<T> = { request?: string; path?: string; data?: T; error?: ApiError };
+
+/** Load something from the API, and again when `reload` is called. Keeps the old data meanwhile. */
 export function useApi<T>(path: string) {
-  const [result, setResult] = useState<{ path: string; data?: T; error?: string }>({ path });
+  const [result, setResult] = useState<Result<T>>({});
   const [attempt, setAttempt] = useState(0);
+  const request = `${attempt} ${path}`;
   useEffect(() => {
     let active = true;
     api<T>(path).then(
-      (data) => active && setResult({ path, data }),
-      (error: Error) => active && setResult({ path, error: error.message }),
+      (data) => active && setResult({ request, path, data }),
+      (error: ApiError) =>
+        active &&
+        setResult((old) => ({ request, path, error, data: old.path === path ? old.data : undefined })),
     );
     return () => {
       active = false;
     };
-  }, [path, attempt]);
+  }, [path, request]);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
-  return { data: result.data, error: result.path === path ? result.error : undefined, reload };
+  const loading = result.request !== request;
+  return { data: result.data, error: loading ? undefined : result.error, loading, reload };
 }

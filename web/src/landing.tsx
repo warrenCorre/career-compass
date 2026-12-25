@@ -1,7 +1,9 @@
 import { QRCodeSVG } from 'qrcode.react';
+import type { ComponentProps } from 'react';
 import { Link } from 'react-router';
 
 import { Logo } from './logo';
+import { SkipLink } from './skip-link';
 
 const APK = import.meta.env.VITE_APK_URL as string | undefined;
 
@@ -10,19 +12,19 @@ const steps = [
     title: 'Answer honestly',
     text: 'Say how much each sentence sounds like you. It takes about ten minutes, and there are no wrong answers.',
     image: '/screens/assessment.jpg',
-    alt: 'The assessment, asking how much a sentence sounds like you',
+    alt: 'A sentence from the assessment, with five answers to choose from',
   },
   {
     title: 'See what fits, and why',
     text: 'You get a ranked list of courses. Each one tells you which of your answers put it there.',
     image: '/screens/results.jpg',
-    alt: 'A list of matching courses with the reasons for each',
+    alt: 'The courses that fit you, with the reasons for each',
   },
   {
     title: 'Plan the next step',
     text: 'Look up the jobs, the board exam, schools in your region and ways to pay before you decide.',
     image: '/screens/course.jpg',
-    alt: 'A course page with jobs and average pay',
+    alt: 'A course page with the jobs it can lead to',
   },
 ];
 
@@ -37,17 +39,28 @@ const sources = [
 export function Landing() {
   return (
     <>
+      <title>CareerCompass: find the college course that fits you</title>
+      <meta
+        name="description"
+        content="CareerCompass is a free app that helps students in the Philippines find a college course that fits them."
+      />
+      <SkipLink />
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <span className="flex items-center gap-3 font-heading text-xl">
           <Logo className="h-8" />
           CareerCompass
         </span>
-        <a href="#get" className="rounded-md px-2 py-2 font-semibold text-green underline-offset-4 hover:underline">
-          Get the app
-        </a>
+        {APK && (
+          <a
+            href="#get"
+            className="flex min-h-11 items-center rounded-md px-2 font-semibold text-green underline-offset-4 hover:underline"
+          >
+            Get the app
+          </a>
+        )}
       </header>
 
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-8 pb-20 sm:px-8 md:grid-cols-[1.15fr_1fr] md:pt-14">
           <div>
             <h1 className="text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
@@ -58,29 +71,40 @@ export function Landing() {
               of them with what you like and what you&apos;re good at. It&apos;s free, and made for
               students in the Philippines.
             </p>
-            <GetApp />
+            <GetApp qr />
           </div>
-          <Phone src="/screens/home.jpg" alt="The CareerCompass home screen" className="mx-auto w-64 sm:w-72" />
+          <Phone
+            src="/screens/home.jpg"
+            alt="The home screen, with your best match and why it fits you"
+            className="mx-auto w-64 rounded-[2rem] border-8 sm:w-72"
+          />
         </section>
 
         <section className="bg-green text-white">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 md:py-20">
             <h2 className="max-w-xl text-4xl sm:text-5xl">From not sure to a shortlist</h2>
-            <ol className="mt-14 grid gap-14 md:grid-cols-3 md:gap-10">
+            <ol className="mt-10 grid gap-10 md:mt-14 md:grid-cols-3">
               {steps.map((step, i) => (
-                <li key={step.title}>
-                  <Phone src={step.image} alt={step.alt} className="w-52" />
-                  <h3 className="mt-8 text-2xl">
-                    {i + 1}. {step.title}
-                  </h3>
-                  <p className="mt-2 leading-relaxed text-green-soft">{step.text}</p>
+                <li key={step.title} className="flex items-center gap-5 md:block">
+                  <Phone
+                    src={step.image}
+                    alt={step.alt}
+                    loading="lazy"
+                    className="w-28 shrink-0 rounded-2xl border-4 md:w-52 md:rounded-[2rem] md:border-8"
+                  />
+                  <div className="md:mt-8">
+                    <h3 className="text-xl md:text-2xl">
+                      {i + 1}. {step.title}
+                    </h3>
+                    <p className="mt-2 leading-relaxed text-green-soft">{step.text}</p>
+                  </div>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 md:grid-cols-2">
+        <section className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-2 md:py-20">
           <div>
             <h2 className="text-4xl">Real numbers, with their source</h2>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
@@ -99,7 +123,7 @@ export function Landing() {
         </section>
 
         <section id="get" className="bg-green-soft">
-          <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20 sm:px-8 md:flex-row md:items-center md:justify-between">
+          <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-14 sm:px-8 md:flex-row md:py-20 md:items-center md:justify-between">
             <div className="max-w-xl">
               <h2 className="text-4xl sm:text-5xl">Take it with you</h2>
               <p className="mt-4 text-lg leading-relaxed text-ink">
@@ -120,9 +144,9 @@ export function Landing() {
         </section>
       </main>
 
-      <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-10 text-muted sm:px-8">
+      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-10 text-muted sm:px-8">
         <p>CareerCompass</p>
-        <Link to="/privacy" className="underline underline-offset-4 hover:text-ink">
+        <Link to="/privacy" className="flex min-h-11 items-center underline underline-offset-4 hover:text-ink">
           Privacy
         </Link>
       </footer>
@@ -130,22 +154,24 @@ export function Landing() {
   );
 }
 
-function GetApp() {
-  if (!APK) {
-    return (
-      <p className="mt-8 inline-block rounded-xl border-2 border-green px-6 py-4 text-lg font-semibold text-green">
-        Coming soon to Android
-      </p>
-    );
-  }
+function GetApp({ qr }: { qr?: boolean }) {
+  if (!APK) return <p className="mt-6 text-lg font-semibold text-green">Coming soon to Android</p>;
   return (
     <div className="mt-8">
-      <a
-        href={APK}
-        className="inline-block rounded-xl bg-green px-7 py-4 text-lg font-semibold text-white transition-colors hover:bg-green-dark"
-      >
-        Download for Android
-      </a>
+      <div className="flex flex-wrap items-center gap-6">
+        <a
+          href={APK}
+          className="rounded-xl bg-green px-7 py-4 text-lg font-semibold text-white transition-colors hover:bg-green-dark"
+        >
+          Download for Android
+        </a>
+        {qr && (
+          <figure className="hidden items-center gap-3 md:flex">
+            <QRCodeSVG value={APK} size={104} fgColor="#2a3b43" title="QR code to download the app" />
+            <figcaption className="w-24 text-sm">Or scan it with your phone</figcaption>
+          </figure>
+        )}
+      </div>
       <p className="mt-3 text-sm text-muted">
         Your phone will ask you to allow the install, because it isn&apos;t from the Play Store.
       </p>
@@ -153,10 +179,10 @@ function GetApp() {
   );
 }
 
-function Phone({ src, alt, className }: { src: string; alt: string; className?: string }) {
+function Phone({ className, ...image }: ComponentProps<'img'>) {
   return (
-    <div className={`overflow-hidden rounded-[2rem] border-8 border-ink bg-page ${className}`}>
-      <img src={src} alt={alt} width={384} height={842} className="block h-auto w-full" />
+    <div className={`overflow-hidden border-ink bg-page ${className}`}>
+      <img {...image} width={384} height={842} className="block h-auto w-full" />
     </div>
   );
 }

@@ -5,7 +5,12 @@ import { Logo } from './logo';
 export function Privacy() {
   return (
     <main className="mx-auto max-w-2xl px-5 py-8 sm:px-8">
-      <Link to="/" className="flex items-center gap-3 font-heading text-xl">
+      <title>Privacy: CareerCompass</title>
+      <meta
+        name="description"
+        content="What CareerCompass keeps about you, why, who can see it, and how to correct or delete it."
+      />
+      <Link to="/" className="flex min-h-11 w-fit items-center gap-3 font-heading text-xl">
         <Logo className="h-8" />
         CareerCompass
       </Link>

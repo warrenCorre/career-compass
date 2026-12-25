@@ -1,16 +1,25 @@
 import { Link } from 'react-router';
 
 import type { Overview as Data } from './api';
-import { Problem, useApi } from './ui';
+import { Heading, Loading, Problem, useApi } from './ui';
 
 export function Overview() {
-  const { data, error } = useApi<Data>('/admin/overview');
-  if (!data) return error ? <Problem message={error} /> : <p className="text-muted">Loading…</p>;
+  const { data, error, reload } = useApi<Data>('/admin/overview');
+  return (
+    <>
+      <Heading>Overview</Heading>
+      <div className="mt-6">
+        {data ? <Totals data={data} /> : error ? <Problem message={error.message} retry={reload} /> : <Loading />}
+      </div>
+    </>
+  );
+}
+
+function Totals({ data }: { data: Data }) {
   const most = data.top_courses[0]?.students ?? 1;
   return (
     <>
-      <h1 className="text-3xl">Overview</h1>
-      <dl className="mt-6 flex flex-wrap gap-x-14 gap-y-6">
+      <dl className="flex flex-wrap gap-x-14 gap-y-6">
         <Number label="Students" value={data.students} />
         <Number label="New in the last 7 days" value={data.new_students} />
         <Number label="Finished the assessment" value={data.students_with_results} />

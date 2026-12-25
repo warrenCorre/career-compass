@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 
 import { Logo } from '../logo';
 import { api, type InviteDetails } from './api';
-import { Button, Field, Problem } from './ui';
+import { Button, Field, Heading, Loading, Problem } from './ui';
 
 /** Where a staff member sets up their own password and authenticator app. */
 export function AcceptInvite() {
@@ -45,7 +45,7 @@ export function AcceptInvite() {
   return (
     <main className="mx-auto max-w-md px-5 py-12">
       <Logo className="h-10" />
-      <h1 className="mt-6 text-3xl">{done ? 'You can log in now' : 'Set up your login'}</h1>
+      <Heading className="mt-6">{done ? 'You can log in now' : 'Set up your login'}</Heading>
       {done ? (
         <p className="mt-4">
           Wait for the next code in your authenticator app, then{' '}
@@ -101,7 +101,7 @@ export function AcceptInvite() {
         </form>
       ) : (
         <div className="mt-4">
-          {problem ? <Problem message={problem} /> : <p className="text-muted">Loading…</p>}
+          {problem ? <Problem message={problem} /> : <Loading />}
         </div>
       )}
     </main>

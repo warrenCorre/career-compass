@@ -21,6 +21,13 @@ export class ApiError extends Error {
   }
 }
 
+let waitForLogIn: (() => Promise<void>) | undefined;
+
+/** What to do when the session ends while the panel is open. Requests then wait for it, and go out again. */
+export function onSessionEnd(wait?: () => Promise<void>) {
+  waitForLogIn = wait;
+}
+
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   let response: Response;
   try {
@@ -31,6 +38,10 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
     });
   } catch {
     throw new ApiError(0, "Can't reach the server. Check your connection and try again.");
+  }
+  if (response.status === 401 && waitForLogIn && path !== '/admin/login') {
+    await waitForLogIn();
+    return api(path, method, body);
   }
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);

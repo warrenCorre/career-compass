@@ -1,21 +1,13 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router';
 
 import { Logo } from './logo';
 
 export function NotFound() {
-  useEffect(() => {
-    const before = document.title;
-    document.title = 'Page not found: CareerCompass';
-    return () => {
-      document.title = before;
-    };
-  }, []);
-
   return (
     <main className="mx-auto max-w-2xl px-5 py-8 sm:px-8">
+      <title>Page not found: CareerCompass</title>
       <meta name="robots" content="noindex" />
-      <Link to="/" className="flex items-center gap-3 font-heading text-xl">
+      <Link to="/" className="flex min-h-11 w-fit items-center gap-3 font-heading text-xl">
         <Logo className="h-8" />
         CareerCompass
       </Link>

@@ -1,26 +1,29 @@
-import { lazy, StrictMode, Suspense } from 'react';
-import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { StrictMode } from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
 
+import { App } from './app';
 import './index.css';
-import { Landing } from './landing';
-import { NotFound } from './not-found';
-import { Privacy } from './privacy';
 
-// Visitors never download the admin's code.
-const Admin = lazy(() => import('./admin/admin'));
+const root = document.getElementById('root')!;
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
-      <Suspense>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="/admin/*" element={<Admin />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
-  </StrictMode>,
-);
+if (/^\/admin(\/|$)/.test(window.location.pathname)) {
+  // Visitors never download the admin's code.
+  const { AdminApp } = await import('./admin/app');
+  createRoot(root).render(
+    <StrictMode>
+      <AdminApp />
+    </StrictMode>,
+  );
+} else {
+  const site = (
+    <StrictMode>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </StrictMode>
+  );
+  // The build already put the text of the landing and privacy pages in the HTML.
+  if (root.hasChildNodes()) hydrateRoot(root, site);
+  else createRoot(root).render(site);
+}
