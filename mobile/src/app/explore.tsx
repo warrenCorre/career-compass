@@ -1,23 +1,53 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 
-import { Background } from '@/components/background';
-import { Fields } from '@/components/fields';
+import { Button } from '@/components/button';
+import { Group, Row, Section } from '@/components/list';
+import { Screen } from '@/components/screen';
+import { FieldGrid } from '@/features/courses/field-grid';
+import { Found } from '@/features/courses/found';
+import { SearchBar, useSearch } from '@/features/courses/search-bar';
+import { useCategories } from '@/lib/data';
 
 /** What someone sees before they have an account. */
 export default function Explore() {
-  const { bottom } = useSafeAreaInsets();
+  const { text, setText, typed, searching } = useSearch();
+  const fields = useCategories();
   return (
-    <View style={styles.screen}>
-      <Background />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom + 24 }]}>
-        <Fields />
-      </ScrollView>
-    </View>
+    <Screen
+      title="Explore courses"
+      actions={<Button title="Log in" kind="text" onPress={() => router.push('/login')} />}
+      scroll={!searching}
+      refresh={fields}
+      top={<SearchBar text={text} onText={setText} />}
+      footer={
+        searching ? undefined : (
+          <Button title="Find what fits me" onPress={() => router.push('/signup')} />
+        )
+      }
+    >
+      {searching ? (
+        <Found typed={typed} onClear={() => setText('')} />
+      ) : (
+        <>
+          <FieldGrid />
+          <Section title="Plan for college">
+            <Group>
+              <Row
+                icon="school"
+                title="Find a school"
+                detail="Colleges in every region, and which are free"
+                onPress={() => router.push('/schools')}
+              />
+              <Row
+                icon="money"
+                title="Pay for college"
+                detail="Free tuition and scholarships"
+                onPress={() => router.push('/aid')}
+              />
+            </Group>
+          </Section>
+        </>
+      )}
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  content: { paddingHorizontal: 16, gap: 20 },
-});

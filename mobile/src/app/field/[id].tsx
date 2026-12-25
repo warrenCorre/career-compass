@@ -1,122 +1,87 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
-import { Fit } from '@/components/fit';
+import { Group, Row, Section } from '@/components/list';
+import { CourseName, Level } from '@/components/match';
+import { Photo } from '@/components/photo';
+import { Screen } from '@/components/screen';
 import { Bar, Shapes } from '@/components/shapes';
-import { Body, Heading, Icon, Loading } from '@/components/ui';
-import { getCategories } from '@/lib/api';
-import { useLoad } from '@/lib/hooks';
-import { photoOf } from '@/lib/photos';
-import { colors, fonts } from '@/lib/theme';
+import { Loading, Stale } from '@/components/state';
+import { Text } from '@/components/text';
+import { FitButton, FitNote, useNoResult } from '@/features/courses/fit';
+import { RowShapes } from '@/features/courses/shapes';
+import { useCategories, useResults } from '@/lib/data';
+import { openCourse } from '@/lib/links';
+import { radius, space } from '@/lib/theme';
+
+/** The name on the page has scrolled away by then, and moves to the bar. */
+const TITLE_AFTER = 220;
 
 export default function FieldScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { bottom } = useSafeAreaInsets();
-  const { data, error, retry } = useLoad(getCategories);
-  const category = data?.find((c) => String(c.id) === id);
+  const categories = useCategories();
+  const { data, at, error, retry } = categories;
+  const latest = useResults().data?.[0];
+  const noResult = useNoResult();
+  const field = data?.find((category) => String(category.id) === id);
 
-  return (
-    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom + 24 }]}>
-      {!category ? (
+  if (!field) {
+    return (
+      <Screen titleAfter={TITLE_AFTER}>
         <Loading error={data ? "We couldn't find that field." : error} retry={retry}>
-          <Shapes style={styles.shapes}>
-            <Bar height={170} round={24} />
-            <Bar width="60%" height={30} style={styles.titleShape} />
+          <Shapes>
+            <Bar height={180} round={radius.m} />
+            <Bar width="50%" height={26} />
             <Bar width="90%" />
-            <Bar height={320} round={22} style={styles.titleShape} />
           </Shapes>
+          <RowShapes photos={false} />
         </Loading>
-      ) : (
-        <>
-          <View style={styles.banner}>
-            <Image source={photoOf(category.name)} style={styles.photo} resizeMode="cover" />
-          </View>
-          <View style={styles.icon}>
-            <Icon name={category.icon} size={34} color={colors.green} />
-          </View>
-          <Heading style={styles.centered}>{category.name}</Heading>
-          <Body style={styles.centered}>{category.description}</Body>
-          <Text style={styles.count}>{category.courses.length} courses</Text>
-          <View style={styles.list}>
-            {category.courses.map((course, i) => (
-              <Pressable
-                key={course.id}
-                accessibilityRole="button"
-                onPress={() =>
-                  router.push({ pathname: '/course/[code]', params: { code: course.code } })
+      </Screen>
+    );
+  }
+  const covered = latest?.fields.includes(field.name);
+  return (
+    <Screen
+      title={field.name}
+      titleAfter={TITLE_AFTER}
+      refresh={categories}
+      footer={noResult && <FitButton field={field.name} />}
+    >
+      <Stale error={error} at={at} />
+      <View style={styles.intro}>
+        <Photo field={field.name} style={styles.photo} />
+        <Text kind="display">{field.name}</Text>
+        <Text tone="muted">{field.description}</Text>
+      </View>
+      <Section title={`${field.courses.length} courses`}>
+        <Group>
+          {field.courses.map(({ code, name }) => {
+            const match = latest?.matches.find((course) => course.code === code);
+            return (
+              <Row
+                key={code}
+                label={name}
+                title={<CourseName name={name} />}
+                detail={
+                  match && (
+                    <View style={styles.level}>
+                      <Level level={match.level} />
+                    </View>
+                  )
                 }
-                style={({ pressed }) => [
-                  styles.course,
-                  i > 0 && styles.divider,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <View style={styles.text}>
-                  <Text style={styles.name}>{course.name}</Text>
-                  <Text style={styles.code}>{course.code}</Text>
-                </View>
-                <Icon name="chevron" size={22} color={colors.muted} />
-              </Pressable>
-            ))}
-          </View>
-          <View style={styles.fit}>
-            <Fit field={category.name} />
-          </View>
-        </>
-      )}
-    </ScrollView>
+                onPress={() => openCourse(code)}
+              />
+            );
+          })}
+        </Group>
+      </Section>
+      {(noResult || (latest && !covered)) && <FitNote field={field.name} />}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 20, gap: 10 },
-  banner: { height: 170, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.greenDark },
-  photo: { width: '100%', height: '100%' },
-  icon: {
-    width: 76,
-    height: 76,
-    marginTop: -48,
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 38,
-    borderWidth: 4,
-    borderColor: colors.white,
-    backgroundColor: colors.greenSoft,
-  },
-  shapes: { alignItems: 'center' },
-  titleShape: { marginTop: 12 },
-  centered: { textAlign: 'center' },
-  count: {
-    alignSelf: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 12,
-    overflow: 'hidden',
-    fontFamily: fonts.bold,
-    fontSize: 14,
-    color: colors.greenDark,
-    backgroundColor: colors.greenSoft,
-  },
-  list: {
-    marginTop: 8,
-    paddingHorizontal: 18,
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-  },
-  fit: { marginTop: 8 },
-  course: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 14,
-  },
-  divider: { borderTopWidth: 1, borderTopColor: colors.line },
-  pressed: { opacity: 0.6 },
-  text: { flex: 1, gap: 2 },
-  name: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.ink },
-  code: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
+  intro: { gap: space.s },
+  photo: { height: 180, marginBottom: space.s, borderRadius: radius.m },
+  level: { marginTop: space.xs },
 });
