@@ -25,7 +25,8 @@ export function Privacy() {
         <p>
           So that they work without signal, your name, age, username, email, results, saved courses
           and the pages you opened are also kept on your phone until you log out. An unfinished
-          assessment stays, so that you can carry on.
+          assessment stays, so that you can carry on. So does the region you chose in Find a
+          school.
         </p>
         <h2>Why</h2>
         <p>
