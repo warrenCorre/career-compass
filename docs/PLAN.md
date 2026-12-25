@@ -11,6 +11,11 @@
 - Admins are a separate table from students, made with `python -m app.cli create-admin`. There is no admin sign up.
 - Staff can see the overview and review and publish guides, but no students. An admin invites them at `/admin/staff` with a link that works once, for 48 hours, and they set their own password and 2FA. Admins can only be made with the command.
 - The mobile app keeps the v1 look: bottom tabs, dashboard, field photo cards, moving background and the green (`#4A6A3B`). Match levels with reasons replace v1's made-up percentages, and "4 Years" and "High Demand" are gone, because nothing backed them. New features fit into that look.
+- Anyone can look around before signing up: fields, courses, schools and ways to pay. Saving courses and the assessment need an account. The field a guest came from is remembered through sign up or login, and is ticked for them if it ties. It never changes the scores.
+- Results have a "My strengths" view, from the student's own answers. It says it isn't a skills test, and shows no percentages.
+- Signing up says when a username is taken, but the username check never answers about emails.
+- Changing the password needs the current one, and logs out every other phone.
+- Left out from v1 on purpose: the assessment timer and profile photos.
 - Course facts come from named sources: jobs from O*NET, pay from the Philippine Statistics Authority, board exams from PRC, schools from CHED's HEIDA directory, and financial aid from UniFAST, CHED and public DOST announcements. If there is no real number, the app doesn't show one.
 - Gemini (free tier) replaces Groq, and only works behind the scenes: it turns that data into course guide drafts, and a person approves each one. It never writes numbers, picks courses or receives student data. Google's terms don't allow it in apps that people under 18 are likely to use, so no student feature may call it.
 - No Redis, microservices or Kubernetes at this size.
@@ -37,7 +42,7 @@ Target layout: `backend/`, `mobile/`, `web/`.
 3. **Assessment** (done): score by skill, map all 73 courses, explain each match.
    Questions and each course's three main skills are in `backend/app/data/assessment.json`. Raise its `version` whenever the questions change. The skill map was written by Claude and still needs a check by the owner or a guidance counselor.
    Done when: the same answers always give the same ranking, and every course can come out on top for some set of answers.
-4. **Mobile app** (built): welcome, sign up, login, password reset, home, assessment, results, course pages with jobs, pay, guide and board exam, saved courses, school finder, ways to pay, privacy, account.
+4. **Mobile app** (built): welcome, looking around as a guest, sign up, login, password reset, home, assessment, results and strengths, course pages with jobs, pay, guide and board exam, saved courses, school finder, ways to pay, privacy, account and password.
    Done when: a new student can go from install to results on a real Android phone, in Expo Go and in the APK.
 5. **Web** (built): landing page at `/`, with a download button and QR code once `VITE_APK_URL` is set; `/privacy`; admin at `/admin` with an overview, guide reviews, students and staff.
    The site has to pass `/api` on to the backend from its own address, because the admin cookie only works there. Every other path has to open `index.html`.
