@@ -42,7 +42,7 @@ npm install
 npm run dev
 ```
 
-The landing page is at http://localhost:5173 and the admin is at http://localhost:5173/admin. Create an admin first, with the command below. The download button and QR code appear once `VITE_APK_URL` in `web/.env` has the link to the APK.
+The landing page is at http://localhost:5173 and the admin is at http://localhost:5173/admin. Create an admin first, with the command below. Admins can then invite staff, who review course guides but can't see students. The download button and QR code appear once `VITE_APK_URL` in `web/.env` has the link to the APK.
 
 ## Everyday commands
 

@@ -9,7 +9,8 @@
 - The mobile app starts on Expo SDK 58, the latest stable version, and is tested in Expo Go from expo.dev/go.
 - Fresh accounts. No v1 user data is migrated.
 - Admins are a separate table from students, made with `python -m app.cli create-admin`. There is no admin sign up.
-- Full redesign that keeps the logo and the green (`#4A6A3B`).
+- Staff can see the overview and review and publish guides, but no students. An admin invites them at `/admin/staff` with a link that works once, for 48 hours, and they set their own password and 2FA. Admins can only be made with the command.
+- The mobile app keeps the v1 look: bottom tabs, dashboard, field photo cards, moving background and the green (`#4A6A3B`). Match levels with reasons replace v1's made-up percentages, and "4 Years" and "High Demand" are gone, because nothing backed them. New features fit into that look.
 - Course facts come from named sources: jobs from O*NET, pay from the Philippine Statistics Authority, board exams from PRC, schools from CHED's HEIDA directory, and financial aid from UniFAST, CHED and public DOST announcements. If there is no real number, the app doesn't show one.
 - Gemini (free tier) replaces Groq, and only works behind the scenes: it turns that data into course guide drafts, and a person approves each one. It never writes numbers, picks courses or receives student data. Google's terms don't allow it in apps that people under 18 are likely to use, so no student feature may call it.
 - No Redis, microservices or Kubernetes at this size.
@@ -38,7 +39,7 @@ Target layout: `backend/`, `mobile/`, `web/`.
    Done when: the same answers always give the same ranking, and every course can come out on top for some set of answers.
 4. **Mobile app** (built): welcome, sign up, login, password reset, home, assessment, results, course pages with jobs, pay, guide and board exam, saved courses, school finder, ways to pay, privacy, account.
    Done when: a new student can go from install to results on a real Android phone, in Expo Go and in the APK.
-5. **Web** (built): landing page at `/`, with a download button and QR code once `VITE_APK_URL` is set; `/privacy`; admin at `/admin` with an overview, guide reviews and students.
+5. **Web** (built): landing page at `/`, with a download button and QR code once `VITE_APK_URL` is set; `/privacy`; admin at `/admin` with an overview, guide reviews, students and staff.
    The site has to pass `/api` on to the backend from its own address, because the admin cookie only works there. Every other path has to open `index.html`.
    Done when: the student web pages are gone and admin needs 2FA.
 6. **Launch:** deploy, publish the APK, merge to `main`.
