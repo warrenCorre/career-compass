@@ -32,7 +32,8 @@
           "image": "./assets/splash.png",
           "imageWidth": 120
         }
-      ]
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,

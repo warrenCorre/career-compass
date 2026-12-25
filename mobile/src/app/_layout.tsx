@@ -1,19 +1,21 @@
-import {
-  Figtree_400Regular,
-  Figtree_600SemiBold,
-  Figtree_800ExtraBold,
-  useFonts,
-} from '@expo-google-fonts/figtree';
+import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
+import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
+import { Figtree_800ExtraBold } from '@expo-google-fonts/figtree/800ExtraBold';
+import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 
+import { Crash, Notice } from '@/components/state';
 import { restoreSession } from '@/lib/api';
 import { useSession } from '@/lib/hooks';
-import { colors, fonts } from '@/lib/theme';
+import { colors } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
+
+// A screen that breaks doesn't take the rest of the app with it.
+export const unstable_settings = { screenErrorBoundary: Crash };
 
 export default function RootLayout() {
   const { status, field } = useSession();
@@ -47,23 +49,18 @@ export default function RootLayout() {
     <>
       <StatusBar style="dark" />
       <Stack
-        screenOptions={{
-          title: '',
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.green,
-          headerTitleStyle: { fontFamily: fonts.bold, color: colors.ink },
-          headerBackButtonDisplayMode: 'minimal',
-          animation: 'fade',
-          contentStyle: { backgroundColor: colors.background },
-        }}
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.page } }}
       >
         <Stack.Protected guard={status === 'signedIn'} redirectTo="welcome">
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="assessment" />
+          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          <Stack.Screen name="assessment" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="compare" />
+          <Stack.Screen name="settings/details" />
+          <Stack.Screen name="settings/password" />
+          <Stack.Screen name="settings/delete" />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'} redirectTo="(tabs)">
-          <Stack.Screen name="welcome" options={{ headerShown: false }} />
+          <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
           <Stack.Screen name="explore" />
           <Stack.Screen name="login" />
           <Stack.Screen name="signup" />
@@ -75,6 +72,7 @@ export default function RootLayout() {
         <Stack.Screen name="aid" />
         <Stack.Screen name="privacy" />
       </Stack>
+      <Notice />
     </>
   );
 }

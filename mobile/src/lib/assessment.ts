@@ -1,5 +1,6 @@
 import type { components } from './api-types';
-import { getMe, request } from './api';
+import { request, whoAmI } from './api';
+import { drop, peek, put } from './cache';
 import { loadProgress, saveProgress } from './storage';
 
 type Schemas = components['schemas'];
@@ -42,7 +43,13 @@ export async function submit(questions: Question[], second: SecondPart, progress
     ...withIds(questions, progress.first),
     ...withIds(second.questions, progress.second),
   };
-  await request('/assessment', { method: 'POST', body: { answers, picks: progress.picks } });
+  const result = await request<Assessment>('/assessment', {
+    method: 'POST',
+    body: { answers, picks: progress.picks },
+  });
+  const before = peek<Assessment[]>('results')?.data;
+  if (before) put('results', [result, ...before.filter((old) => old.id !== result.id)]);
+  else drop('results');
   await saveProgress(null);
 }
 
@@ -77,13 +84,17 @@ async function loadOwnProgress(user: string): Promise<Progress | null> {
   }
 }
 
-export async function hasProgress(): Promise<boolean> {
-  return !!(await loadOwnProgress((await getMe()).id));
+/** How many questions of an unfinished assessment are answered. */
+export async function answeredSoFar(): Promise<number> {
+  const progress = await loadOwnProgress((await whoAmI()).id);
+  return progress ? progress.first.length + progress.second.length : 0;
 }
+
+export const hasProgress = async () => (await answeredSoFar()) > 0;
 
 export async function loadStart(): Promise<Start> {
   const [me, { version, questions }] = await Promise.all([
-    getMe(),
+    whoAmI(),
     request<Schemas['FirstPartOut']>('/assessment/questions'),
   ]);
   const saved = await loadOwnProgress(me.id);

@@ -57,9 +57,7 @@ const styles = StyleSheet.create({
   card: {
     gap: 12,
     padding: 18,
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: colors.line,
+    borderRadius: 20,
     backgroundColor: colors.white,
   },
 });

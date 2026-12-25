@@ -590,6 +590,8 @@ export interface components {
             name: string;
             draft: components["schemas"]["GuideContent"] | null;
             published: components["schemas"]["GuideContent"] | null;
+            /** Version */
+            version: string;
         };
         /** AdminLoginIn */
         AdminLoginIn: {
@@ -943,6 +945,12 @@ export interface components {
             last_name?: string | null;
             /** Age */
             age?: number | null;
+        };
+        /** PublishIn */
+        PublishIn: {
+            content: components["schemas"]["GuideContent"];
+            /** Version */
+            version: string;
         };
         /** QuestionOut */
         QuestionOut: {
@@ -2025,16 +2033,18 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["GuideContent"];
+                "application/json": components["schemas"]["PublishIn"];
             };
         };
         responses: {
             /** @description Successful Response */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminGuideOut"];
+                };
             };
             /** @description Validation Error */
             422: {

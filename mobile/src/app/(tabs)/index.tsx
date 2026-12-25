@@ -185,7 +185,7 @@ export default function Dashboard() {
                 <Card icon="bookmark" title="Saved courses" place={5}>
                   {data.saved.map((course, i) => (
                     <Pressable
-                      key={course.id}
+                      key={course.code}
                       accessibilityRole="button"
                       onPress={() => openCourse(course.code)}
                       style={({ pressed }) => [styles.line, i > 0 && styles.divider, pressed && styles.pressed]}

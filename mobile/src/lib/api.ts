@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 
 import type { components } from './api-types';
+import { clear, load, peek, put, restore } from './cache';
 import { loadToken, saveToken } from './storage';
 
 type Schemas = components['schemas'];
@@ -8,6 +9,7 @@ export type User = Schemas['UserOut'];
 export type Category = Schemas['CategoryOut'];
 export type CourseDetail = Schemas['CourseDetailOut'];
 export type Course = Schemas['CourseOut'];
+export type SavedCourse = Pick<Course, 'code' | 'name'>;
 export type School = Schemas['SchoolOut'];
 export type Schools = Schemas['SchoolsOut'];
 export type SchoolQuery = { search: string; region: string; type?: 'state' | 'local' | 'private' };
@@ -79,15 +81,16 @@ async function send<T>(path: string, { method = 'GET', body, token }: Options = 
 
 export type Session = {
   status: 'loading' | 'signedOut' | 'signedIn';
-  user: User | null;
   /** The field they picked while looking around, before they had an account. */
   field?: string;
 };
 
-let session: Session = { status: 'loading', user: null };
+let session: Session = { status: 'loading' };
 let refreshToken: string | null = null;
 let accessToken: string | null = null;
 let renewing: Promise<string> | null = null;
+/** Goes up with every login and logout, so that a late answer can't end up with someone else. */
+let login = 0;
 const listeners = new Set<() => void>();
 
 export const getSession = () => session;
@@ -105,20 +108,26 @@ function setSession(next: Session) {
 }
 
 export async function restoreSession() {
-  refreshToken = await loadToken();
-  setSession({ status: refreshToken ? 'signedIn' : 'signedOut', user: null });
+  [refreshToken] = await Promise.all([loadToken(), restore()]);
+  if (!refreshToken) clear();
+  setSession({ status: refreshToken ? 'signedIn' : 'signedOut' });
 }
 
 async function start(result: Schemas['SessionOut'], field?: string) {
+  login += 1;
+  clear();
+  put('me', result.user);
   refreshToken = result.refresh_token;
   accessToken = result.access_token;
   await saveToken(refreshToken);
-  setSession({ status: 'signedIn', user: result.user, field });
+  setSession({ status: 'signedIn', field });
 }
 
 async function end() {
+  login += 1;
+  clear();
   refreshToken = accessToken = null;
-  setSession({ status: 'signedOut', user: null });
+  setSession({ status: 'signedOut' });
   await saveToken(null);
 }
 
@@ -168,25 +177,25 @@ function renew(): Promise<string> {
 
 /** Send a request as the logged in student, renewing the login when it has expired. */
 export async function request<T>(path: string, options: Omit<Options, 'token'> = {}): Promise<T> {
+  const mine = login;
   const token = accessToken ?? (await renew());
   try {
     return await send<T>(path, { ...options, token });
   } catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    if (!(error instanceof ApiError) || error.status !== 401 || mine !== login) throw error;
     const current = accessToken && accessToken !== token ? accessToken : await renew();
     return send<T>(path, { ...options, token: current });
   }
 }
 
-export async function getMe(): Promise<User> {
-  const user = session.user ?? (await request<User>('/me'));
-  if (session.status === 'signedIn' && !session.user) setSession({ status: 'signedIn', user });
-  return user;
-}
+export const getMe = () => request<User>('/me');
+
+/** Who is logged in, also without signal once it is known. */
+export const whoAmI = async () => peek<User>('me')?.data ?? load('me', getMe);
 
 export async function updateMe(body: Schemas['ProfileIn']): Promise<User> {
   const user = await request<User>('/me', { method: 'PATCH', body });
-  if (session.status === 'signedIn') setSession({ status: 'signedIn', user });
+  put('me', user);
   return user;
 }
 
@@ -206,12 +215,7 @@ export const resetPassword = (body: Schemas['ResetPasswordIn']) =>
 
 // Anyone can look around, so these don't need a login.
 
-let categories: Category[] | null = null;
-
-export async function getCategories(): Promise<Category[]> {
-  categories ??= await send<Category[]>('/categories');
-  return categories;
-}
+export const getCategories = () => send<Category[]>('/categories');
 
 export const getCourse = (code: string) =>
   send<CourseDetail>(`/courses/${encodeURIComponent(code)}`);
@@ -228,16 +232,20 @@ export function getSchools({ search, region, type }: SchoolQuery, offset = 0): P
 
 let saving: Promise<unknown> = Promise.resolve();
 
-export async function getSaved(): Promise<Course[]> {
+export async function getSaved(): Promise<SavedCourse[]> {
   // A course saved a moment ago may still be on its way to the server.
-  await saving.catch(() => {});
-  return request<Course[]>('/me/saved');
+  await saving;
+  return request<SavedCourse[]>('/me/saved');
 }
 
 export function setSaved(code: string, saved: boolean): Promise<void> {
   const sent = request<void>(`/me/saved/${encodeURIComponent(code)}`, {
     method: saved ? 'PUT' : 'DELETE',
   });
-  saving = sent;
+  saving = Promise.allSettled([saving, sent]);
   return sent;
 }
+
+/** How one course fits the student, from the answers of their latest result. */
+export const getFit = (code: string) =>
+  request<Schemas['CourseMatchOut'] | null>(`/assessment/fit/${encodeURIComponent(code)}`);

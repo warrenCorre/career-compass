@@ -1,6 +1,4 @@
-import type { ImageSourcePropType } from 'react-native';
-
-const photos: Record<string, ImageSourcePropType> = {
+const photos: Record<string, number> = {
   Technology: require('@/assets/fields/technology.jpg'),
   'Health & Medical Science': require('@/assets/fields/healthmedicalscience.jpg'),
   Education: require('@/assets/fields/education.jpg'),

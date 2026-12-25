@@ -1,4 +1,4 @@
-import { getMe, request } from '../api';
+import { whoAmI, request } from '../api';
 import { dayLabels, groupSkills, hasProgress, loadStart, shareText, submit, type Progress } from '../assessment';
 
 let mockSaved: string | null = null;
@@ -8,7 +8,7 @@ jest.mock('../storage', () => ({
     mockSaved = progress;
   },
 }));
-jest.mock('../api', () => ({ getMe: jest.fn(), request: jest.fn() }));
+jest.mock('../api', () => ({ whoAmI: jest.fn(), request: jest.fn() }));
 
 const questions = [
   { id: 'tech.1', text: 'One' },
@@ -19,7 +19,7 @@ const progress: Progress = { user: 'maya', version: 1, first: [2, 5], picks: ['a
 
 beforeEach(() => {
   mockSaved = JSON.stringify(progress);
-  jest.mocked(getMe).mockResolvedValue({ id: 'maya' } as never);
+  jest.mocked(whoAmI).mockResolvedValue({ id: 'maya' } as never);
   jest.mocked(request).mockReset();
   jest
     .mocked(request)
