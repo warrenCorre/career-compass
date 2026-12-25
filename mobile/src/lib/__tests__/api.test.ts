@@ -97,3 +97,36 @@ test('field problems from the server are passed on by name', async () => {
   const error = await api.logIn({ identifier: 'a', password: 'b' }).catch((e) => e);
   expect(error.fields).toEqual({ email: 'not a valid email' });
 });
+
+test('guests can look around without a login', async () => {
+  mockSaved = null;
+  await api.restoreSession();
+  server.mockReturnValue({ status: 200, body: [] });
+  await api.getCategories();
+  await api.getCourse('BSIT');
+  expect(server.mock.calls).toEqual([
+    ['/categories', undefined],
+    ['/courses/BSIT', undefined],
+  ]);
+  expect(api.getSession().status).toBe('signedOut');
+});
+
+test('saved courses are read only after a save that is still on its way', async () => {
+  server.mockImplementation((path) => (path === '/auth/refresh' ? renewed : { status: 200, body: [] }));
+  await api.request('/me');
+  let arrive = () => {};
+  const waiting = new Promise<void>((resolve) => (arrive = resolve));
+  const fetchNow = globalThis.fetch;
+  globalThis.fetch = (async (url: string, options: RequestInit) => {
+    if (options.method === 'PUT') await waiting;
+    return fetchNow(url, options);
+  }) as typeof fetch;
+
+  const save = api.setSaved('BSIT', true);
+  const list = api.getSaved();
+  await new Promise((resolve) => setImmediate(resolve));
+  expect(calls('/me/saved')).toBe(0);
+  arrive();
+  await Promise.all([save, list]);
+  expect(calls('/me/saved')).toBe(1);
+});

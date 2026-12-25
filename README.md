@@ -30,6 +30,20 @@ powershell -ExecutionPolicy Bypass -File scripts\mobile.ps1
 
 Scan the QR code with Expo Go. The app reloads when you save a file.
 
+## Landing page and admin
+
+With the backend running, from `web/`:
+
+```powershell
+npm install
+```
+
+```powershell
+npm run dev
+```
+
+The landing page is at http://localhost:5173 and the admin is at http://localhost:5173/admin. Create an admin first, with the command below. Admins can then invite staff, who review course guides but can't see students. The download button and QR code appear once `VITE_APK_URL` in `web/.env` has the link to the APK.
+
 ## Everyday commands
 
 From the project folder, `scripts\types.ps1` updates the app's API types after the API changes.
@@ -39,8 +53,11 @@ Course guides, from `backend/` with the Python in `.venv`, after adding `GEMINI_
 - `python -m app.cli draft-guides BSN BSIT` has Gemini write drafts.
 - `python -m app.cli publish-guide BSN` shows a draft and asks before students can see it.
 - `python tools/build_facts.py` updates the job and pay data.
+- `python tools/build_schools.py` updates the list of schools.
 
-From `mobile/`: `npm test`, `npm run lint` and `npm run typecheck`.
+You can also review and publish the drafts in the admin.
+
+From `mobile/`: `npm test`, `npm run lint` and `npm run typecheck`. From `web/`: `npm test`, `npm run lint` and `npm run build`.
 
 From `backend/`:
 

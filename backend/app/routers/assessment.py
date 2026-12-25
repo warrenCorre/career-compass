@@ -15,6 +15,7 @@ from app.schemas import (
     FirstPartOut,
     QuestionOut,
     SecondPartOut,
+    SkillOut,
 )
 
 router = APIRouter(prefix="/assessment", tags=["assessment"])
@@ -29,6 +30,17 @@ def check_answers(answers: dict[str, int], expected: list[assessment.Question]) 
 
 def field_out(key: str) -> FieldOut:
     return FieldOut(key=key, name=assessment.FIELDS[key]["category"])
+
+
+def result_out(result: Assessment) -> AssessmentOut:
+    return AssessmentOut(
+        id=result.id,
+        created_at=result.created_at,
+        fields=result.fields,
+        close_call=result.close_call,
+        matches=result.matches,
+        skills=[SkillOut.model_validate(skill) for skill in assessment.skills(result.answers)],
+    )
 
 
 def first_part_only(answers: dict[str, int]) -> dict[str, int]:
@@ -96,15 +108,16 @@ def submit(data: AnswersIn, user: CurrentUser, db: Db) -> AssessmentOut:
     db.add(saved)
     db.commit()
     db.refresh(saved)
-    return AssessmentOut.model_validate(saved)
+    return result_out(saved)
 
 
-@router.get("/latest")
-def get_latest(user: CurrentUser, db: Db) -> AssessmentOut | None:
-    latest = db.scalar(
+@router.get("")
+def get_results(user: CurrentUser, db: Db) -> list[AssessmentOut]:
+    """The student's newest results, latest first."""
+    results = db.scalars(
         select(Assessment)
         .where(Assessment.user_id == user.id)
         .order_by(Assessment.created_at.desc())
-        .limit(1)
+        .limit(20)
     )
-    return AssessmentOut.model_validate(latest) if latest else None
+    return [result_out(result) for result in results]

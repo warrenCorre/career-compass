@@ -1,11 +1,14 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Body, Heading, Loading } from '@/components/ui';
-import { getCourse, type CourseDetail } from '@/lib/api';
-import { useLoad } from '@/lib/hooks';
+import { Fit } from '@/components/fit';
+import { Bar, Shapes } from '@/components/shapes';
+import { Body, Button, Heading, LinkOut, Loading, Point, Problem } from '@/components/ui';
+import { getCourse, getSaved, setSaved, type CourseDetail } from '@/lib/api';
+import { useLoad, useSession } from '@/lib/hooks';
+import { instantSwitch } from '@/lib/instant';
 import { colors, fonts } from '@/lib/theme';
 
 const pesos = (amount: number) => `₱${String(amount).replace(/\B(?=(\d{3})+$)/g, ',')}`;
@@ -13,16 +16,38 @@ const pesos = (amount: number) => `₱${String(amount).replace(/\B(?=(\d{3})+$)/
 export default function CourseScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const { bottom } = useSafeAreaInsets();
-  const { data, error, retry } = useLoad(useCallback(() => getCourse(code), [code]));
+  const signedIn = useSession().status === 'signedIn';
+  const { data, error, retry } = useLoad(
+    useCallback(async () => {
+      const [course, saved] = await Promise.all([getCourse(code), signedIn ? getSaved() : []]);
+      return { course, saved: saved.some((c) => c.code === code) };
+    }, [code, signedIn]),
+  );
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom + 24 }]}>
-      {data ? <Course course={data} /> : <Loading error={error} retry={retry} />}
+      {data ? (
+        <Course {...data} />
+      ) : (
+        <Loading error={error} retry={retry}>
+          <Shapes>
+            <Bar height={30} />
+            <Bar width="65%" height={30} />
+            <Bar width="35%" />
+            <Bar height={54} round={27} />
+            <Bar width="60%" height={24} style={styles.sectionShape} />
+            <Bar />
+            <Bar />
+            <Bar width="80%" />
+          </Shapes>
+        </Loading>
+      )}
     </ScrollView>
   );
 }
 
-function Course({ course }: { course: CourseDetail }) {
-  const { guide, jobs, pay } = course;
+function Course({ course, saved }: { course: CourseDetail; saved: boolean }) {
+  const { status } = useSession();
+  const { exam, guide, jobs, pay } = course;
   return (
     <>
       <View style={styles.intro}>
@@ -30,6 +55,11 @@ function Course({ course }: { course: CourseDetail }) {
         <Body>{course.field}</Body>
       </View>
       {guide && <Body style={styles.summary}>{guide.summary}</Body>}
+      {status === 'signedIn' ? (
+        <Save code={course.code} saved={saved} />
+      ) : (
+        <Fit field={course.field} />
+      )}
 
       {jobs.length > 0 && (
         <View>
@@ -68,6 +98,31 @@ function Course({ course }: { course: CourseDetail }) {
         </>
       )}
 
+      {exam && (
+        <View style={styles.points}>
+          <Heading style={styles.section}>Board exam</Heading>
+          <Body style={styles.ink}>
+            After you graduate, you take the government&apos;s licensure exam for {exam.name}. The
+            Professional Regulation Commission (PRC) holds it.
+          </Body>
+          <LinkOut title="See exam schedules at PRC" url={exam.url} />
+        </View>
+      )}
+
+      <View style={styles.points}>
+        <Heading style={styles.section}>Next steps</Heading>
+        <Body>
+          CHED lists schools whose courses have a high quality rating and can carry its merit
+          scholarship.
+        </Body>
+        <LinkOut
+          title="Search that list at CHED"
+          url="https://bpms.ched.gov.ph/priority-lists"
+        />
+        <Button title="Find a school near you" kind="outline" onPress={() => router.push('/schools')} />
+        <Button title="Ways to pay for college" kind="outline" onPress={() => router.push('/aid')} />
+      </View>
+
       <View style={styles.sources}>
         <Text style={styles.source}>
           Jobs are from the {course.sources[0].name} by the {course.sources[0].publisher}, used
@@ -78,6 +133,28 @@ function Course({ course }: { course: CourseDetail }) {
           Pay is from the {course.sources[1].name}, by the {course.sources[1].publisher}.
         </Text>
       </View>
+    </>
+  );
+}
+
+function Save({ code, saved: initial }: { code: string; saved: boolean }) {
+  const [{ saved, problem }, setShown] = useState({ saved: initial, problem: '' });
+  const [toggle] = useState(() =>
+    instantSwitch(
+      initial,
+      (on) => setSaved(code, on),
+      (on, message) => setShown({ saved: on, problem: message }),
+    ),
+  );
+
+  return (
+    <>
+      <Button
+        title={saved ? 'Saved. Tap to remove' : 'Save this course'}
+        kind={saved ? 'outline' : 'primary'}
+        onPress={toggle}
+      />
+      {!!problem && <Problem message={problem} />}
     </>
   );
 }
@@ -114,16 +191,8 @@ function Points({ title, lines }: { title: string; lines: string[] }) {
   );
 }
 
-function Point({ text }: { text: string }) {
-  return (
-    <View style={styles.point}>
-      <View style={styles.dot} />
-      <Body style={styles.pointText}>{text}</Body>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
+  sectionShape: { marginTop: 24 },
   content: { paddingHorizontal: 24, paddingTop: 8, gap: 24 },
   intro: { gap: 6 },
   summary: { fontSize: 17, lineHeight: 26, color: colors.ink },
@@ -137,9 +206,7 @@ const styles = StyleSheet.create({
   amount: { fontFamily: fonts.heading, fontSize: 34, lineHeight: 42, color: colors.greenDark },
   payText: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.ink },
   points: { gap: 8 },
-  point: { flexDirection: 'row', gap: 10 },
-  dot: { width: 6, height: 6, borderRadius: 3, marginTop: 9, backgroundColor: colors.green },
-  pointText: { flex: 1, color: colors.ink },
+  ink: { color: colors.ink },
   sources: { gap: 8 },
   source: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.muted },
 });

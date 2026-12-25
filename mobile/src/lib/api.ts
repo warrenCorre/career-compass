@@ -7,6 +7,10 @@ type Schemas = components['schemas'];
 export type User = Schemas['UserOut'];
 export type Category = Schemas['CategoryOut'];
 export type CourseDetail = Schemas['CourseDetailOut'];
+export type Course = Schemas['CourseOut'];
+export type School = Schemas['SchoolOut'];
+export type Schools = Schemas['SchoolsOut'];
+export type SchoolQuery = { search: string; region: string; type?: 'state' | 'local' | 'private' };
 
 export class ApiError extends Error {
   constructor(
@@ -73,7 +77,12 @@ async function send<T>(path: string, { method = 'GET', body, token }: Options = 
 
 // The login. It lives outside React so that every request shares it.
 
-export type Session = { status: 'loading' | 'signedOut' | 'signedIn'; user: User | null };
+export type Session = {
+  status: 'loading' | 'signedOut' | 'signedIn';
+  user: User | null;
+  /** The field they picked while looking around, before they had an account. */
+  field?: string;
+};
 
 let session: Session = { status: 'loading', user: null };
 let refreshToken: string | null = null;
@@ -100,11 +109,11 @@ export async function restoreSession() {
   setSession({ status: refreshToken ? 'signedIn' : 'signedOut', user: null });
 }
 
-async function start(result: Schemas['SessionOut']) {
+async function start(result: Schemas['SessionOut'], field?: string) {
   refreshToken = result.refresh_token;
   accessToken = result.access_token;
   await saveToken(refreshToken);
-  setSession({ status: 'signedIn', user: result.user });
+  setSession({ status: 'signedIn', user: result.user, field });
 }
 
 async function end() {
@@ -113,13 +122,16 @@ async function end() {
   await saveToken(null);
 }
 
-export async function logIn(body: Schemas['LoginIn']) {
-  await start(await send('/auth/login', { method: 'POST', body }));
+export async function logIn(body: Schemas['LoginIn'], field?: string) {
+  await start(await send('/auth/login', { method: 'POST', body }), field);
 }
 
-export async function signUp(body: Schemas['SignupIn']) {
-  await start(await send('/auth/signup', { method: 'POST', body }));
+export async function signUp(body: Schemas['SignupIn'], field?: string) {
+  await start(await send('/auth/signup', { method: 'POST', body }), field);
 }
+
+export const checkUsername = (username: string) =>
+  send<Schemas['UsernameOut']>('/auth/check-username', { method: 'POST', body: { username } });
 
 export async function logOut() {
   const token = refreshToken;
@@ -172,12 +184,60 @@ export async function getMe(): Promise<User> {
   return user;
 }
 
+export async function updateMe(body: Schemas['ProfileIn']): Promise<User> {
+  const user = await request<User>('/me', { method: 'PATCH', body });
+  if (session.status === 'signedIn') setSession({ status: 'signedIn', user });
+  return user;
+}
+
+export const changePassword = (body: Schemas['ChangePasswordIn']) =>
+  request<void>('/me/password', { method: 'POST', body });
+
+export async function deleteAccount(password: string) {
+  await request('/me/delete', { method: 'POST', body: { password } });
+  await end();
+}
+
+export const askForResetCode = (email: string) =>
+  send('/auth/forgot-password', { method: 'POST', body: { email } });
+
+export const resetPassword = (body: Schemas['ResetPasswordIn']) =>
+  send('/auth/reset-password', { method: 'POST', body });
+
+// Anyone can look around, so these don't need a login.
+
 let categories: Category[] | null = null;
 
 export async function getCategories(): Promise<Category[]> {
-  categories ??= await request<Category[]>('/categories');
+  categories ??= await send<Category[]>('/categories');
   return categories;
 }
 
 export const getCourse = (code: string) =>
-  request<CourseDetail>(`/courses/${encodeURIComponent(code)}`);
+  send<CourseDetail>(`/courses/${encodeURIComponent(code)}`);
+
+export const getAid = () => send<Schemas['AidOut']>('/aid');
+
+export function getSchools({ search, region, type }: SchoolQuery, offset = 0): Promise<Schools> {
+  const params = [`offset=${offset}`];
+  if (search) params.push(`search=${encodeURIComponent(search)}`);
+  if (region) params.push(`region=${encodeURIComponent(region)}`);
+  if (type) params.push(`type=${type}`);
+  return send(`/schools?${params.join('&')}`);
+}
+
+let saving: Promise<unknown> = Promise.resolve();
+
+export async function getSaved(): Promise<Course[]> {
+  // A course saved a moment ago may still be on its way to the server.
+  await saving.catch(() => {});
+  return request<Course[]>('/me/saved');
+}
+
+export function setSaved(code: string, saved: boolean): Promise<void> {
+  const sent = request<void>(`/me/saved/${encodeURIComponent(code)}`, {
+    method: saved ? 'PUT' : 'DELETE',
+  });
+  saving = sent;
+  return sent;
+}

@@ -1,0 +1,35 @@
+{
+ "source": {
+  "name": "Schedule of Licensure Examinations for the Year 2026 (Resolution No. 2113, series of 2025)",
+  "publisher": "Professional Regulation Commission",
+  "url": "https://www.prc.gov.ph/article/schedule-licensure-examinations-year-2026"
+ },
+ "schedule_url": "https://www.prc.gov.ph/",
+ "exams": {
+  "BSN": "Nurses",
+  "BSMLS": "Medical Technologists",
+  "BSPT": "Physical Therapists",
+  "BSPharmacy": "Pharmacists",
+  "BSRadTech": "Radiologic Technologists",
+  "BSNutrition": "Nutritionist-Dietitians",
+  "BSMT": "Midwives",
+  "BSOPT": "Occupational Therapists",
+  "BSCE": "Civil Engineers",
+  "BSME": "Mechanical Engineers",
+  "BSEE": "Registered Electrical Engineers",
+  "BSEEcE": "Electronics Engineers",
+  "BSChemE": "Chemical Engineers",
+  "ABPsych": "Psychometricians",
+  "ABSocialWork": "Social Workers",
+  "BSA": "Certified Public Accountants",
+  "BEED": "Professional Teachers",
+  "BSED-English": "Professional Teachers",
+  "BSED-Math": "Professional Teachers",
+  "BSED-Science": "Professional Teachers",
+  "BSED-Social": "Professional Teachers",
+  "BSED-Filipino": "Professional Teachers",
+  "BSED-MAPEH": "Professional Teachers",
+  "BECEd": "Professional Teachers",
+  "BSPE": "Professional Teachers"
+ }
+}

@@ -21,11 +21,10 @@ from app import facts, guides
 from app.config import settings
 from app.db import SessionLocal
 from app.models import Admin, AdminSession, Category, Course, CourseGuide
-from app.schemas import Email, GuideContent
+from app.schemas import MIN_ADMIN_PASSWORD, Email, GuideContent
 from app.security import encrypt_totp_secret, hash_password
 
 COURSES_FILE = Path(__file__).parent / "data" / "courses.json"
-MIN_ADMIN_PASSWORD = 12
 
 
 def seed(db: Session) -> int:
@@ -56,10 +55,11 @@ def save_admin(db: Session, email: str, password: str, *, reset: bool = False) -
         raise ValueError(f"Use at least {MIN_ADMIN_PASSWORD} characters.")
 
     secret = pyotp.random_base32()
-    admin = admin or Admin(email=email)
+    admin = admin or Admin(email=email, role="admin")
     admin.password_hash = hash_password(password)
     admin.totp_secret = encrypt_totp_secret(secret)
     admin.totp_last_step = 0
+    admin.invite_hash = admin.invite_expires_at = None
     db.add(admin)
     db.flush()
     db.execute(delete(AdminSession).where(AdminSession.admin_id == admin.id))

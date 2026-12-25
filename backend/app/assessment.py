@@ -38,6 +38,12 @@ class Reason:
 
 
 @dataclass(frozen=True)
+class Skill:
+    kind: str  # "strength", "enjoy" or "able"
+    label: str
+
+
+@dataclass(frozen=True)
 class Match:
     course_code: str
     field: str
@@ -87,16 +93,43 @@ def chosen_fields(answers: Answers, picks: list[str]) -> list[str] | None:
     return sure + picked if len(sure) + len(picked) == TOP_FIELDS else None
 
 
-def _reason(label: str, like: int, can: int) -> Reason | None:
-    if like >= 4 and can >= 4:
-        return Reason("strength", f"You'd enjoy {label}, and you're good at it.")
+def _kind(like: int, can: int) -> str | None:
     if like >= 4:
-        return Reason("enjoy", f"You'd enjoy {label}. College can build your skill in it.")
+        return "strength" if can >= 4 else "enjoy"
     if can >= 4:
-        return Reason("able", f"You're already good at {label}.")
-    if like + can <= 5:
-        return Reason("watch", f"It involves {label}, which didn't sound much like you.")
-    return None
+        return "able"
+    return "watch" if like + can <= 5 else None
+
+
+REASONS = {
+    "strength": "You'd enjoy {}, and you're good at it.",
+    "enjoy": "You'd enjoy {}. College can build your skill in it.",
+    "able": "You're already good at {}.",
+    "watch": "It involves {}, which didn't sound much like you.",
+}
+
+
+def _reason(label: str, like: int, can: int) -> Reason | None:
+    kind = _kind(like, can)
+    return Reason(kind, REASONS[kind].format(label)) if kind else None
+
+
+def skills(answers: Answers) -> list[Skill]:
+    """The skills that stood out in a student's answers, clearest first.
+
+    Older answers can be about skills that have since been removed. Those are left out.
+    """
+    found = []
+    for key, field in FIELDS.items():
+        for trait in field["traits"]:
+            like = answers.get(f"{key}.{trait['key']}.like")
+            can = answers.get(f"{key}.{trait['key']}.can")
+            if like is None or can is None:
+                continue
+            kind = _kind(like, can)
+            if kind and kind != "watch":
+                found.append((-like - can, Skill(kind, trait["label"])))
+    return [skill for _, skill in sorted(found, key=lambda item: item[0])]
 
 
 def rank(answers: Answers, field_keys: list[str]) -> list[Match]:

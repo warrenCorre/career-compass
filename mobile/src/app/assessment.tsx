@@ -1,9 +1,10 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Bar, Shapes } from '@/components/shapes';
 import { Body, Button, Heading, Icon, Loading, Problem } from '@/components/ui';
 import {
   CHOICES,
@@ -15,6 +16,7 @@ import {
   type SecondPart,
   type Start,
 } from '@/lib/assessment';
+import { tick } from '@/lib/haptics';
 import { useLoad } from '@/lib/hooks';
 import { saveProgress } from '@/lib/storage';
 import { colors, fonts } from '@/lib/theme';
@@ -43,7 +45,17 @@ export default function AssessmentScreen() {
   if (!data) {
     return (
       <View style={styles.content}>
-        <Loading error={error} retry={retry} />
+        <Loading error={error} retry={retry}>
+          <Shapes style={styles.shapes}>
+            <Bar width="45%" />
+            <Bar height={8} round={4} />
+            <Bar height={28} style={styles.titleShape} />
+            <Bar width="70%" height={28} style={styles.lastLine} />
+            {CHOICES.map(({ value }) => (
+              <Bar key={value} height={56} round={14} />
+            ))}
+          </Shapes>
+        </Loading>
       </View>
     );
   }
@@ -51,6 +63,8 @@ export default function AssessmentScreen() {
 }
 
 function Assessment({ start }: { start: Start }) {
+  // Where they came from, if they were looking at a field.
+  const { field } = useLocalSearchParams<{ field?: string }>();
   const { questions } = start;
   const { bottom } = useSafeAreaInsets();
   const [progress, setProgress] = useState(start.progress);
@@ -80,7 +94,9 @@ function Assessment({ start }: { start: Start }) {
     run(async () => {
       const part = await getSecondPart(questions, next);
       // Changing an earlier answer can change the fields, and the picks with them.
-      const picks = next.picks.filter((key) => part.choices.some((field) => field.key === key));
+      const own = part.choices.filter((choice) => choice.name === field).map(({ key }) => key);
+      const kept = next.picks.filter((key) => part.choices.some((choice) => choice.key === key));
+      const picks = kept.length ? kept : own;
       keep({ ...next, picks, second: sameQuestions(part, second) ? next.second : [] });
       setSecond(part);
       setPlace({ step: 'fields', index: 0 });
@@ -100,12 +116,13 @@ function Assessment({ start }: { start: Start }) {
   const finish = (next: Progress) =>
     run(async () => {
       await submit(questions, second!, next);
-      router.replace('/results');
+      router.dismissTo('/results');
     });
 
   const answer = (value: number) => {
     const { step, index } = place;
     if (step === 'fields' || isDoubleTap()) return;
+    tick();
     const next = { ...progress, [step]: setAnswer(progress[step], index, value) };
     keep(next);
     const total = step === 'first' ? questions.length : second!.questions.length;
@@ -123,13 +140,14 @@ function Assessment({ start }: { start: Start }) {
 
   if (place.step === 'fields') {
     const togglePick = (key: string) => {
+      tick();
       const others = progress.picks.filter((pick) => pick !== key);
       if (others.length < progress.picks.length) keep({ ...progress, picks: others });
       else keep({ ...progress, picks: [...others, key].slice(-second!.pick) });
     };
     return (
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom + 24 }]}>
-        <Fields part={second!} picks={progress.picks} toggle={togglePick} />
+        <Fields part={second!} picks={progress.picks} toggle={togglePick} from={field} />
         {!!error && <Problem message={error} />}
         <Button
           title="Continue"
@@ -186,16 +204,23 @@ function Assessment({ start }: { start: Start }) {
 const sameQuestions = (a: SecondPart, b: SecondPart | null) =>
   a.questions.map((q) => q.id).join() === b?.questions.map((q) => q.id).join();
 
-type FieldsProps = { part: SecondPart; picks: string[]; toggle: (key: string) => void };
+type FieldsProps = { part: SecondPart; picks: string[]; toggle: (key: string) => void; from?: string };
 
-function Fields({ part, picks, toggle }: FieldsProps) {
+function Fields({ part, picks, toggle, from }: FieldsProps) {
   const { choices, pick } = part;
   const sure = part.fields.filter((field) => !choices.some((c) => c.key === field.key));
+  const missing = from && ![...sure, ...choices].some((field) => field.name === from) && (
+    <Body>
+      You started from {from}, but you said yes more to these. You can still open its courses any
+      time.
+    </Body>
+  );
   if (!choices.length) {
     return (
       <>
         <Heading>You seem drawn to {sure.map((field) => field.name).join(' and ')}</Heading>
         <Body>Next, a few questions about what you enjoy and what you&apos;re good at there.</Body>
+        {missing}
       </>
     );
   }
@@ -207,6 +232,7 @@ function Fields({ part, picks, toggle }: FieldsProps) {
           ? `You seem drawn to ${sure[0].name}. These came next, and they tied.`
           : 'You liked these equally. The next questions will be about the two you choose.'}
       </Body>
+      {missing}
       <View style={styles.choices}>
         {choices.map((field) => (
           <Choice
@@ -261,6 +287,9 @@ function Back({ onPress, disabled }: { onPress: () => void; disabled: boolean })
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 8, gap: 20 },
+  shapes: { gap: 10 },
+  titleShape: { marginTop: 10 },
+  lastLine: { marginBottom: 30 },
   progress: { gap: 10 },
   part: { fontFamily: fonts.bold, fontSize: 14, color: colors.muted },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.greenSoft, overflow: 'hidden' },

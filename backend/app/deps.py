@@ -1,3 +1,4 @@
+import uuid
 from typing import Annotated
 
 from fastapi import Cookie, Depends, HTTPException, Request, status
@@ -6,7 +7,7 @@ from sqlalchemy import select
 
 from app.config import settings
 from app.db import Db
-from app.models import Admin, AdminSession, RefreshToken, User, now
+from app.models import Admin, AdminSession, Course, RefreshToken, User, now
 from app.security import hash_token, read_access_token
 
 # The __Host- prefix makes browsers insist on HTTPS and keep the cookie on this host only.
@@ -22,10 +23,17 @@ def client_ip(request: Request) -> str:
 ClientIp = Annotated[str, Depends(client_ip)]
 
 
-def current_user(
-    db: Db, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
-) -> User:
-    ids = read_access_token(credentials.credentials) if credentials else None
+def token_ids(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> tuple[uuid.UUID, uuid.UUID] | None:
+    """The student and the login that a request's token says it is from."""
+    return read_access_token(credentials.credentials) if credentials else None
+
+
+TokenIds = Annotated[tuple[uuid.UUID, uuid.UUID] | None, Depends(token_ids)]
+
+
+def current_user(db: Db, ids: TokenIds) -> User:
     if ids:
         user_id, family_id = ids
         # Checking the family makes logout and password resets take effect at once.
@@ -77,3 +85,15 @@ def current_admin(
 
 
 CurrentAdmin = Annotated[Admin, Depends(current_admin)]
+
+
+def not_for_staff(admin: CurrentAdmin) -> None:
+    if admin.role != "admin":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only an admin can do this.")
+
+
+def find_course(code: str, db: Db) -> Course:
+    course = db.scalar(select(Course).where(Course.code == code))
+    if not course:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no course with that code.")
+    return course

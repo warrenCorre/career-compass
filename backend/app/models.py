@@ -68,13 +68,19 @@ class PasswordReset(Base):
 
 
 class Admin(Base):
+    """Someone who can log in on the web: an admin, or staff, who only work on course guides."""
+
     __tablename__ = "admins"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     email: Mapped[str] = mapped_column(String(254), unique=True)
-    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(10))  # admin or staff
+    # Empty until they accept their invite.
+    password_hash: Mapped[str | None] = mapped_column(String(255))
     totp_secret: Mapped[str] = mapped_column(String(255))  # encrypted
     totp_last_step: Mapped[int] = mapped_column(default=0)  # stops a code being used twice
+    invite_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    invite_expires_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 
@@ -137,6 +143,20 @@ class Assessment(Base):
     fields: Mapped[list] = mapped_column(JSONB)
     close_call: Mapped[bool]
     matches: Mapped[list] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class SavedCourse(Base):
+    """A course a student wants to come back to."""
+
+    __tablename__ = "saved_courses"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    course_id: Mapped[int] = mapped_column(
+        ForeignKey("courses.id", ondelete="CASCADE"), primary_key=True
+    )
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 

@@ -7,6 +7,7 @@ export type Question = Schemas['QuestionOut'];
 export type SecondPart = Schemas['SecondPartOut'];
 export type Assessment = Schemas['AssessmentOut'];
 export type CourseMatch = Schemas['CourseMatchOut'];
+export type Skill = Schemas['SkillOut'];
 
 export const CHOICES = [
   { value: 5, label: 'Very much like me' },
@@ -45,7 +46,26 @@ export async function submit(questions: Question[], second: SecondPart, progress
   await saveProgress(null);
 }
 
-export const getLatest = () => request<Assessment | null>('/assessment/latest');
+/** Every result of the student, latest first. */
+export const getResults = () => request<Assessment[]>('/assessment');
+
+const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+
+export function showDay(time: string) {
+  const day = new Date(time);
+  return `${MONTHS[day.getMonth()]} ${day.getDate()}, ${day.getFullYear()}`;
+}
+
+/** Days that tell results apart, with the time when two are from the same day. */
+export function dayLabels(times: string[]) {
+  const days = times.map(showDay);
+  return times.map((time, i) => {
+    if (days.filter((day) => day === days[i]).length === 1) return days[i];
+    const at = new Date(time);
+    const minutes = String(at.getMinutes()).padStart(2, '0');
+    return `${days[i]}, ${at.getHours() % 12 || 12}:${minutes} ${at.getHours() < 12 ? 'AM' : 'PM'}`;
+  });
+}
 
 async function loadOwnProgress(user: string): Promise<Progress | null> {
   try {
@@ -77,3 +97,24 @@ export async function loadStart(): Promise<Start> {
 /** Put an answer in, or change one. */
 export const setAnswer = (answers: number[], index: number, value: number) =>
   Object.assign([...answers], { [index]: value });
+
+export const LEVELS = { strong: 'Strong match', good: 'Good match', possible: 'Possible match' };
+
+const SKILL_GROUPS: { kind: Skill['kind']; title: string; detail: string }[] = [
+  { kind: 'strength', title: 'You enjoy it and do it well', detail: 'Look for courses that use these a lot.' },
+  { kind: 'enjoy', title: 'You enjoy it', detail: 'You rated your skill lower here. College can build it.' },
+  { kind: 'able', title: 'You do it well', detail: "You're good at these, even if you enjoy other things more." },
+];
+
+/** The student's skills in the groups to show, without the empty ones. */
+export const groupSkills = (skills: Skill[]) =>
+  SKILL_GROUPS.map((group) => ({
+    ...group,
+    skills: skills.filter((s) => s.kind === group.kind).map((s) => s.label),
+  })).filter((group) => group.skills.length);
+
+/** What a student sends to family or a counselor. The student's name and answers stay out of it. */
+export function shareText(matches: Pick<CourseMatch, 'name' | 'level'>[]) {
+  const list = matches.map((match, i) => `${i + 1}. ${match.name} (${LEVELS[match.level].toLowerCase()})`);
+  return `My college course matches from CareerCompass:\n\n${list.join('\n')}\n\nWhat do you think?`;
+}

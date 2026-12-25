@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+@import '@fontsource/figtree/400.css';
+@import '@fontsource/figtree/600.css';
+@import '@fontsource/figtree/800.css';
+
+@theme {
+  --font-heading: 'Figtree', sans-serif;
+  --font-body: 'Figtree', sans-serif;
+  --color-green: #4a6a3b;
+  --color-green-dark: #3b562f;
+  --color-green-soft: #e8f0e6;
+  --color-ink: #1f2937;
+  --color-muted: #5f6875;
+  --color-line: #d1d5db;
+  --color-page: #ffffff;
+  --color-danger: #a5342b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-page font-body text-ink;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-extrabold text-balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-green);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}

@@ -6,7 +6,7 @@ from sqlalchemy import update
 
 from app.cli import save_admin
 from app.main import app
-from app.models import AdminSession, now
+from app.models import AdminSession, Assessment, now
 from tests.conftest import bearer
 
 EMAIL, PASSWORD = "admin@example.com", "a-long-admin-password"
@@ -83,7 +83,7 @@ def test_every_admin_route_needs_an_admin(client, student):
     paths = app.openapi()["paths"]
     checked = 0
     for path, methods in paths.items():
-        if not path.startswith("/api/admin/") or path.endswith(("/login", "/logout")):
+        if not path.startswith("/api/admin/") or path.endswith(("/login", "/logout", "/invite")):
             continue
         for method in methods:
             headers = bearer(student) | ORIGIN
@@ -101,3 +101,37 @@ def test_resetting_an_admin_ends_their_sessions(client, totp, db):
 def test_admin_password_must_be_long(db):
     with pytest.raises(ValueError):
         save_admin(db, EMAIL, "short")
+
+
+def test_locking_a_student_logs_them_out(client, totp, student):
+    login(client, totp.now())
+    url = f"/api/admin/users/{student['user']['id']}"
+    assert client.patch(url, json={"is_active": False}, headers=ORIGIN).json()["is_active"] is False
+    assert client.get("/api/me", headers=bearer(student)).status_code == 401
+
+    client.patch(url, json={"is_active": True}, headers=ORIGIN)
+    assert client.get("/api/me", headers=bearer(student)).status_code == 200
+    # Only the lock can be changed here, never a student's details.
+    client.patch(url, json={"is_active": True, "email": "x@example.com"}, headers=ORIGIN)
+    assert client.get("/api/me", headers=bearer(student)).json()["email"] == "ana@example.com"
+
+
+def test_overview_counts_each_student_once(client, totp, student, db):
+    for code in ("BSIT", "BSN"):  # taken twice, so only the latest counts
+        db.add(
+            Assessment(
+                user_id=student["user"]["id"],
+                version=1,
+                answers={},
+                fields=[],
+                close_call=False,
+                matches=[{"code": code}],
+            )
+        )
+        db.commit()
+    login(client, totp.now())
+    overview = client.get("/api/admin/overview").json()
+    assert overview["students"] == overview["new_students"] == 1
+    assert overview["students_with_results"] == 1
+    assert [(c["code"], c["students"]) for c in overview["top_courses"]] == [("BSN", 1)]
+    assert overview["courses"] == 73

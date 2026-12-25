@@ -22,6 +22,8 @@ from app.schemas import (
     SessionOut,
     SignupIn,
     TokensOut,
+    UsernameIn,
+    UsernameOut,
     UserOut,
 )
 from app.security import (
@@ -84,6 +86,14 @@ def signup(data: SignupIn, db: Db, ip: ClientIp) -> SessionOut:
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, "Email or username already taken.") from None
     return start_session(db, user)
+
+
+@router.post("/check-username")
+def check_username(data: UsernameIn, db: Db, ip: ClientIp) -> UsernameOut:
+    """Signing up says the same when a username is taken, so this gives nothing new away."""
+    limits.hit(db, "check-username", ip, limit=1000, per=timedelta(hours=1))
+    taken = db.scalar(select(User.id).where(User.username == data.username))
+    return UsernameOut(available=taken is None)
 
 
 @router.post("/login")
