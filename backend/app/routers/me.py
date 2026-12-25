@@ -35,6 +35,10 @@ def change_password(data: ChangePasswordIn, user: CurrentUser, ids: TokenIds, db
     db.refresh(user, with_for_update={"key_share": True})
     if not verify_password(data.password, user.password_hash):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Your current password is wrong.")
+    if data.new_password == data.password:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "This is your password now. Choose another."
+        )
     user.password_hash = hash_password(data.new_password)
     # Someone who knew the old password may be logged in, so only this login stays.
     db.execute(

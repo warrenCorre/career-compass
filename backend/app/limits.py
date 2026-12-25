@@ -41,9 +41,11 @@ def hit(db: Session, *parts: str, limit: int, per: timedelta) -> None:
 
     if count > limit:
         seconds = max(1, int((resets_at - current).total_seconds()))
+        minutes = seconds // 60 + 1
+        wait = "a minute" if minutes == 1 else f"{minutes} minutes"
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
-            "Too many attempts. Please try again later.",
+            f"Too many tries. Try again in {wait}.",
             headers={"Retry-After": str(seconds)},
         )
 

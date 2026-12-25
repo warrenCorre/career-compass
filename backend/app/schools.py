@@ -46,7 +46,11 @@ _all = [
     {**school, "region": region["region"], "free_tuition": school["type"] == "state"}
     for region in _data["regions"]
     for school in region["schools"]
+    # CHED's directory still has rows such as "HEI Name 1" and "Colegio de Iligan (DEFUNCT)".
+    if not re.search(r"^HEI name \d|\(defunct\)", school["name"], re.IGNORECASE)
 ]
+# State schools first, because their tuition is free for those who qualify.
+TYPE_ORDER = ["state", "local", "private", None]
 
 # Short names that the initials don't give, or, like UP, that many other schools share.
 ALIASES = {
@@ -118,7 +122,7 @@ def _rank(word: str, name: str, short_names: set[str], place: str) -> int | None
 
 
 def find(region: str, search: str, kind: str | None) -> list[dict]:
-    """Schools that match every word, best first."""
+    """Schools that match every word, best first. Without words, by type."""
     words = _words(search)
     start = " ".join(words)
     found = []
@@ -128,7 +132,8 @@ def find(region: str, search: str, kind: str | None) -> list[dict]:
         ranks = [_rank(word, name, short_names, place) for word in words]
         if None not in ranks:
             # The shortest name is usually the main campus.
-            order = (sum(ranks), not name.startswith(start), len(name)) if words else ()
+            best = (sum(ranks), not name.startswith(start), len(name))
+            order = best if words else (TYPE_ORDER.index(school["type"]),)
             found.append((order, school))
     found.sort(key=lambda item: item[0])
     return [school for _, school in found]

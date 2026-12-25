@@ -65,6 +65,7 @@ def test_login_is_limited(client, student):
     blocked = login(client)
     assert blocked.status_code == 429
     assert int(blocked.headers["retry-after"]) > 0
+    assert blocked.json()["detail"] == "Too many tries. Try again in 15 minutes."
 
 
 def test_successful_login_resets_the_limit(client, student):
@@ -255,6 +256,7 @@ def test_change_password_logs_out_every_other_phone(client, student, codes):
     client.post("/api/auth/forgot-password", json={"email": "ana@example.com"})
     assert change("wrong") == 403
     assert change("rainy-mango1", "short1") == 422
+    assert change("rainy-mango1", "rainy-mango1") == 400
     assert client.get("/api/me", headers=bearer(other_phone)).status_code == 200
 
     assert change("rainy-mango1") == 204

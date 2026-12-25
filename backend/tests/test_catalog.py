@@ -84,6 +84,22 @@ def test_short_names_come_after_names_and_before_places():
     assert all("Polytechnic University" in school["name"] for school in pup)
 
 
+def test_a_region_starts_with_its_state_schools(client):
+    query = {"region": "Region VI (Western Visayas)", "limit": 100}
+    first = client.get("/api/schools", params=query).json()
+    rest = client.get("/api/schools", params={**query, "offset": 100}).json()
+    types = [school["type"] for school in first["schools"] + rest["schools"]]
+    assert len(types) == first["total"]
+    assert types == sorted(types, key=["state", "local", "private", None].index)
+
+
+def test_rows_that_are_no_school_are_left_out(client):
+    for search in ("HEI name", "Colegio de Iligan"):
+        found = client.get("/api/schools", params={"search": search}).json()["schools"]
+        names = [school["name"].lower() for school in found]
+        assert not any(name.startswith("hei name") or "defunct" in name for name in names)
+
+
 def test_every_school_alias_leads_to_a_real_school():
     for alias, name in schools.ALIASES.items():
         found = schools.find("", alias, None)
