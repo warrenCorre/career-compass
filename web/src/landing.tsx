@@ -10,7 +10,7 @@ const APK = import.meta.env.VITE_APK_URL as string | undefined;
 const steps = [
   {
     title: 'Answer honestly',
-    text: 'Say how much each sentence sounds like you. It takes about ten minutes, and there are no wrong answers.',
+    text: 'Say how much each sentence sounds like you. It takes around 8 minutes, and there are no wrong answers.',
     image: '/screens/assessment.jpg',
     alt: 'A sentence from the assessment, with five answers to choose from',
   },
@@ -24,7 +24,7 @@ const steps = [
     title: 'Plan the next step',
     text: 'Look up the jobs, the board exam, schools in your region and ways to pay before you decide.',
     image: '/screens/course.jpg',
-    alt: 'A course page with the jobs it can lead to',
+    alt: 'A course page with the average pay, the board exam and how it fits you',
   },
 ];
 
