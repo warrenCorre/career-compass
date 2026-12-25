@@ -1,220 +1,152 @@
-import { useEffect, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CardShape, Shapes } from '@/components/shapes';
-import { Body, Button, Field, Heading, Icon, LinkOut, Loading } from '@/components/ui';
-import { getSchools, type School, type SchoolQuery, type Schools } from '@/lib/api';
-import { colors, fonts } from '@/lib/theme';
+import { Button } from '@/components/button';
+import { Screen } from '@/components/screen';
+import { Bar, Shapes } from '@/components/shapes';
+import { Empty, Loading } from '@/components/state';
+import { Text } from '@/components/text';
+import { ListShape } from '@/features/plan/list-shape';
+import { SchoolRow } from '@/features/plan/school-row';
+import { SchoolSearch } from '@/features/plan/school-search';
+import { useSchools } from '@/features/plan/use-schools';
+import { showDay } from '@/lib/assessment';
+import type { School, SchoolQuery } from '@/lib/api';
+import { colors, space } from '@/lib/theme';
 
-const TYPES = { state: 'State', local: 'Local', private: 'Private' };
-type Type = keyof typeof TYPES;
+const withCommas = (count: number) => String(count).replace(/\B(?=(\d{3})+$)/g, ',');
 
-export default function SchoolsScreen() {
+export default function Schools() {
+  const { type } = useLocalSearchParams<{ type?: SchoolQuery['type'] }>();
   const { bottom } = useSafeAreaInsets();
   const [text, setText] = useState('');
-  const [query, setQuery] = useState<SchoolQuery>({ search: '', region: '' });
-  const [picking, setPicking] = useState(false);
-  const [found, setFound] = useState<Schools | null>(null);
-  const [error, setError] = useState('');
-  const [attempt, setAttempt] = useState(0);
-  const [more, setMore] = useState(false);
+  const [query, setQuery] = useState<SchoolQuery>({ search: '', region: '', type });
+  const { found, ready, error, retry, more, loadMore } = useSchools(query);
+  const [scrolled, setScrolled] = useState(false);
+  const list = useRef<FlatList<School>>(null);
+  const typed = text.trim();
+  const current = ready && typed === query.search;
 
   // Wait until they stop typing.
   useEffect(() => {
-    const timer = setTimeout(
-      () => setQuery((old) => (old.search === text.trim() ? old : { ...old, search: text.trim() })),
-      400,
-    );
+    if (typed === query.search) return;
+    const timer = setTimeout(() => setQuery((old) => ({ ...old, search: typed })), 400);
     return () => clearTimeout(timer);
-  }, [text]);
+  }, [typed, query.search]);
 
   useEffect(() => {
-    let active = true;
-    getSchools(query).then(
-      (result) => {
-        if (!active) return;
-        setFound(result);
-        setError('');
-      },
-      (problem: Error) => active && setError(problem.message),
-    );
-    return () => {
-      active = false;
-    };
-  }, [query, attempt]);
+    if (ready) list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [ready]);
 
-  async function loadMore() {
-    if (more || !found || found.schools.length >= found.total) return;
-    setMore(true);
-    try {
-      const next = await getSchools(query, found.schools.length);
-      // Skip it if they changed the search while it was loading.
-      setFound((now) => (now === found ? { ...now, schools: [...now.schools, ...next.schools] } : now));
-    } catch {
-      // Scrolling again tries again.
-    }
-    setMore(false);
-  }
-
-  const chooseType = (type: Type) =>
-    setQuery((old) => ({ ...old, type: old.type === type ? undefined : type }));
-  const chooseRegion = (region: string) => {
-    setQuery((old) => ({ ...old, region }));
-    setPicking(false);
+  const showAll = () => {
+    setText('');
+    setQuery({ search: '', region: '' });
   };
 
-  if (picking && found) {
-    return (
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom + 24 }]}>
-        <Heading>Choose a region</Heading>
-        <View>
-          {['', ...found.regions].map((region) => (
-            <Pressable
-              key={region}
-              accessibilityRole="radio"
-              aria-checked={region === query.region}
-              onPress={() => chooseRegion(region)}
-              style={({ pressed }) => [styles.region, pressed && styles.pressed]}
-            >
-              <Text style={styles.regionText}>{region || 'All regions'}</Text>
-              {region === query.region && <Icon name="check" size={22} color={colors.green} />}
-            </Pressable>
-          ))}
-        </View>
-      </ScrollView>
+  let content;
+  if (error) {
+    content = (
+      <View style={styles.message}>
+        <Loading error={error} retry={retry} />
+      </View>
+    );
+  } else if (!found) {
+    content = (
+      <View style={styles.message}>
+        <Shapes style={styles.shapes}>
+          <Bar width="35%" height={20} />
+          <ListShape rows={8} lines={1} />
+        </Shapes>
+      </View>
+    );
+  } else {
+    const { schools, total, source, retrieved } = found;
+    content = (
+      <FlatList
+        ref={list}
+        data={schools}
+        keyExtractor={(school, i) => `${i} ${school.name}`}
+        renderItem={({ item, index }) => (
+          <SchoolRow school={item} first={index === 0} last={index === schools.length - 1} />
+        )}
+        onEndReached={() => more !== 'failed' && loadMore()}
+        onEndReachedThreshold={0.6}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        scrollEventThrottle={32}
+        onScroll={({ nativeEvent }) => setScrolled(nativeEvent.contentOffset.y > 4)}
+        style={[styles.listFrame, scrolled && styles.scrolled, !current && styles.old]}
+        contentContainerStyle={[styles.list, { paddingBottom: bottom + space.xxl }]}
+        ListHeaderComponent={
+          total > 0 ? (
+            <View style={styles.count}>
+              <Text kind="strong" accessibilityLiveRegion="polite">
+                {current ? `${withCommas(total)} ${total === 1 ? 'school' : 'schools'}` : 'Searching...'}
+              </Text>
+              <Text kind="small" tone="muted">
+                Ask the school if it offers your course this year.
+              </Text>
+            </View>
+          ) : undefined
+        }
+        ListEmptyComponent={
+          <Empty
+            icon="search"
+            title="No schools found"
+            text="Try a shorter name, the city, or another region."
+          >
+            <Button title="Show all schools" kind="outline" onPress={showAll} />
+          </Empty>
+        }
+        ListFooterComponent={
+          more === 'failed' ? (
+            <View style={styles.footer}>
+              <Text kind="small" tone="danger" center>
+                Couldn&apos;t load more schools.
+              </Text>
+              <Button title="Try again" kind="text" onPress={loadMore} />
+            </View>
+          ) : schools.length < total ? (
+            <ActivityIndicator color={colors.green} style={styles.footer} />
+          ) : total > 0 ? (
+            <Text kind="small" tone="muted" style={styles.footer}>
+              From the {source.name} of the {source.publisher}, read on{' '}
+              {showDay(`${retrieved}T00:00`)}.
+            </Text>
+          ) : undefined
+        }
+      />
     );
   }
 
   return (
-    <FlatList
-      data={found?.schools ?? []}
-      keyExtractor={(school, i) => `${i} ${school.name}`}
-      renderItem={({ item }) => <SchoolRow school={item} />}
-      onEndReached={loadMore}
-      onEndReachedThreshold={0.6}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[styles.list, { paddingBottom: bottom + 24 }]}
-      ListHeaderComponent={
-        <View style={styles.header}>
-          <Heading>Find a school</Heading>
-          <Field
-            label="School or city"
-            value={text}
-            onChangeText={setText}
-            autoCorrect={false}
-            returnKeyType="search"
-          />
-          <Button
-            title={query.region || 'Choose a region'}
-            kind="outline"
-            onPress={() => setPicking(true)}
-            disabled={!found}
-          />
-          <View style={styles.types}>
-            {(Object.keys(TYPES) as Type[]).map((type) => {
-              const on = query.type === type;
-              return (
-                <Pressable
-                  key={type}
-                  accessibilityRole="checkbox"
-                  aria-checked={on}
-                  onPress={() => chooseType(type)}
-                  style={[styles.type, on && styles.typeOn]}
-                >
-                  <Text style={[styles.typeText, on && styles.typeTextOn]}>{TYPES[type]}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          {error ? (
-            <Loading error={error} retry={() => setAttempt((n) => n + 1)} />
-          ) : !found ? (
-            <Shapes>
-              <CardShape lines={1} />
-              <CardShape lines={1} />
-              <CardShape lines={1} />
-            </Shapes>
-          ) : (
-            <Body>
-              {found.total === 0
-                ? 'No schools match. Try a shorter name or another region.'
-                : `${found.total} ${found.total === 1 ? 'school' : 'schools'}. Ask the school if it offers your course this year.`}
-            </Body>
-          )}
-        </View>
+    <Screen
+      title="Find a school"
+      scroll={false}
+      top={
+        <SchoolSearch
+          text={text}
+          onText={setText}
+          query={query}
+          onQuery={(change) => setQuery((old) => ({ ...old, ...change }))}
+          regions={found?.regions}
+        />
       }
-      ListFooterComponent={
-        found && found.schools.length > 0 && found.schools.length >= found.total ? (
-          <Text style={styles.source}>
-            From the {found.source.name} of the {found.source.publisher}, read on {found.retrieved}.
-          </Text>
-        ) : undefined
-      }
-    />
-  );
-}
-
-function SchoolRow({ school }: { school: School }) {
-  return (
-    <View style={styles.school}>
-      <Text style={styles.name}>{school.name}</Text>
-      <Text style={styles.place}>{school.address || school.region}</Text>
-      {school.free_tuition ? (
-        <Text style={styles.free}>State school: free tuition if you qualify</Text>
-      ) : (
-        school.type && (
-          <Text style={styles.place}>
-            {school.type === 'local'
-              ? 'Local college: free tuition if CHED recognizes it'
-              : 'Private school'}
-          </Text>
-        )
-      )}
-      {school.website && <LinkOut title="Visit website" url={school.website} />}
-    </View>
+    >
+      {content}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 24, paddingTop: 8, gap: 16 },
-  list: { paddingHorizontal: 24, paddingTop: 8 },
-  header: { gap: 16 },
-  types: { flexDirection: 'row', gap: 8 },
-  type: {
-    flex: 1,
-    minHeight: 46,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-  },
-  typeOn: { borderColor: colors.green, backgroundColor: colors.green },
-  typeText: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
-  typeTextOn: { color: colors.white },
-  region: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    minHeight: 54,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-  },
-  regionText: { flex: 1, fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.ink },
-  pressed: { opacity: 0.6 },
-  school: { gap: 4, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.line },
-  name: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.ink },
-  place: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.muted },
-  free: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 21, color: colors.green },
-  source: {
-    paddingTop: 20,
-    fontFamily: fonts.body,
-    fontSize: 13,
-    lineHeight: 19,
-    color: colors.muted,
-  },
+  message: { paddingHorizontal: space.l },
+  shapes: { gap: space.m, paddingTop: space.xs },
+  listFrame: { borderTopWidth: 1, borderTopColor: colors.page },
+  scrolled: { borderTopColor: colors.line },
+  list: { paddingHorizontal: space.l },
+  old: { opacity: 0.4 },
+  count: { gap: 2, paddingTop: space.xs, paddingBottom: space.m },
+  footer: { paddingTop: space.xl },
 });
