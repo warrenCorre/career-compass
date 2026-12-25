@@ -226,7 +226,18 @@ export function getSchools({ search, region, type }: SchoolQuery, offset = 0): P
   return send(`/schools?${params.join('&')}`);
 }
 
-export const getSaved = () => request<Course[]>('/me/saved');
+let saving: Promise<unknown> = Promise.resolve();
 
-export const setSaved = (code: string, saved: boolean) =>
-  request<void>(`/me/saved/${encodeURIComponent(code)}`, { method: saved ? 'PUT' : 'DELETE' });
+export async function getSaved(): Promise<Course[]> {
+  // A course saved a moment ago may still be on its way to the server.
+  await saving.catch(() => {});
+  return request<Course[]>('/me/saved');
+}
+
+export function setSaved(code: string, saved: boolean): Promise<void> {
+  const sent = request<void>(`/me/saved/${encodeURIComponent(code)}`, {
+    method: saved ? 'PUT' : 'DELETE',
+  });
+  saving = sent;
+  return sent;
+}

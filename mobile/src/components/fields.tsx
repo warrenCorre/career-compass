@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { Bar, Shapes } from '@/components/shapes';
 import { Body, Heading, Icon, Loading } from '@/components/ui';
 import { getCategories, type Category } from '@/lib/api';
 import { useLoad } from '@/lib/hooks';
@@ -20,7 +21,15 @@ export function Fields() {
         </Body>
       </View>
       {!data ? (
-        <Loading error={error} retry={retry} />
+        <Loading error={error} retry={retry}>
+          <Shapes style={styles.shapes}>
+            {Array.from({ length: 6 }, (_, i) => (
+              <View key={i} style={styles.cell}>
+                <Bar height={190} round={20} />
+              </View>
+            ))}
+          </Shapes>
+        </Loading>
       ) : (
         <View style={styles.grid}>
           {data.map((field, i) => (
@@ -60,6 +69,7 @@ const styles = StyleSheet.create({
   intro: { alignItems: 'center', gap: 6 },
   centered: { textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -6 },
+  shapes: { flexDirection: 'row', flexWrap: 'wrap', margin: -6, gap: 0 },
   cell: { width: '50%', padding: 6 },
   card: {
     minHeight: 190,

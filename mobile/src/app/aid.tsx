@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CardShape, Shapes } from '@/components/shapes';
 import { Body, Heading, LinkOut, Loading, Point } from '@/components/ui';
 import { getAid } from '@/lib/api';
 import { useLoad } from '@/lib/hooks';
@@ -15,7 +16,12 @@ export default function AidScreen() {
   if (!data) {
     return (
       <View style={styles.content}>
-        <Loading error={error} retry={retry} />
+        <Loading error={error} retry={retry}>
+          <Shapes>
+            <CardShape lines={5} />
+            <CardShape lines={5} />
+          </Shapes>
+        </Loading>
       </View>
     );
   }

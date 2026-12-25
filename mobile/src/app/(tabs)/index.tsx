@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Background } from '@/components/background';
 import { Card, Level } from '@/components/card';
+import { Bar, CardShape, Shapes } from '@/components/shapes';
 import { Logo } from '@/components/logo';
 import { Body, Button, Heading, Icon, Loading, Problem, Row } from '@/components/ui';
 import { getCourse, getMe, getSaved } from '@/lib/api';
@@ -59,6 +60,13 @@ export default function Dashboard() {
               <Text style={styles.brandLine}>Navigate Your Future</Text>
             </View>
           </View>
+          {!data && !error && (
+            <Shapes style={styles.helloShape}>
+              <Bar width="35%" style={styles.onGreen} />
+              <Bar width="55%" height={28} style={styles.onGreen} />
+              <Bar width="80%" style={styles.onGreen} />
+            </Shapes>
+          )}
           {data && (
             <Animated.View entering={FadeInDown.duration(350)} style={styles.hello}>
               <Text style={styles.greeting}>{latest ? 'Welcome back,' : 'Welcome,'}</Text>
@@ -87,7 +95,13 @@ export default function Dashboard() {
 
         <View style={styles.body}>
           {!data ? (
-            <Loading error={error} retry={retry} />
+            <Loading error={error} retry={retry}>
+              <Shapes>
+                <CardShape lines={2} />
+                <CardShape />
+                <CardShape />
+              </Shapes>
+            </Loading>
           ) : (
             <>
               {!!error && <Problem message={error} />}
@@ -270,6 +284,8 @@ const styles = StyleSheet.create({
   brandName: { fontFamily: fonts.heading, fontSize: 18, lineHeight: 23, color: colors.white },
   brandLine: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.white },
   hello: { gap: 2 },
+  helloShape: { gap: 8 },
+  onGreen: { backgroundColor: 'rgba(255, 255, 255, 0.25)' },
   greeting: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.white },
   name: { fontSize: 28, lineHeight: 34, color: colors.white },
   explore: {

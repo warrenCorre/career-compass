@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { FormScreen } from '@/components/form-screen';
+import { Bar, Shapes } from '@/components/shapes';
 import { Body, Button, Field, Heading, Loading, Problem } from '@/components/ui';
 import { ApiError, changePassword, deleteAccount, getMe, logOut, updateMe, type User } from '@/lib/api';
 import { useLoad } from '@/lib/hooks';
@@ -13,7 +14,18 @@ export default function Account() {
   const { data: me, error, retry } = useLoad(getMe);
   return (
     <FormScreen>
-      {me ? <Profile me={me} /> : <Loading error={error} retry={retry} />}
+      {me ? (
+        <Profile me={me} />
+      ) : (
+        <Loading error={error} retry={retry}>
+          <Shapes style={styles.shapes}>
+            <Bar width={92} height={92} round={46} />
+            <Bar width="55%" height={28} />
+            <Bar width="70%" />
+            <Bar height={54} round={27} />
+          </Shapes>
+        </Loading>
+      )}
       {me && <Password />}
       <Button title="Log out" kind="outline" onPress={logOut} />
       <Button title="Privacy" kind="text" onPress={() => router.push('/privacy')} />
@@ -234,6 +246,7 @@ function Delete() {
 
 const styles = StyleSheet.create({
   me: { alignItems: 'center' },
+  shapes: { alignItems: 'center' },
   initials: {
     width: 92,
     height: 92,

@@ -4,9 +4,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Fit } from '@/components/fit';
+import { Bar, Shapes } from '@/components/shapes';
 import { Body, Button, Heading, LinkOut, Loading, Point, Problem } from '@/components/ui';
 import { getCourse, getSaved, setSaved, type CourseDetail } from '@/lib/api';
 import { useLoad, useSession } from '@/lib/hooks';
+import { instantSwitch } from '@/lib/instant';
 import { colors, fonts } from '@/lib/theme';
 
 const pesos = (amount: number) => `₱${String(amount).replace(/\B(?=(\d{3})+$)/g, ',')}`;
@@ -23,7 +25,22 @@ export default function CourseScreen() {
   );
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom + 24 }]}>
-      {data ? <Course {...data} /> : <Loading error={error} retry={retry} />}
+      {data ? (
+        <Course {...data} />
+      ) : (
+        <Loading error={error} retry={retry}>
+          <Shapes>
+            <Bar height={30} />
+            <Bar width="65%" height={30} />
+            <Bar width="35%" />
+            <Bar height={54} round={27} />
+            <Bar width="60%" height={24} style={styles.sectionShape} />
+            <Bar />
+            <Bar />
+            <Bar width="80%" />
+          </Shapes>
+        </Loading>
+      )}
     </ScrollView>
   );
 }
@@ -121,21 +138,14 @@ function Course({ course, saved }: { course: CourseDetail; saved: boolean }) {
 }
 
 function Save({ code, saved: initial }: { code: string; saved: boolean }) {
-  const [saved, setOn] = useState(initial);
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState('');
-
-  async function toggle() {
-    setBusy(true);
-    setProblem('');
-    try {
-      await setSaved(code, !saved);
-      setOn(!saved);
-    } catch (error) {
-      setProblem((error as Error).message);
-    }
-    setBusy(false);
-  }
+  const [{ saved, problem }, setShown] = useState({ saved: initial, problem: '' });
+  const [toggle] = useState(() =>
+    instantSwitch(
+      initial,
+      (on) => setSaved(code, on),
+      (on, message) => setShown({ saved: on, problem: message }),
+    ),
+  );
 
   return (
     <>
@@ -143,7 +153,6 @@ function Save({ code, saved: initial }: { code: string; saved: boolean }) {
         title={saved ? 'Saved. Tap to remove' : 'Save this course'}
         kind={saved ? 'outline' : 'primary'}
         onPress={toggle}
-        busy={busy}
       />
       {!!problem && <Problem message={problem} />}
     </>
@@ -183,6 +192,7 @@ function Points({ title, lines }: { title: string; lines: string[] }) {
 }
 
 const styles = StyleSheet.create({
+  sectionShape: { marginTop: 24 },
   content: { paddingHorizontal: 24, paddingTop: 8, gap: 24 },
   intro: { gap: 6 },
   summary: { fontSize: 17, lineHeight: 26, color: colors.ink },

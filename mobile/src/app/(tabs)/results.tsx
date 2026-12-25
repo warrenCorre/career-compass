@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Background } from '@/components/background';
 import { Card, Level } from '@/components/card';
+import { Bar, CardShape, Shapes } from '@/components/shapes';
 import { Body, Button, Heading, Icon, Loading } from '@/components/ui';
 import {
   dayLabels,
@@ -26,7 +27,14 @@ export default function Results() {
       <Background />
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: top + 20 }]}>
         {!data ? (
-          <Loading error={error} retry={retry} />
+          <Loading error={error} retry={retry}>
+            <Shapes>
+              <Bar width="70%" height={30} style={styles.titleShape} />
+              <Bar height={52} round={26} />
+              <CardShape />
+              <CardShape />
+            </Shapes>
+          </Loading>
         ) : data.length === 0 ? (
           <Card>
             <View style={styles.empty}>
@@ -209,6 +217,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingBottom: 48, gap: 16 },
   intro: { gap: 4 },
   centered: { textAlign: 'center' },
+  titleShape: { alignSelf: 'center' },
   empty: { alignItems: 'center', gap: 8, paddingVertical: 24 },
   days: { marginHorizontal: -16, flexGrow: 0 },
   dayList: { flexGrow: 1, justifyContent: 'center', gap: 8, paddingHorizontal: 16 },

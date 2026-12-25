@@ -1,5 +1,5 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Linking,
@@ -103,8 +103,11 @@ export function Problem({ message }: { message: string }) {
   );
 }
 
-/** What a screen shows until its data is there. */
-export function Loading({ error, retry }: { error?: string; retry: () => void }) {
+type LoadingProps = { error?: string; retry: () => void; children?: ReactNode };
+
+/** What a screen shows until its data is there: the shapes given to it, or a spinner. */
+export function Loading({ error, retry, children }: LoadingProps) {
+  if (!error && children) return children;
   if (!error) return <ActivityIndicator color={colors.green} size="large" style={styles.loading} />;
   return (
     <View style={styles.failed}>

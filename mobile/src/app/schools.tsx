@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CardShape, Shapes } from '@/components/shapes';
 import { Body, Button, Field, Heading, Icon, LinkOut, Loading } from '@/components/ui';
 import { getSchools, type School, type SchoolQuery, type Schools } from '@/lib/api';
 import { colors, fonts } from '@/lib/theme';
@@ -129,7 +130,11 @@ export default function SchoolsScreen() {
           {error ? (
             <Loading error={error} retry={() => setAttempt((n) => n + 1)} />
           ) : !found ? (
-            <Loading retry={() => {}} />
+            <Shapes>
+              <CardShape lines={1} />
+              <CardShape lines={1} />
+              <CardShape lines={1} />
+            </Shapes>
           ) : (
             <Body>
               {found.total === 0

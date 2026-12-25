@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Bar, Shapes } from '@/components/shapes';
 import { Body, Button, Heading, Icon, Loading, Problem } from '@/components/ui';
 import {
   CHOICES,
@@ -15,6 +16,7 @@ import {
   type SecondPart,
   type Start,
 } from '@/lib/assessment';
+import { tick } from '@/lib/haptics';
 import { useLoad } from '@/lib/hooks';
 import { saveProgress } from '@/lib/storage';
 import { colors, fonts } from '@/lib/theme';
@@ -43,7 +45,17 @@ export default function AssessmentScreen() {
   if (!data) {
     return (
       <View style={styles.content}>
-        <Loading error={error} retry={retry} />
+        <Loading error={error} retry={retry}>
+          <Shapes style={styles.shapes}>
+            <Bar width="45%" />
+            <Bar height={8} round={4} />
+            <Bar height={28} style={styles.titleShape} />
+            <Bar width="70%" height={28} style={styles.lastLine} />
+            {CHOICES.map(({ value }) => (
+              <Bar key={value} height={56} round={14} />
+            ))}
+          </Shapes>
+        </Loading>
       </View>
     );
   }
@@ -110,6 +122,7 @@ function Assessment({ start }: { start: Start }) {
   const answer = (value: number) => {
     const { step, index } = place;
     if (step === 'fields' || isDoubleTap()) return;
+    tick();
     const next = { ...progress, [step]: setAnswer(progress[step], index, value) };
     keep(next);
     const total = step === 'first' ? questions.length : second!.questions.length;
@@ -127,6 +140,7 @@ function Assessment({ start }: { start: Start }) {
 
   if (place.step === 'fields') {
     const togglePick = (key: string) => {
+      tick();
       const others = progress.picks.filter((pick) => pick !== key);
       if (others.length < progress.picks.length) keep({ ...progress, picks: others });
       else keep({ ...progress, picks: [...others, key].slice(-second!.pick) });
@@ -273,6 +287,9 @@ function Back({ onPress, disabled }: { onPress: () => void; disabled: boolean })
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 8, gap: 20 },
+  shapes: { gap: 10 },
+  titleShape: { marginTop: 10 },
+  lastLine: { marginBottom: 30 },
   progress: { gap: 10 },
   part: { fontFamily: fonts.bold, fontSize: 14, color: colors.muted },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.greenSoft, overflow: 'hidden' },

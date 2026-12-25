@@ -11,6 +11,7 @@ export const colors = {
   muted: '#6B7280',
   line: '#D1D5DB',
   soft: '#F9FAFB',
+  shape: '#E5E7EB',
   background: '#FFFFFF',
   white: '#FFFFFF',
   danger: '#A5342B',

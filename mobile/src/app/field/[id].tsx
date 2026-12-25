@@ -3,6 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Fit } from '@/components/fit';
+import { Bar, Shapes } from '@/components/shapes';
 import { Body, Heading, Icon, Loading } from '@/components/ui';
 import { getCategories } from '@/lib/api';
 import { useLoad } from '@/lib/hooks';
@@ -18,7 +19,14 @@ export default function FieldScreen() {
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom + 24 }]}>
       {!category ? (
-        <Loading error={data ? "We couldn't find that field." : error} retry={retry} />
+        <Loading error={data ? "We couldn't find that field." : error} retry={retry}>
+          <Shapes style={styles.shapes}>
+            <Bar height={170} round={24} />
+            <Bar width="60%" height={30} style={styles.titleShape} />
+            <Bar width="90%" />
+            <Bar height={320} round={22} style={styles.titleShape} />
+          </Shapes>
+        </Loading>
       ) : (
         <>
           <View style={styles.banner}>
@@ -77,6 +85,8 @@ const styles = StyleSheet.create({
     borderColor: colors.white,
     backgroundColor: colors.greenSoft,
   },
+  shapes: { alignItems: 'center' },
+  titleShape: { marginTop: 12 },
   centered: { textAlign: 'center' },
   count: {
     alignSelf: 'center',
