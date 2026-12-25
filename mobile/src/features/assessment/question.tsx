@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,12 +23,10 @@ type Props = {
   chosen?: number;
   way: Way;
   onAnswer: (value: number) => void;
-  /** Above the question. */
-  children?: ReactNode;
 };
 
 /** The question changes and the answers stay where they are, under the thumb. */
-export function QuestionView({ text, chosen, way, onAnswer, children }: Props) {
+export function QuestionView({ text, chosen, way, onAnswer }: Props) {
   const { bottom } = useSafeAreaInsets();
   const tall = useWindowDimensions().height >= TALL;
   const scroller = useRef<ScrollViewInstance>(null);
@@ -40,7 +38,6 @@ export function QuestionView({ text, chosen, way, onAnswer, children }: Props) {
 
   return (
     <ScrollView ref={scroller} contentContainerStyle={[styles.content, { paddingBottom: bottom + space.l }]}>
-      {children}
       <View style={styles.question}>
         <Text kind="small" tone="muted">
           How much is this like you?

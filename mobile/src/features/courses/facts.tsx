@@ -5,6 +5,7 @@ import { Expandable } from '@/components/controls';
 import { Group } from '@/components/list';
 import { Peso, Text } from '@/components/text';
 import type { CourseDetail } from '@/lib/api';
+import { payIsAbout } from '@/lib/pay';
 import { space } from '@/lib/theme';
 
 /** What a student or parent wants to know first. Each fact opens to show what is behind it. */
@@ -40,7 +41,7 @@ function Pay({ pay }: { pay: NonNullable<CourseDetail['pay']> }) {
             <Peso amount={pay.monthly} />
           </Text>
           <Text kind="small" tone="muted">
-            For {pay.industry ? 'the whole industry' : 'all industries'}, not a starting salary
+            {payIsAbout(pay.industry)} Not a starting salary.
           </Text>
         </>
       )}
@@ -52,8 +53,8 @@ function Pay({ pay }: { pay: NonNullable<CourseDetail['pay']> }) {
         </View>
       )}
       <Text kind="small" tone="muted">
-        This counts everyone in {pay.year}, new and experienced, in workplaces with 10 or more
-        people.
+        This counts everyone in {pay.year}, in every kind of job, new and experienced, in
+        workplaces with 10 or more people.
         {!pay.industry && ' It covers all industries, because this course leads to many of them.'}
       </Text>
     </Expandable>

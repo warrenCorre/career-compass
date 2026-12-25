@@ -5,8 +5,8 @@ import { Button } from '@/components/button';
 import { Panel, Section } from '@/components/list';
 import { Level, ReasonLine } from '@/components/match';
 import { Text } from '@/components/text';
-import type { CourseMatch } from '@/lib/assessment';
-import { useAssessment, useResults } from '@/lib/data';
+import { showDay } from '@/lib/assessment';
+import { useAssessment, useFit, useResults } from '@/lib/data';
 import { useSession } from '@/lib/hooks';
 import { openAssessment } from '@/lib/links';
 import { space } from '@/lib/theme';
@@ -21,7 +21,7 @@ export function FitButton({ field, course }: From) {
   return signedIn ? (
     <Button
       title={answered ? label : 'See if this fits me'}
-      onPress={() => openAssessment(field)}
+      onPress={() => openAssessment(field, course)}
     />
   ) : (
     <Button
@@ -45,12 +45,12 @@ export function FitNote({ field, course }: From) {
   if (signedIn && latest) {
     return (
       <Panel style={styles.note}>
-        <Text kind="strong">Your latest assessment didn&apos;t cover {field}</Text>
+        <Text kind="strong">You haven&apos;t answered questions about {field} yet</Text>
         <Text kind="small" tone="muted">
           Your answers pointed to {latest.fields.join(' and ')}.
         </Text>
         <View style={styles.link}>
-          <Button title="Take it again" kind="text" onPress={() => openAssessment(field)} />
+          <Button title="Take it again" kind="text" onPress={() => openAssessment(field, course)} />
         </View>
       </Panel>
     );
@@ -77,25 +77,30 @@ export function FitNote({ field, course }: From) {
 }
 
 /** How the course fits the student, or the way to find out. */
-export function HowItFits({ field, course, fit }: Required<From> & { fit?: CourseMatch }) {
+export function HowItFits({ field, course }: Required<From>) {
   const results = useResults().data;
+  const { fit, result } = useFit(course, field);
   const signedIn = useSession().status === 'signedIn';
   if (signedIn && !results) return null;
-  if (!results?.[0]?.fields.includes(field) && !fit)
-    return <FitNote field={field} course={course} />;
+  if (!result) return <FitNote field={field} course={course} />;
   return (
     <Section title="How it fits you">
       <Panel style={styles.fit}>
         {fit ? (
           <>
             <Level level={fit.level} />
+            {result !== results?.[0] && (
+              <Text kind="small" tone="muted">
+                From an older result, {showDay(result.created_at)}
+              </Text>
+            )}
             {fit.reasons.map((reason) => (
               <ReasonLine key={reason.text} reason={reason} />
             ))}
           </>
         ) : (
           <Text kind="small" tone="muted">
-            {field} is in your latest result, but your match for this course isn&apos;t loaded yet.
+            Your match for this course isn&apos;t loaded yet.
           </Text>
         )}
       </Panel>

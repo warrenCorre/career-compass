@@ -71,7 +71,7 @@ export default function Home() {
                   <Row
                     icon="school"
                     title="Find a school"
-                    detail="In every region, and which are free"
+                    detail="In every region, with free ones marked"
                     onPress={() => router.push('/schools')}
                   />
                   <Row

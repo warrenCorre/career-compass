@@ -6,6 +6,7 @@ import { Text } from '@/components/text';
 import { Touch } from '@/components/touch';
 import { useAssessment } from '@/lib/data';
 import { openAssessment } from '@/lib/links';
+import { hideNotice } from '@/lib/notice';
 import { colors, radius, space } from '@/lib/theme';
 
 const TABS: Record<string, { title: string; icon: string }> = {
@@ -27,7 +28,10 @@ export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
         accessibilityRole="tab"
         accessibilityLabel={title}
         aria-selected={on}
-        onPress={() => navigateToTab(route.key)}
+        onPress={() => {
+          hideNotice();
+          navigateToTab(route.key);
+        }}
         corners={radius.s}
         outer={styles.place}
         style={styles.tab}

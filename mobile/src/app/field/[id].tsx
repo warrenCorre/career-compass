@@ -21,7 +21,7 @@ export default function FieldScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const categories = useCategories();
   const { data, at, error, retry } = categories;
-  const latest = useResults().data?.[0];
+  const results = useResults().data;
   const noResult = useNoResult();
   const field = data?.find((category) => String(category.id) === id);
 
@@ -39,7 +39,7 @@ export default function FieldScreen() {
       </Screen>
     );
   }
-  const covered = latest?.fields.includes(field.name);
+  const result = results?.find(({ fields }) => fields.includes(field.name));
   return (
     <Screen
       title={field.name}
@@ -56,7 +56,7 @@ export default function FieldScreen() {
       <Section title={`${field.courses.length} courses`}>
         <Group>
           {field.courses.map(({ code, name }) => {
-            const match = latest?.matches.find((course) => course.code === code);
+            const match = result?.matches.find((course) => course.code === code);
             return (
               <Row
                 key={code}
@@ -75,7 +75,7 @@ export default function FieldScreen() {
           })}
         </Group>
       </Section>
-      {(noResult || (latest && !covered)) && <FitNote field={field.name} />}
+      {(noResult || (results && !result)) && <FitNote field={field.name} />}
     </Screen>
   );
 }

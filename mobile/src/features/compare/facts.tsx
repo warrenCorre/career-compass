@@ -6,17 +6,19 @@ import { Group, Panel, Section } from '@/components/list';
 import { Level, ReasonLine } from '@/components/match';
 import { Bar, Shapes } from '@/components/shapes';
 import { Loading, Problem } from '@/components/state';
-import { Peso, Text } from '@/components/text';
+import { Text } from '@/components/text';
 import { shortName } from '@/features/compare/names';
-import type { CourseDetail, SavedCourse } from '@/lib/api';
-import type { CourseMatch } from '@/lib/assessment';
+import { Table, type Side } from '@/features/compare/table';
+import type { SavedCourse } from '@/lib/api';
+import { showDay } from '@/lib/assessment';
 import { useAssessment, useCourse, useFit, useResults } from '@/lib/data';
 import { openAssessment } from '@/lib/links';
+import { payIsAbout } from '@/lib/pay';
 import { colors, radius, space } from '@/lib/theme';
 
 function useSide(code: string) {
   const course = useCourse(code);
-  return { ...course, code, fit: useFit(code, course.data?.field) };
+  return { ...course, code, ...useFit(code, course.data?.field) };
 }
 
 /** The same facts of two or three courses, one topic at a time. */
@@ -32,7 +34,7 @@ export function Facts({ chosen }: { chosen: SavedCourse[] }) {
     .filter((course) => failed.some((side) => side.code === course.code))
     .map((course) => shortName(course.name));
   const retry = () => failed.forEach((side) => side.retry());
-  const courses = sides.flatMap(({ data, fit }) => (data ? [{ ...data, fit }] : []));
+  const courses = sides.flatMap(({ data, fit, result }) => (data ? [{ ...data, fit, from: result?.created_at }] : []));
 
   if (failed.length === sides.length) return <Loading error={failed[0].error} retry={retry} />;
   if (courses.length + failed.length < sides.length) return <FactsShape count={sides.length} />;
@@ -44,6 +46,7 @@ export function Facts({ chosen }: { chosen: SavedCourse[] }) {
           <Button title="Try again" kind="outline" onPress={retry} />
         </Panel>
       )}
+      {courses.length > 1 && <Table courses={courses} />}
       <Fits courses={courses} />
       <Section title="Jobs it can lead to">
         <Group>
@@ -56,43 +59,17 @@ export function Facts({ chosen }: { chosen: SavedCourse[] }) {
           ))}
         </Group>
       </Section>
-      <Section title="Average monthly pay">
+      <Section title="About the pay">
         <Text kind="small" tone="muted">
-          For everyone in the industry, new and experienced. It isn&apos;t a starting salary.
+          The averages count every kind of job in an industry, new and experienced. They aren&apos;t
+          starting salaries, and courses in the same industry share the same number.
         </Text>
         <Group>
           {courses.map(({ code, name, pay }) => (
-            <Fact
-              key={code}
-              name={name}
-              value={
-                pay && (
-                  <Text kind="strong">
-                    <Peso amount={pay.monthly} />
-                  </Text>
-                )
-              }
-            >
+            <Fact key={code} name={name}>
               <Text kind="small" tone="muted">
-                {!pay
-                  ? 'No number yet'
-                  : pay.industry
-                    ? `${pay.industry}, ${pay.year}`
-                    : `All industries, ${pay.year}, because it leads to many of them`}
+                {pay ? payIsAbout(pay.industry) : 'No number yet.'}
               </Text>
-            </Fact>
-          ))}
-        </Group>
-      </Section>
-      <Section title="Board exam">
-        <Group>
-          {courses.map(({ code, name, exam }) => (
-            <Fact key={code} name={name} value={<Text kind="strong">{exam ? 'Yes' : 'No'}</Text>}>
-              {exam && (
-                <Text kind="small" tone="muted">
-                  The government&apos;s exam for {exam.name}, after you graduate.
-                </Text>
-              )}
             </Fact>
           ))}
         </Group>
@@ -105,7 +82,7 @@ export function Facts({ chosen }: { chosen: SavedCourse[] }) {
   );
 }
 
-function Fits({ courses }: { courses: (CourseDetail & { fit?: CourseMatch })[] }) {
+function Fits({ courses }: { courses: (Side & { from?: string })[] }) {
   const results = useResults();
   const { label } = useAssessment();
   if (results.data?.length === 0) {
@@ -118,24 +95,23 @@ function Fits({ courses }: { courses: (CourseDetail & { fit?: CourseMatch })[] }
       </Section>
     );
   }
-  const fields = results.data?.[0].fields;
   return (
-    <Section title="How it fits you">
-      {results.data && results.data.length > 1 && (
-        <Text kind="small" tone="muted">
-          From your latest result.
-        </Text>
-      )}
+    <Section title="Why it fits you, or not">
       <Group>
-        {courses.map(({ code, name, field, fit }) => (
+        {courses.map(({ code, name, field, fit, from }) => (
           <Fact key={code} name={name} value={fit && <Level level={fit.level} />}>
+            {from && from !== results.data?.[0].created_at && (
+              <Text kind="small" tone="muted">
+                From an older result, {showDay(from)}
+              </Text>
+            )}
             {fit?.reasons.map((reason) => <ReasonLine key={reason.text} reason={reason} />)}
             {!fit?.reasons.length && (
               <Text kind="small" tone="muted">
                 {fit
                   ? 'Nothing about it stood out in your answers.'
-                  : fields && !fields.includes(field)
-                    ? `Your latest assessment didn't cover ${field}.`
+                  : results.data && !from
+                    ? `You haven't answered questions about ${field} yet.`
                     : "This part isn't loaded yet."}
               </Text>
             )}

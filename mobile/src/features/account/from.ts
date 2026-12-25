@@ -8,13 +8,13 @@ export function useFrom(): From {
   return { field, course };
 }
 
-const assessment = (field?: string): Href => ({ pathname: '/assessment', params: field ? { field } : {} });
+const assessment = (from: From): Href => ({ pathname: '/assessment', params: from });
 
 /** Someone new has no result yet, so whatever they came from, the assessment is next. */
 export const afterSignup = ({ field, course }: From) =>
-  field || course ? assessment(field) : undefined;
+  field || course ? assessment({ field, course }) : undefined;
 
 export function afterLogin({ field, course }: From): Href | undefined {
   if (course) return { pathname: '/course/[code]', params: { code: course } };
-  return field ? assessment(field) : undefined;
+  return field ? assessment({ field }) : undefined;
 }

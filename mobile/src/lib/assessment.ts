@@ -27,6 +27,8 @@ export type Progress = {
   second: number[];
   /** The fields that the second part's answers are about. */
   about?: string;
+  /** The code of the course that made them start, to come back to with the results. */
+  course?: string;
 };
 
 /** Everything the assessment screen needs to start, or to carry on from last time. */
@@ -42,7 +44,7 @@ const nothingYet = (user: string, version: number): Progress => ({
 
 /** Throws the answers away. */
 export function startOver({ user, version }: Progress): Progress {
-  saveProgress(null).catch(() => {});
+  saveProgress(user, null).catch(() => {});
   return nothingYet(user, version);
 }
 
@@ -106,7 +108,7 @@ export async function submit(questions: Question[], second: SecondPart, progress
   if (before) put('results', [result, ...before.filter((old) => old.id !== result.id)]);
   else drop('results');
   // The result has arrived, so a phone that can't clear the answers is no reason to say it failed.
-  await saveProgress(null).catch(() => {});
+  await saveProgress(progress.user, null).catch(() => {});
 }
 
 /** Every result of the student, latest first. */
@@ -132,9 +134,7 @@ export function dayLabels(times: string[]) {
 
 async function loadOwnProgress(user: string): Promise<Progress | null> {
   try {
-    const saved: Progress | null = JSON.parse((await loadProgress()) ?? 'null');
-    // Someone else may have used this phone.
-    return saved?.user === user ? saved : null;
+    return JSON.parse((await loadProgress(user)) ?? 'null');
   } catch {
     return null;
   }

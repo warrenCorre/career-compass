@@ -155,9 +155,18 @@ def get_results(user: CurrentUser, db: Db) -> list[AssessmentOut]:
 def get_fit(
     course: Annotated[Course, Depends(find_course)], user: CurrentUser, db: Db
 ) -> CourseMatchOut | None:
-    """How one course fits the student's latest answers, or null when those can't tell."""
-    result = latest_result(db, user)
-    if not result or result.version != assessment.VERSION:
+    """How one course fits, from the newest answers about its field. Null when there are none."""
+    result = db.scalar(
+        select(Assessment)
+        .where(
+            Assessment.user_id == user.id,
+            Assessment.version == assessment.VERSION,
+            Assessment.fields.contains([course.category.name]),
+        )
+        .order_by(Assessment.created_at.desc())
+        .limit(1)
+    )
+    if not result:
         return None
     fields = [key for key, f in assessment.FIELDS.items() if f["category"] in result.fields]
     ranking = assessment.rank(result.answers, fields)

@@ -102,10 +102,16 @@ export function Expandable({ title, detail, children }: ExpandableProps) {
   );
 }
 
-type SheetProps = PropsWithChildren<{ title: string; visible: boolean; onClose: () => void }>;
+type SheetProps = PropsWithChildren<{
+  title: string;
+  visible: boolean;
+  onClose: () => void;
+  /** Stays in view under a long list. */
+  footer?: ReactNode;
+}>;
 
 /** Slides up over the screen, for one choice. Never open a sheet from a sheet. */
-export function Sheet({ title, visible, onClose, children }: SheetProps) {
+export function Sheet({ title, visible, onClose, footer, children }: SheetProps) {
   const { top, bottom } = useSafeAreaInsets();
   return (
     <Modal
@@ -129,7 +135,12 @@ export function Sheet({ title, visible, onClose, children }: SheetProps) {
             </Text>
             <IconButton icon="close" label="Close" onPress={onClose} />
           </View>
-          <ScrollView contentContainerStyle={{ paddingBottom: bottom + space.l }}>{children}</ScrollView>
+          <ScrollView contentContainerStyle={{ paddingBottom: (footer ? 0 : bottom) + space.l }}>
+            {children}
+          </ScrollView>
+          {footer && (
+            <View style={[styles.sheetFooter, { paddingBottom: bottom + space.l }]}>{footer}</View>
+          )}
         </Animated.View>
       </View>
     </Modal>
@@ -155,7 +166,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,
-    paddingHorizontal: space.l,
+    paddingHorizontal: space.m,
     borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.outline,
@@ -169,7 +180,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     backgroundColor: colors.shape,
   },
-  segment: { minHeight: 44, justifyContent: 'center', paddingHorizontal: space.s },
+  segment: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space.s },
   segmentOn: { backgroundColor: colors.green },
   expander: {
     minHeight: 60,
@@ -196,6 +207,12 @@ const styles = StyleSheet.create({
     paddingRight: space.s,
     paddingTop: space.m,
     paddingBottom: space.xs,
+  },
+  sheetFooter: {
+    paddingHorizontal: space.xl,
+    paddingTop: space.m,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
   },
   option: {
     minHeight: 52,

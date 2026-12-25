@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Share } from 'react-native';
 
@@ -8,6 +9,7 @@ import { Empty, Loading, Stale } from '@/components/state';
 import { Basis } from '@/features/results/basis';
 import { Matches } from '@/features/results/matches';
 import { ResultsShape } from '@/features/results/shape';
+import { Started } from '@/features/results/started';
 import { Strengths } from '@/features/results/strengths';
 import { shareText } from '@/lib/assessment';
 import { useAssessment, useResults } from '@/lib/data';
@@ -40,6 +42,7 @@ type ShownProps = {
 };
 
 function Shown({ kept, results }: ShownProps) {
+  const { course } = useLocalSearchParams<{ course?: string }>();
   const [id, setId] = useState<string>();
   const [view, setView] = useState<'courses' | 'strengths'>('courses');
   const { answered, label } = useAssessment();
@@ -76,6 +79,7 @@ function Shown({ kept, results }: ShownProps) {
     >
       <Stale error={kept.error} at={kept.at} />
       <Basis results={results} shown={shown} onPick={setId} />
+      {course && shown === results[0] && <Started code={course} result={shown} />}
       <Segments options={VIEWS} value={view} onChange={setView} />
       {view === 'courses' ? <Matches result={shown} /> : <Strengths skills={shown.skills} />}
       <Button title={label} kind="text" onPress={() => openAssessment()} />

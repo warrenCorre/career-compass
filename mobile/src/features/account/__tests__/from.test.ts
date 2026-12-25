@@ -7,12 +7,11 @@ test('a guest who logs in goes back to the course they came from', () => {
   });
 });
 
-test('a new student starts with the assessment, and their field goes along', () => {
+test('a new student starts with the assessment, and what they came from goes along', () => {
   expect(afterSignup({ field: 'Technology', course: 'BSIT' })).toEqual({
     pathname: '/assessment',
-    params: { field: 'Technology' },
+    params: { field: 'Technology', course: 'BSIT' },
   });
-  expect(afterSignup({ course: 'BSIT' })).toEqual({ pathname: '/assessment', params: {} });
 });
 
 test('without a field or course, both end on the home screen', () => {

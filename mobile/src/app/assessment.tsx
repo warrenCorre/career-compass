@@ -4,7 +4,6 @@ import { BackHandler, StyleSheet, View } from 'react-native';
 
 import { Button, IconButton } from '@/components/button';
 import { Sheet } from '@/components/controls';
-import { Panel } from '@/components/list';
 import { Screen } from '@/components/screen';
 import { Loading, Problem } from '@/components/state';
 import { Text } from '@/components/text';
@@ -32,7 +31,7 @@ import {
 import { peek } from '@/lib/cache';
 import { tick } from '@/lib/haptics';
 import { goBack } from '@/lib/links';
-import { notify } from '@/lib/notice';
+import { hideNotice, notify } from '@/lib/notice';
 import { saveProgress } from '@/lib/storage';
 import { space } from '@/lib/theme';
 
@@ -47,7 +46,7 @@ function leave(answered: number) {
 }
 
 export default function AssessmentScreen() {
-  const { field } = useLocalSearchParams<{ field?: string }>();
+  const { field, course } = useLocalSearchParams<{ field?: string; course?: string }>();
   const [start, setStart] = useState<Start>();
   const [error, setError] = useState<string>();
   // The intro is for a first assessment that isn't started yet.
@@ -59,6 +58,7 @@ export default function AssessmentScreen() {
     [],
   );
   useEffect(() => {
+    hideNotice();
     open();
     answeredSoFar().then(
       (count) => setUnfinished(count > 0),
@@ -71,11 +71,11 @@ export default function AssessmentScreen() {
   }
   if (start) {
     const reload = async () => {
-      await saveProgress(null).catch(() => {});
+      await saveProgress(start.progress.user, null).catch(() => {});
       setStart(undefined);
       open();
     };
-    return <Questions start={start} field={field} reload={reload} />;
+    return <Questions start={start} field={field} course={course} reload={reload} />;
   }
   return (
     <Screen title="Assessment" scroll={false} onBack={() => leave(0)}>
@@ -97,14 +97,18 @@ export default function AssessmentScreen() {
 type QuestionsProps = {
   start: Start;
   field?: string;
+  course?: string;
   /** Get the newest questions, without the answers. */
   reload: () => void;
 };
 
-function Questions({ start, field, reload }: QuestionsProps) {
+function Questions({ start, field, course, reload }: QuestionsProps) {
   const { questions } = start;
   const navigation = useNavigation();
-  const [progress, setProgress] = useState(start.progress);
+  const [progress, setProgress] = useState<Progress>(() => ({
+    ...start.progress,
+    course: course ?? start.progress.course,
+  }));
   const [second, setSecond] = useState(start.second);
   const [place, setPlace] = useState(() => placeOf(start));
   const [way, setWay] = useState<Way>();
@@ -123,7 +127,7 @@ function Questions({ start, field, reload }: QuestionsProps) {
   const keep = (next: Progress) => {
     setProgress(next);
     // Losing this only means answering again, so a full or locked phone shouldn't stop anyone.
-    saveProgress(JSON.stringify(next)).catch(() => {});
+    saveProgress(next.user, JSON.stringify(next)).catch(() => {});
   };
 
   const go = (next: Place, direction: 'forward' | 'back' = 'forward') => {
@@ -171,7 +175,7 @@ function Questions({ start, field, reload }: QuestionsProps) {
     go({ step: 'send', index: 0 });
     run(async () => {
       await submit(questions, second!, next);
-      if (navigation.isFocused()) router.dismissTo('/results');
+      if (navigation.isFocused()) router.dismissTo({ pathname: '/results', params: { course: next.course } });
       else notify('Your results are ready.');
     });
   };
@@ -228,7 +232,7 @@ function Questions({ start, field, reload }: QuestionsProps) {
     setAsking(false);
     setResumed(false);
     setSecond(null);
-    setProgress(startOver(progress));
+    setProgress({ ...startOver(progress), course: progress.course });
     go({ step: 'first', index: 0 }, 'back');
   };
 
@@ -236,9 +240,9 @@ function Questions({ start, field, reload }: QuestionsProps) {
   const list = step === 'first' ? questions : step === 'second' ? second!.questions : null;
   const title =
     step === 'first'
-      ? `Question ${index + 1} of about 50`
+      ? `${index + 1} of about 50`
       : step === 'second'
-        ? `Question ${questions.length + index + 1} of ${questions.length + second!.questions.length}`
+        ? `${questions.length + index + 1} of ${questions.length + second!.questions.length}`
         : step === 'fields'
           ? 'Part 1 done'
           : 'Last step';
@@ -275,20 +279,16 @@ function Questions({ start, field, reload }: QuestionsProps) {
     );
   }
 
-  const carriedOn = resumed && (
-    <Panel style={styles.resumed}>
-      <Text kind="small" style={styles.stopped}>
-        Welcome back
-      </Text>
-      <Button title="Start over" kind="text" onPress={() => setAsking(true)} />
-    </Panel>
-  );
-
   return (
     <Screen
       title={title}
       onBack={back}
-      actions={<IconButton icon="close" label="Leave the assessment" onPress={() => leave(answered)} />}
+      actions={
+        <>
+          {resumed && <Button title="Start over" kind="text" onPress={() => setAsking(true)} />}
+          <IconButton icon="close" label="Leave the assessment" onPress={() => leave(answered)} />
+        </>
+      }
       top={<ProgressBar done={shareDone(place, { questions, second })} />}
       footer={footer}
       scroll={!list}
@@ -299,12 +299,9 @@ function Questions({ start, field, reload }: QuestionsProps) {
           chosen={progress[step as 'first' | 'second'][index]}
           way={way}
           onAnswer={answer}
-        >
-          {carriedOn}
-        </QuestionView>
+        />
       ) : (
         <>
-          {carriedOn}
           {step === 'send' ? (
             <SendView busy={busy} error={error} />
           ) : second ? (
@@ -329,8 +326,6 @@ function Questions({ start, field, reload }: QuestionsProps) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  stopped: { flex: 1, paddingVertical: space.s },
   failed: { flex: 1, paddingHorizontal: space.l },
-  resumed: { flexDirection: 'row', alignItems: 'center', paddingVertical: 0, paddingRight: 0 },
   sheet: { gap: space.m, paddingHorizontal: space.xl, paddingTop: space.s },
 });

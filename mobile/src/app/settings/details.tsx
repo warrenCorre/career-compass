@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/button';
+import { Sheet } from '@/components/controls';
 import { Field } from '@/components/input';
 import { Panel } from '@/components/list';
 import { Screen } from '@/components/screen';
 import { Bar, Shapes } from '@/components/shapes';
 import { Loading } from '@/components/state';
 import { Text } from '@/components/text';
-import { Submit } from '@/features/account/parts';
+import { Submit, useBackButton } from '@/features/account/parts';
 import { useForm } from '@/features/account/use-form';
 import { updateMe, type User } from '@/lib/api';
 import { useMe } from '@/lib/data';
@@ -32,13 +35,19 @@ export default function MyDetails() {
 }
 
 function Details({ me }: { me: User }) {
-  const form = useForm({
+  const [start] = useState({
     first_name: me.first_name,
     last_name: me.last_name,
     age: String(me.age),
   });
+  const form = useForm(start);
+  const [leaving, setLeaving] = useState(false);
+  const changed = Object.entries(start).some(([name, value]) => value !== form.values[name as keyof typeof start]);
+  const back = changed ? () => setLeaving(true) : undefined;
+  useBackButton(back);
 
   function save() {
+    setLeaving(false);
     if (!form.check(checkProfile(form.values))) return;
     form.send(async () => {
       await updateMe({ ...form.values, age: Number(form.values.age) });
@@ -48,7 +57,7 @@ function Details({ me }: { me: User }) {
   }
 
   return (
-    <Screen title="My details" footer={<Submit form={form} title="Save" onPress={save} />}>
+    <Screen title="My details" onBack={back} footer={<Submit form={form} title="Save" onPress={save} />}>
       <View style={styles.fields}>
         <Field
           label="First name"
@@ -73,6 +82,12 @@ function Details({ me }: { me: User }) {
           You log in with these. They can&apos;t be changed.
         </Text>
       </Panel>
+      <Sheet title="Save your changes?" visible={leaving} onClose={() => setLeaving(false)}>
+        <View style={styles.sheet}>
+          <Button title="Save" onPress={save} />
+          <Button title="Leave without saving" kind="text" onPress={goBack} />
+        </View>
+      </Sheet>
     </Screen>
   );
 }
@@ -91,4 +106,5 @@ function Fact({ name, value }: { name: string; value: string }) {
 const styles = StyleSheet.create({
   fields: { gap: space.l },
   fixed: { gap: space.m },
+  sheet: { gap: space.s, paddingHorizontal: space.xl, paddingTop: space.s },
 });

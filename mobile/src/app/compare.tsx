@@ -3,14 +3,13 @@ import { useState } from 'react';
 
 import { Button } from '@/components/button';
 import { Sheet } from '@/components/controls';
-import { Group, Row, Section } from '@/components/list';
-import { CourseName } from '@/components/match';
+import { Section } from '@/components/list';
 import { Screen } from '@/components/screen';
 import { Empty, Loading } from '@/components/state';
 import { Facts, FactsShape } from '@/features/compare/facts';
 import { MOST, Picker } from '@/features/compare/picker';
 import { useAssessment, useCategories, useResults, useSaved } from '@/lib/data';
-import { openAssessment, openCourse } from '@/lib/links';
+import { openAssessment } from '@/lib/links';
 
 export default function Compare() {
   const params = useLocalSearchParams<{ codes?: string }>();
@@ -71,29 +70,22 @@ export default function Compare() {
           <Button title="Look at courses" kind="outline" onPress={() => router.navigate('/courses')} />
         </Empty>
       ) : courses.length < 2 ? (
-        <Empty icon="compare" title="Choose 2 or 3 courses" text="Then see their facts one under the other.">
+        <Empty icon="compare" title="Choose 2 or 3 courses" text="Then see them side by side.">
           <Button title="Choose courses" onPress={() => setChoosing(true)} />
         </Empty>
       ) : (
         <>
-          <Section title="Your courses" action={{ title: 'Change', onPress: () => setChoosing(true) }}>
-            <Group>
-              {courses.map(({ code, name, field }) => (
-                <Row
-                  key={code}
-                  photo={field}
-                  label={name}
-                  title={<CourseName name={name} />}
-                  onPress={() => openCourse(code)}
-                />
-              ))}
-            </Group>
-          </Section>
+          <Section title="Side by side" action={{ title: 'Change', onPress: () => setChoosing(true) }} />
           <Facts chosen={courses} />
         </>
       )}
-      <Sheet title="Choose courses" visible={choosing} onClose={() => setChoosing(false)}>
-        <Picker choices={choices} codes={codes} onChange={setChosen} onDone={() => setChoosing(false)} />
+      <Sheet
+        title="Choose courses"
+        visible={choosing}
+        onClose={() => setChoosing(false)}
+        footer={<Button title="Done" disabled={codes.length < 2} onPress={() => setChoosing(false)} />}
+      >
+        <Picker choices={choices} codes={codes} onChange={setChosen} />
       </Sheet>
     </Screen>
   );

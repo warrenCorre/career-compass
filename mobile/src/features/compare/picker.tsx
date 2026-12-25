@@ -1,6 +1,5 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
 import { CourseName } from '@/components/match';
 import { Text } from '@/components/text';
@@ -17,11 +16,10 @@ type Props = {
   choices: Choices;
   codes: string[];
   onChange: (codes: string[]) => void;
-  onDone: () => void;
 };
 
 /** Two or three courses to put next to each other. */
-export function Picker({ choices, codes, onChange, onDone }: Props) {
+export function Picker({ choices, codes, onChange }: Props) {
   const full = codes.length === MOST;
   return (
     <View style={styles.list}>
@@ -61,9 +59,6 @@ export function Picker({ choices, codes, onChange, onDone }: Props) {
           })}
         </View>
       ))}
-      <View style={styles.side}>
-        <Button title="Done" disabled={codes.length < 2} onPress={onDone} />
-      </View>
     </View>
   );
 }

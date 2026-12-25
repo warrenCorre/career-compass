@@ -35,7 +35,7 @@ export default function Explore() {
               <Row
                 icon="school"
                 title="Find a school"
-                detail="Colleges in every region, and which are free"
+                detail="Colleges in every region, with free ones marked"
                 onPress={() => router.push('/schools')}
               />
               <Row

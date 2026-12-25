@@ -4,7 +4,7 @@ import { Screen } from '@/components/screen';
 import { Text } from '@/components/text';
 import { Submit } from '@/features/account/parts';
 import { useForm } from '@/features/account/use-form';
-import { deleteAccount } from '@/lib/api';
+import { deleteAccount, whoAmI } from '@/lib/api';
 import { notify } from '@/lib/notice';
 import { saveProgress } from '@/lib/storage';
 import { space } from '@/lib/theme';
@@ -17,9 +17,10 @@ export default function DeleteMyAccount() {
     if (!form.check({ password: password ? undefined : 'Enter your password.' })) return;
     form.send(
       async () => {
+        const { id } = await whoAmI();
         await deleteAccount(password);
         notify('Your account is deleted.');
-        await saveProgress(null);
+        await saveProgress(id, null).catch(() => {});
       },
       (error) => (error.status === 403 ? 'password' : undefined),
     );

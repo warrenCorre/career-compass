@@ -20,10 +20,11 @@ const looks = {
   possible: { color: colors.gold, backgroundColor: colors.goldSoft },
 };
 
-export function Level({ level }: Pick<CourseMatch, 'level'>) {
+/** `short` leaves out the word "match", for narrow places that already say what it is about. */
+export function Level({ level, short }: Pick<CourseMatch, 'level'> & { short?: boolean }) {
   return (
-    <Text kind="caption" style={[styles.level, looks[level]]}>
-      {LEVELS[level]}
+    <Text kind="caption" accessibilityLabel={LEVELS[level]} style={[styles.level, looks[level]]}>
+      {short ? LEVELS[level].split(' ')[0] : LEVELS[level]}
     </Text>
   );
 }
@@ -74,7 +75,7 @@ export function SaveButton({ course, dark }: { course: SavedCourse; dark?: boole
   return (
     <IconButton
       icon={saved ? 'saved' : 'bookmark'}
-      label={`Save ${course.name}`}
+      label={`${saved ? 'Saved' : 'Save'} ${course.name}`}
       selected={saved}
       color={dark ? colors.white : colors.green}
       dark={dark}

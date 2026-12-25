@@ -11,7 +11,7 @@ import {
   setSaved,
   type SavedCourse,
 } from './api';
-import { answeredSoFar, getResults, type CourseMatch } from './assessment';
+import { answeredSoFar, getResults, type Assessment, type CourseMatch } from './assessment';
 import { load, peek, put, subscribe, whose } from './cache';
 import { tick } from './haptics';
 import { useSession } from './hooks';
@@ -89,14 +89,16 @@ export function useCourse(code: string) {
   return useKept(`course:${code}`, get, 60 * MINUTE);
 }
 
-/** How a course fits the student, if it is in one of the fields of their latest result. */
-export function useFit(code: string, field?: string): CourseMatch | undefined {
-  const latest = useResults().data?.[0];
-  const match = latest?.matches.find((m) => m.code === code);
-  const ask = latest && field && !match && latest.fields.includes(field);
+/**
+ * How a course fits the student, and the result that says so: the newest one about its field. There
+ * is no `result` when none is, and no `fit` until it is known.
+ */
+export function useFit(code: string, field?: string): { fit?: CourseMatch; result?: Assessment } {
+  const result = useResults().data?.find(({ fields }) => !!field && fields.includes(field));
+  const match = result?.matches.find((m) => m.code === code);
   const get = useCallback(() => getFit(code), [code]);
-  const { data } = useKept(ask ? `fit:${latest.id}:${code}` : null, get, Infinity);
-  return match ?? data ?? undefined;
+  const { data } = useKept(result && !match ? `fit:${result.id}:${code}` : null, get, Infinity);
+  return { fit: match ?? data ?? undefined, result };
 }
 
 const saving = new Map<string, () => void>();

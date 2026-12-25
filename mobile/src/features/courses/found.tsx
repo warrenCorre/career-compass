@@ -7,7 +7,7 @@ import { CourseName } from '@/components/match';
 import { Empty, Loading } from '@/components/state';
 import { Text } from '@/components/text';
 import { RowShapes } from '@/features/courses/shapes';
-import { allCourses, searchCourses, type Listed } from '@/features/courses/search';
+import { allCourses, knownCode, searchCourses, type Listed } from '@/features/courses/search';
 import { useCategories } from '@/lib/data';
 import { openCourse } from '@/lib/links';
 import { colors, radius, space } from '@/lib/theme';
@@ -69,7 +69,7 @@ export function Found({ typed, onClear }: { typed: string; onClear: () => void }
             title={<CourseName name={item.name} />}
             detail={
               <Text kind="small" tone="muted" numberOfLines={1}>
-                {item.code} · {item.field}
+                {[knownCode(item.code), item.field].filter(Boolean).join(' · ')}
               </Text>
             }
             onPress={() => openCourse(item.code)}

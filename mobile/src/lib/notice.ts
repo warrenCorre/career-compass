@@ -17,6 +17,12 @@ function show(text: string) {
   listeners.forEach((listener) => listener());
 }
 
+/** Take the message away, for a screen where it would be in the way. */
+export function hideNotice() {
+  clearTimeout(timer);
+  show('');
+}
+
 export function notify(text: string) {
   clearTimeout(timer);
   show(text);

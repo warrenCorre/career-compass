@@ -82,7 +82,7 @@ def signup(data: SignupIn, db: Db, ip: ClientIp) -> SessionOut:
         select(User).where(or_(User.email == data.email, User.username == data.username))
     ).all()
     if any(u.email == data.email for u in taken):
-        raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered.")
+        raise HTTPException(status.HTTP_409_CONFLICT, "This email already has an account.")
     if taken:
         raise HTTPException(status.HTTP_409_CONFLICT, "Username already taken.")
 

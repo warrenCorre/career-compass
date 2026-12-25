@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   content: { flexGrow: 1, gap: space.xl, paddingHorizontal: space.l },
   // The photos run off the edges of the phone.
-  photos: { flex: 1, minHeight: 240, gap: space.s, marginHorizontal: -space.xxl },
+  photos: { flex: 1, minHeight: 160, gap: space.s, marginHorizontal: -space.xxl },
   row: { flex: 1, flexDirection: 'row', gap: space.s },
   photo: { height: '100%', borderRadius: radius.m },
   text: { gap: space.s },

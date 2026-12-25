@@ -14,16 +14,18 @@ import { FitButton, HowItFits, useNoResult } from '@/features/courses/fit';
 import { Guide } from '@/features/courses/guide';
 import { Jobs } from '@/features/courses/jobs';
 import { NextSteps } from '@/features/courses/next-steps';
-import { allCourses } from '@/features/courses/search';
+import { allCourses, knownCode } from '@/features/courses/search';
 import { shareCourse } from '@/features/courses/share';
 import type { CourseDetail, SavedCourse } from '@/lib/api';
-import { useCategories, useCourse, useFit } from '@/lib/data';
+import { useCategories, useCourse } from '@/lib/data';
 import { notify } from '@/lib/notice';
 import { radius, space } from '@/lib/theme';
 
-/** Short enough for the bar. A long name with a major is cut off there, but its code says it all. */
-const barTitle = ({ code, name }: SavedCourse) =>
-  name.includes(' major in ') ? code : shortName(name).replace('Bachelor of ', '');
+/** Short enough for the bar, where the end of a long name with a major would be cut off. */
+const barTitle = ({ name }: SavedCourse) =>
+  name.includes(' major in ')
+    ? `Major in ${name.split(' major in ')[1]}`
+    : shortName(name).replace('Bachelor of ', '');
 
 export default function CourseScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
@@ -33,7 +35,6 @@ export default function CourseScreen() {
   const noResult = useNoResult();
   // The list of fields is on the phone already, so the name shows before the rest is there.
   const known = course ?? allCourses(fields ?? []).find((listed) => listed.code === code);
-  const fit = useFit(code, known?.field);
 
   const share = () =>
     course &&
@@ -60,14 +61,14 @@ export default function CourseScreen() {
           <Photo field={known.field} style={styles.photo} />
           <CourseName name={known.name} size="title" />
           <Text tone="muted">
-            {known.code} · {known.field}
+            {[knownCode(known.code), known.field].filter(Boolean).join(' · ')}
           </Text>
         </View>
       )}
       {course ? (
         <>
           <CourseFacts {...course} />
-          <HowItFits field={course.field} course={code} fit={fit} />
+          <HowItFits field={course.field} course={code} />
           <Guide guide={course.guide} />
           <Jobs jobs={course.jobs} guide={course.guide} />
           <NextSteps {...course} />

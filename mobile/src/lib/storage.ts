@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-type Key = 'refresh_token' | 'assessment';
+type Key = 'refresh_token' | `assessment.${string}`;
 
 async function load(key: Key): Promise<string | null> {
   try {
@@ -19,6 +19,7 @@ async function save(key: Key, value: string | null): Promise<void> {
 export const loadToken = () => load('refresh_token');
 export const saveToken = (token: string | null) => save('refresh_token', token);
 
-/** An unfinished assessment. */
-export const loadProgress = () => load('assessment');
-export const saveProgress = (progress: string | null) => save('assessment', progress);
+/** An unfinished assessment. Each student who uses this phone has their own. */
+export const loadProgress = (user: string) => load(`assessment.${user}`);
+export const saveProgress = (user: string, progress: string | null) =>
+  save(`assessment.${user}`, progress);

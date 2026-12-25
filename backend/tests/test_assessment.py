@@ -153,6 +153,12 @@ def test_how_one_course_fits(client, student, monkeypatch):
         lower.level,
     )
     assert fit("BSCE") is None  # engineering wasn't one of their fields
+
+    # A newer result about other fields doesn't take this one away.
+    answers = answer(["engineering", "arts"], liked=[])
+    client.post("/api/assessment", headers=me, json={"answers": answers})
+    assert fit("BSCE")
+    assert fit(result["matches"][0]["code"]) == result["matches"][0]
     assert client.get("/api/assessment/fit/NOPE", headers=me).status_code == 404
     assert client.get("/api/assessment/fit/BSCS").status_code == 401
 

@@ -17,11 +17,11 @@ import {
   type Start,
 } from '../assessment';
 
-let mockSaved: string | null = null;
+const mockSaved: Record<string, string | null> = {};
 jest.mock('../storage', () => ({
-  loadProgress: async () => mockSaved,
-  saveProgress: async (progress: string | null) => {
-    mockSaved = progress;
+  loadProgress: async (user: string) => mockSaved[user] ?? null,
+  saveProgress: async (user: string, progress: string | null) => {
+    mockSaved[user] = progress;
   },
 }));
 jest.mock('../api', () => ({ whoAmI: jest.fn(), request: jest.fn() }));
@@ -49,7 +49,7 @@ const progress: Progress = {
 };
 
 beforeEach(() => {
-  mockSaved = JSON.stringify(progress);
+  mockSaved.maya = JSON.stringify(progress);
   jest.mocked(whoAmI).mockResolvedValue({ id: 'maya' } as never);
   jest.mocked(request).mockReset();
   jest
@@ -66,14 +66,20 @@ test('an unfinished assessment carries on where the student left off', async () 
   });
 });
 
-test.each([
-  ['someone else on the same phone', { ...progress, user: 'ben' }],
-  ['older questions', { ...progress, version: 0 }],
-])('answers from %s are not used', async (_name, saved) => {
-  mockSaved = JSON.stringify(saved);
+const nothing = { version: 1, first: [], picks: [], second: [] };
+
+test('answers to older questions are not used', async () => {
+  mockSaved.maya = JSON.stringify({ ...progress, version: 0 });
+  expect(await loadStart()).toMatchObject({ second: null, progress: { ...nothing, user: 'maya' } });
+});
+
+test('two students on one phone each keep their own answers', async () => {
+  jest.mocked(whoAmI).mockResolvedValue({ id: 'ben' } as never);
   const start = await loadStart();
-  expect(start.progress).toEqual({ user: 'maya', version: 1, first: [], picks: [], second: [] });
-  expect(start.second).toBeNull();
+  expect(start.progress).toEqual({ ...nothing, user: 'ben' });
+  await submit(questions, second, { ...progress, user: 'ben' });
+  jest.mocked(whoAmI).mockResolvedValue({ id: 'maya' } as never);
+  expect((await loadStart()).progress).toEqual(progress);
 });
 
 test('it opens on the first question without an answer, on every kind of screen', () => {
@@ -89,7 +95,7 @@ test('it opens on the first question without an answer, on every kind of screen'
 });
 
 test('answers about other fields are never used for the new ones', async () => {
-  mockSaved = JSON.stringify({ ...progress, picks: ['health'] });
+  mockSaved.maya = JSON.stringify({ ...progress, picks: ['health'] });
   jest.mocked(request).mockImplementation(async (_path, options) =>
     options?.method ? partAbout(['health']) : { version: 1, questions },
   );
@@ -134,14 +140,14 @@ test.each([1, 28, 36, 80])('the progress bar never goes back when part two has %
 test('answers are kept when sending them fails, and cleared once they arrive', async () => {
   jest.mocked(request).mockRejectedValueOnce(new Error('offline'));
   await expect(submit(questions, second, progress)).rejects.toThrow('offline');
-  expect(mockSaved).not.toBeNull();
+  expect(mockSaved.maya).not.toBeNull();
 
   await submit(questions, second, progress);
   expect(request).toHaveBeenLastCalledWith('/assessment', {
     method: 'POST',
     body: { answers: { 'tech.1': 2, 'arts.1': 5, 'arts.film.can': 4 }, picks: ['arts'] },
   });
-  expect(mockSaved).toBeNull();
+  expect(mockSaved.maya).toBeNull();
 });
 
 test('shared matches list the courses in order, in words', () => {

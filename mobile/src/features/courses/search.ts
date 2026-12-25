@@ -8,6 +8,9 @@ export const allCourses = (fields: Category[]): Listed[] =>
     field.courses.map(({ code, name }) => ({ code, name, field: field.name })),
   );
 
+/** Codes such as "BSN" are used by schools. Others, such as "ABCreativeWriting", are only ours. */
+export const knownCode = (code: string) => (/^[A-Z-]+$/.test(code) ? code : undefined);
+
 /** What students call a course when that can't be read from its name or code. */
 const ALSO_CALLED: [RegExp, string][] = [
   [/\bcomp?sci\b/, 'computer science'],
