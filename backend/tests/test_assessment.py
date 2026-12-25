@@ -1,10 +1,14 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from itertools import pairwise
 
 import pytest
+from sqlalchemy import update
 
 from app import assessment
 from app.cli import COURSES_FILE
+from app.models import Assessment, now
 from tests.conftest import STUDENT, bearer
 
 COURSES = [(key, code) for key, field in assessment.FIELDS.items() for code in field["courses"]]
@@ -78,7 +82,7 @@ def test_skills_are_the_ones_the_student_said_yes_to():
     ]
 
 
-def test_student_takes_the_assessment_and_sees_the_same_result_later(client, student):
+def test_student_takes_the_assessment_and_sees_the_same_result_later(client, student, db):
     me = bearer(student)
     assert client.get("/api/assessment", headers=me).json() == []
 
@@ -101,13 +105,59 @@ def test_student_takes_the_assessment_and_sees_the_same_result_later(client, stu
     assert {s["kind"] for s in result.json()["skills"]} == {"strength"}
     assert client.get("/api/assessment", headers=me).json() == [result.json()]
 
-    # The same answers, sent in another order, give the same matches.
+    # The same answers on another day, in another order, give the same matches.
+    db.execute(update(Assessment).values(created_at=now() - timedelta(days=1)))
+    db.commit()
     backwards = dict(reversed(everything.items()))
     again = client.post("/api/assessment", headers=me, json={"answers": backwards}).json()
     assert again["matches"] == matches
     # The first result is kept, under the new one.
     history = client.get("/api/assessment", headers=me).json()
     assert [r["id"] for r in history] == [again["id"], result.json()["id"]]
+
+
+def test_sending_the_answers_again_after_a_lost_reply_saves_one_result(client, student):
+    me = bearer(student)
+    answers = answer(["tech", "health"], liked=["coding"])
+
+    def submit(answers):
+        return client.post("/api/assessment", headers=me, json={"answers": answers}).json()["id"]
+
+    with ThreadPoolExecutor(4) as pool:
+        assert len(set(pool.map(submit, [answers] * 4))) == 1
+    # Changing one answer is a new result, and so is going back to the first answers.
+    changed = submit(answers | {"tech.coding.like": 1})
+    submit(answers)
+    history = [result["id"] for result in client.get("/api/assessment", headers=me).json()]
+    assert len(history) == 3
+    assert history[1] == changed
+
+
+def test_how_one_course_fits(client, student, monkeypatch):
+    me = bearer(student)
+
+    def fit(code):
+        response = client.get(f"/api/assessment/fit/{code}", headers=me)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    assert fit("BSCS") is None
+    answers = answer(["tech", "health"], liked=["coding", "logic", "care"])
+    result = client.post("/api/assessment", headers=me, json={"answers": answers}).json()
+    assert [fit(match["code"]) for match in result["matches"]] == result["matches"]
+
+    # A course below the top five is scored too.
+    lower = assessment.rank(answers, ["tech", "health"])[-1]
+    assert (fit(lower.course_code)["score"], fit(lower.course_code)["level"]) == (
+        lower.score,
+        lower.level,
+    )
+    assert fit("BSCE") is None  # engineering wasn't one of their fields
+    assert client.get("/api/assessment/fit/NOPE", headers=me).status_code == 404
+    assert client.get("/api/assessment/fit/BSCS").status_code == 401
+
+    monkeypatch.setattr(assessment, "VERSION", assessment.VERSION + 1)
+    assert fit(result["matches"][0]["code"]) is None
 
 
 def test_student_chooses_between_fields_that_tie(client, student):

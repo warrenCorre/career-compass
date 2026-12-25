@@ -1,9 +1,10 @@
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
-from sqlalchemy import text
+from sqlalchemy import delete, text
 
 from app.cli import seed
-from app.db import engine
+from app.db import engine, get_db
+from app.main import app
 from app.models import Base, Course
 
 
@@ -40,3 +41,13 @@ def test_catalog_lists_every_course(client):
 
 def test_health(client):
     assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_health_fails_without_courses(client, db):
+    db.execute(delete(Course))
+    app.dependency_overrides[get_db] = lambda: db
+    try:
+        assert client.get("/health").status_code == 503
+    finally:
+        app.dependency_overrides.clear()
+        db.rollback()

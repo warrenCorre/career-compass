@@ -30,5 +30,16 @@ class Settings(BaseSettings):
     def allowed_origins(self) -> list[str]:
         return [o.strip().rstrip("/") for o in self.web_origins.split(",") if o.strip()]
 
+    def check(self) -> None:
+        """Refuse to start in production without what it needs."""
+        needed = {
+            "BREVO_API_KEY": self.brevo_api_key.get_secret_value(),
+            "MAIL_FROM": self.mail_from,
+            "WEB_ORIGINS": self.allowed_origins,
+        }
+        missing = [name for name, value in needed.items() if not value]
+        if self.environment == "production" and missing:
+            raise RuntimeError(f"Set these before starting in production: {', '.join(missing)}")
+
 
 settings = Settings()

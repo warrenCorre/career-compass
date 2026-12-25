@@ -59,7 +59,7 @@ def client():
 def codes(monkeypatch):
     """Reset codes that would have been emailed."""
     sent = []
-    monkeypatch.setattr(auth, "send_reset_code", lambda email, name, code: sent.append(code))
+    monkeypatch.setattr(auth, "send_reset_code", lambda email, code: sent.append(code))
     return sent
 
 

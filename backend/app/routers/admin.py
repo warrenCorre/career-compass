@@ -1,3 +1,5 @@
+import hashlib
+import json
 import uuid
 from datetime import timedelta
 from typing import Annotated, Literal
@@ -26,8 +28,8 @@ from app.schemas import (
     AdminUserOut,
     AdminUsersOut,
     CourseCountOut,
-    GuideContent,
     OverviewOut,
+    PublishIn,
 )
 from app.security import hash_token, match_totp, new_token, verify_password
 
@@ -164,32 +166,55 @@ def update_user(user_id: uuid.UUID, data: AdminUserIn, db: Db) -> AdminUserOut:
     return AdminUserOut.model_validate(user)
 
 
+def _guide_out(course: Course, texts: dict[str, dict]) -> AdminGuideOut:
+    draft, published = texts.get("draft"), texts.get("published")
+    seen = json.dumps([draft, published], sort_keys=True)
+    return AdminGuideOut(
+        code=course.code,
+        name=course.name,
+        draft=draft,
+        published=published,
+        version=hashlib.sha256(seen.encode()).hexdigest(),
+    )
+
+
+def _guide_of(db: Db, course: Course) -> AdminGuideOut:
+    saved = db.scalars(select(CourseGuide).where(CourseGuide.course_id == course.id))
+    return _guide_out(course, {guide.status: guide.content for guide in saved})
+
+
 @router.get("/guides")
 def list_guides(db: Db) -> list[AdminGuideOut]:
-    saved = {(g.course_id, g.status): g.content for g in db.scalars(select(CourseGuide))}
+    saved: dict[int, dict[str, dict]] = {}
+    for guide in db.scalars(select(CourseGuide)):
+        saved.setdefault(guide.course_id, {})[guide.status] = guide.content
     return [
-        AdminGuideOut(
-            code=course.code,
-            name=course.name,
-            draft=saved.get((course.id, "draft")),
-            published=saved.get((course.id, "published")),
-        )
+        _guide_out(course, saved.get(course.id, {}))
         for course in db.scalars(select(Course).order_by(Course.category_id, Course.name))
     ]
 
 
-@router.put("/guides/{code}/published", status_code=status.HTTP_204_NO_CONTENT)
+@router.put("/guides/{code}/published")
 def publish_guide(
-    content: GuideContent,
+    data: PublishIn,
     course: Annotated[Course, Depends(find_course)],
     admin: CurrentAdmin,
     db: Db,
-) -> None:
+) -> AdminGuideOut:
     """Show this text to students. The admin may have edited the draft first."""
+    # Locked, so that of two people publishing at the same moment, the second is refused.
+    db.execute(select(Course.id).where(Course.id == course.id).with_for_update())
+    if _guide_of(db, course).version != data.version:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Someone changed this guide after you opened it, so your text was not published. "
+            "Copy what you want to keep, then open the newest version.",
+        )
     try:
-        guides.publish(db, course, content, admin)
+        guides.publish(db, course, data.content, admin)
     except guides.GuideError as error:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
+    return _guide_of(db, course)
 
 
 @router.delete("/guides/{code}/{which}", status_code=status.HTTP_204_NO_CONTENT)

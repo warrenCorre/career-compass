@@ -17,7 +17,8 @@ from app.models import now
 
 ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
 
-_hasher = PasswordHasher()
+# OWASP's minimum. The library's default takes 64 MB each time, too much for a class at once.
+_hasher = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 _secret = settings.secret_key.get_secret_value().encode()
 # Checked when an account doesn't exist, so both cases take the same time.
 _dummy_hash = _hasher.hash(secrets.token_urlsafe())
@@ -41,6 +42,10 @@ def verify_password(password: str, password_hash: str | None) -> bool:
     except (VerificationError, InvalidHashError):
         return False
     return password_hash is not None
+
+
+def is_outdated(password_hash: str) -> bool:
+    return _hasher.check_needs_rehash(password_hash)
 
 
 def new_token() -> str:

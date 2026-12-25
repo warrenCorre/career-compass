@@ -7,7 +7,7 @@ from app.config import settings
 logger = logging.getLogger("uvicorn.error")
 
 
-def send_reset_code(email: str, name: str, code: str) -> None:
+def send_reset_code(email: str, code: str) -> None:
     api_key = settings.brevo_api_key.get_secret_value()
     if not api_key:
         if settings.environment == "development":
@@ -17,7 +17,7 @@ def send_reset_code(email: str, name: str, code: str) -> None:
         return
 
     text = (
-        f"Hi {name},\n\nYour CareerCompass reset code is {code}. It works for 15 minutes.\n\n"
+        f"Hi,\n\nYour CareerCompass reset code is {code}. It works for 15 minutes.\n\n"
         "If you didn't ask for this, you can ignore this email."
     )
     try:

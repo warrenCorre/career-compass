@@ -285,6 +285,12 @@ class AdminGuideOut(BaseModel):
     name: str
     draft: GuideContent | None
     published: GuideContent | None
+    version: str  # sent back when publishing
+
+
+class PublishIn(BaseModel):
+    content: GuideContent
+    version: str  # what the reviewer had opened
 
 
 class AdminLoginIn(BaseModel):

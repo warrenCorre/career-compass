@@ -4,7 +4,7 @@ import uuid
 from datetime import timedelta
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, status
-from sqlalchemy import or_, select, update
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -31,6 +31,7 @@ from app.security import (
     hash_password,
     hash_reset_code,
     hash_token,
+    is_outdated,
     new_token,
     verify_password,
 )
@@ -38,7 +39,7 @@ from app.security import (
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 REFRESH_LIFETIME = timedelta(days=60)
-# If a phone loses signal before the new token arrives, it can retry with the old one.
+# Requests this close together may cross, so they don't cancel each other's new token.
 REFRESH_RETRY_WINDOW = timedelta(seconds=30)
 RESET_CODE_LIFETIME = timedelta(minutes=15)
 RESET_CODE_ATTEMPTS = 5
@@ -61,6 +62,11 @@ def issue_tokens(db: Session, user: User, family_id: uuid.UUID) -> TokensOut:
 
 def start_session(db: Session, user: User) -> SessionOut:
     user.last_login_at = now()
+    db.execute(
+        delete(RefreshToken).where(
+            RefreshToken.user_id == user.id, RefreshToken.expires_at <= now()
+        )
+    )
     tokens = issue_tokens(db, user, uuid.uuid4())
     db.commit()
     return SessionOut(user=UserOut.model_validate(user), **tokens.model_dump())
@@ -68,8 +74,9 @@ def start_session(db: Session, user: User) -> SessionOut:
 
 @router.post("/signup", status_code=status.HTTP_201_CREATED)
 def signup(data: SignupIn, db: Db, ip: ClientIp) -> SessionOut:
-    # High enough for a class signing up together on school Wi-Fi.
-    limits.hit(db, "signup", ip, limit=100, per=timedelta(hours=1))
+    # A whole school can share one address: 1,000 students an hour, with room for second tries.
+    # Guessing one student's password is stopped by the limits per account, in login().
+    limits.hit(db, "signup", ip, limit=3000, per=timedelta(hours=1))
     taken = db.scalars(
         select(User).where(or_(User.email == data.email, User.username == data.username))
     ).all()
@@ -91,7 +98,7 @@ def signup(data: SignupIn, db: Db, ip: ClientIp) -> SessionOut:
 @router.post("/check-username")
 def check_username(data: UsernameIn, db: Db, ip: ClientIp) -> UsernameOut:
     """Signing up says the same when a username is taken, so this gives nothing new away."""
-    limits.hit(db, "check-username", ip, limit=1000, per=timedelta(hours=1))
+    limits.hit(db, "check-username", ip, limit=10_000, per=timedelta(hours=1))
     taken = db.scalar(select(User.id).where(User.username == data.username))
     return UsernameOut(available=taken is None)
 
@@ -99,17 +106,22 @@ def check_username(data: UsernameIn, db: Db, ip: ClientIp) -> UsernameOut:
 @router.post("/login")
 def login(data: LoginIn, db: Db, ip: ClientIp) -> SessionOut:
     window = timedelta(minutes=15)
-    limits.hit(db, "login-ip", ip, limit=200, per=window)
+    limits.hit(db, "login-ip", ip, limit=1000, per=window)
     limits.hit(db, "login-account", data.identifier, limit=50, per=window)
     limits.hit(db, "login", data.identifier, ip, limit=5, per=window)
 
+    # Locked, so logging in can't undo a password change that happens at the same moment.
     user = db.scalar(
-        select(User).where(or_(User.email == data.identifier, User.username == data.identifier))
+        select(User)
+        .where(or_(User.email == data.identifier, User.username == data.identifier))
+        .with_for_update(key_share=True)
     )
     correct = verify_password(data.password, user.password_hash if user else None)
     if not user or not correct or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong username, email or password.")
 
+    if is_outdated(user.password_hash):
+        user.password_hash = hash_password(data.password)
     limits.clear(db, "login", data.identifier, ip)
     return start_session(db, user)
 
@@ -122,26 +134,53 @@ def revoke_family(db: Session, family_id: uuid.UUID) -> None:
     )
 
 
+def lock_token_owner(db: Session, token_hash: str) -> User | None:
+    """Anything that changes a student's logins locks the student first, then their tokens."""
+    return db.scalar(
+        select(User)
+        .join(RefreshToken, RefreshToken.user_id == User.id)
+        .where(RefreshToken.token_hash == token_hash)
+        .with_for_update(key_share=True, of=User)
+    )
+
+
 @router.post("/refresh")
 def refresh(data: RefreshIn, db: Db) -> TokensOut:
+    """Swap a refresh token for new tokens.
+
+    The reply can get lost, so the old token keeps working until the new one has been used.
+    """
     expired = HTTPException(status.HTTP_401_UNAUTHORIZED, "Please log in again.")
-    token = db.scalar(
-        select(RefreshToken)
-        .where(RefreshToken.token_hash == hash_token(data.refresh_token))
-        .with_for_update()
-    )
-    if not token or token.revoked_at or token.expires_at <= now():
+    token_hash = hash_token(data.refresh_token)
+    user = lock_token_owner(db, token_hash)
+    # Read after the lock, so it shows what an earlier request did.
+    token = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == token_hash))
+    if not user or not user.is_active or not token or token.expires_at <= now():
         raise expired
-    if token.rotated_at and token.rotated_at < now() - REFRESH_RETRY_WINDOW:
-        # An old token came back, so someone may have copied it. End this login everywhere.
+
+    family = RefreshToken.family_id == token.family_id
+    replaced = token.rotated_at and db.scalar(
+        select(RefreshToken.id).where(family, RefreshToken.rotated_at > token.rotated_at).limit(1)
+    )
+    if token.revoked_at or replaced:
+        # Two phones hold tokens from one login, so someone copied one. End it for both.
         revoke_family(db, token.family_id)
         db.commit()
         raise expired
-    user = db.get(User, token.user_id)
-    if not user or not user.is_active:
-        raise expired
 
-    token.rotated_at = token.rotated_at or now()
+    if not token.rotated_at or token.rotated_at < now() - REFRESH_RETRY_WINDOW:
+        # Any other unused token was in a reply that never arrived.
+        db.execute(
+            update(RefreshToken)
+            .where(
+                family,
+                RefreshToken.id != token.id,
+                RefreshToken.rotated_at.is_(None),
+                RefreshToken.revoked_at.is_(None),
+            )
+            .values(revoked_at=now())
+        )
+    token.rotated_at = now()
     tokens = issue_tokens(db, user, token.family_id)
     db.commit()
     return tokens
@@ -149,9 +188,9 @@ def refresh(data: RefreshIn, db: Db) -> TokensOut:
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(data: RefreshIn, db: Db) -> None:
-    token = db.scalar(
-        select(RefreshToken).where(RefreshToken.token_hash == hash_token(data.refresh_token))
-    )
+    token_hash = hash_token(data.refresh_token)
+    lock_token_owner(db, token_hash)
+    token = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == token_hash))
     if token:
         revoke_family(db, token.family_id)
         db.commit()
@@ -176,7 +215,7 @@ def forgot_password(
             )
         )
         db.commit()
-        background.add_task(send_reset_code, user.email, user.first_name, code)
+        background.add_task(send_reset_code, user.email, code)
     # Same answer either way, so nobody can use this to find out who has an account.
     return Message(message="If that email has an account, we sent it a reset code.")
 
@@ -186,7 +225,9 @@ def reset_password(data: ResetPasswordIn, db: Db, ip: ClientIp) -> Message:
     limits.hit(db, "reset-ip", ip, limit=50, per=timedelta(hours=1))
     invalid = HTTPException(status.HTTP_400_BAD_REQUEST, "That code is wrong or has expired.")
 
-    user = db.scalar(select(User).where(User.email == data.email, User.is_active))
+    user = db.scalar(
+        select(User).where(User.email == data.email, User.is_active).with_for_update(key_share=True)
+    )
     reset = db.get(PasswordReset, user.id, with_for_update=True) if user else None
     if not user or not reset or reset.expires_at <= now():
         raise invalid
@@ -204,5 +245,9 @@ def reset_password(data: ResetPasswordIn, db: Db, ip: ClientIp) -> Message:
         .where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
         .values(revoked_at=now())
     )
+    # The code proved who they are, so earlier wrong passwords don't keep them out.
+    for identifier in (user.email, user.username):
+        limits.clear(db, "login", identifier, ip)
+        limits.clear(db, "login-account", identifier)
     db.commit()
     return Message(message="Password changed. Please log in.")

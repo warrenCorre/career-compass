@@ -24,10 +24,14 @@ ClientIp = Annotated[str, Depends(client_ip)]
 
 
 def token_ids(
+    request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> tuple[uuid.UUID, uuid.UUID] | None:
     """The student and the login that a request's token says it is from."""
-    return read_access_token(credentials.credentials) if credentials else None
+    ids = read_access_token(credentials.credentials) if credentials else None
+    if ids:
+        request.state.user_id = ids[0]  # for the request log
+    return ids
 
 
 TokenIds = Annotated[tuple[uuid.UUID, uuid.UUID] | None, Depends(token_ids)]

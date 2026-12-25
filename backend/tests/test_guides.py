@@ -51,6 +51,10 @@ def gemini(monkeypatch):
     return fake
 
 
+def nursing_guide(client):
+    return next(g for g in client.get("/api/admin/guides").json() if g["code"] == "BSN")
+
+
 def test_every_course_has_real_jobs_and_pay(client):
     for category in client.get("/api/categories").json():
         for course in category["courses"]:
@@ -73,12 +77,13 @@ def test_students_see_a_guide_only_after_an_admin_publishes_it(
     assert client.get("/api/courses/BSN").json()["guide"] is None
 
     login(client, totp.now())
-    listed = {g["code"]: g for g in client.get("/api/admin/guides").json()}
-    assert listed["BSN"]["draft"] == guide()
+    opened = nursing_guide(client)
+    assert opened["draft"] == guide()
 
     edited = guide(good_fit=["You like working in a team.", "You like helping people."])
     path = "/api/admin/guides/BSN/published"
-    assert client.put(path, json=edited, headers=ORIGIN).status_code == 204
+    body = {"content": edited, "version": opened["version"]}
+    assert client.put(path, json=body, headers=ORIGIN).status_code == 200
     assert client.get("/api/courses/BSN").json()["guide"] == edited
 
     # A newer draft doesn't replace what students see.
@@ -93,8 +98,33 @@ def test_students_see_a_guide_only_after_an_admin_publishes_it(
 def test_only_admins_can_see_drafts_or_publish(client):
     assert client.get("/api/admin/guides").status_code == 401
     path = "/api/admin/guides/BSN/published"
-    assert client.put(path, json=guide(), headers=ORIGIN).status_code == 401
+    body = {"content": guide(), "version": ""}
+    assert client.put(path, json=body, headers=ORIGIN).status_code == 401
     assert client.delete(path, headers=ORIGIN).status_code == 401
+
+
+def test_a_second_reviewer_cannot_overwrite_the_first(client, db, nursing, gemini, totp):  # noqa: F811
+    gemini.answers = [guide()]
+    guides.write_draft(db, nursing)
+    login(client, totp.now())
+    path = "/api/admin/guides/BSN/published"
+
+    def publish(first_strength, version):
+        text = guide(good_fit=[first_strength, "You like helping people."])
+        body = {"content": text, "version": version}
+        return client.put(path, json=body, headers=ORIGIN)
+
+    both_opened = nursing_guide(client)["version"]
+    saved = publish("You like working in a team.", both_opened)
+    assert saved.status_code == 200
+    refused = publish("You like the night shift.", both_opened)
+    assert refused.status_code == 409
+    assert "Someone changed this guide" in refused.json()["detail"]
+    shown = client.get("/api/courses/BSN").json()["guide"]
+    assert shown["good_fit"][0] == "You like working in a team."
+
+    # The answer to a save is enough to save again.
+    assert publish("You stay calm.", saved.json()["version"]).status_code == 200
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,8 @@
 from datetime import date
 
-from app import facts
+import pytest
+
+from app import facts, schools
 from tests.conftest import STUDENT, bearer
 
 
@@ -41,6 +43,58 @@ def test_schools_can_be_narrowed_down(client):
     second = client.get("/api/schools", params={"offset": 30}).json()
     assert second["schools"][0] != everything["schools"][0]
     assert client.get("/api/schools", params={"type": "free"}).status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("search", "first"),
+    [
+        ("UP Diliman", "University of the Philippines, Diliman"),
+        ("uplb", "University of the Philippines-Los Baños"),
+        ("up los banos", "University of the Philippines-Los Baños"),
+        ("PUP", "Polytechnic University of the Philippines"),
+        ("PUP Taguig", "Polytechnic University of the Philippines, Taguig"),
+        ("DLSU", "De La Salle University"),
+        ("ADMU", "Ateneo de Manila University, Quezon City"),
+        ("MSU-IIT", "Mindanao State University - Iligan Institute of Technology"),
+        ("TIP", "Technological Institute of the Philippines"),
+        ("BulSU", "Bulacan State University-Main"),
+        ("far eastern univ", "Far Eastern University"),
+    ],
+)
+def test_schools_are_found_by_the_names_students_use(client, search, first):
+    found = client.get("/api/schools", params={"search": search}).json()["schools"]
+    assert found[0]["name"] == first
+
+
+def test_short_names_come_after_names_and_before_places():
+    # Some schools write UST and FEU in their own name.
+    for short, full in (
+        ("UST", "University of Santo Tomas"),
+        ("FEU", "Far Eastern University"),
+    ):
+        names = [school["name"] for school in schools.find("", short, None)]
+        assert full in names
+        assert all(short in name.split() for name in names[: names.index(full)])
+    # "UP" is never the University of Perpetual Help, and Upi comes later.
+    up = [school["name"].casefold() for school in schools.find("", "UP", None)]
+    assert all(name.startswith("university of the philippines") for name in up[:10])
+    assert not any("perpetual" in name for name in up)
+    # PUP Access Road is an address.
+    pup = schools.find("", "PUP", None)
+    assert all("Polytechnic University" in school["name"] for school in pup)
+
+
+def test_every_school_alias_leads_to_a_real_school():
+    for alias, name in schools.ALIASES.items():
+        found = schools.find("", alias, None)
+        assert any(school["name"].casefold().startswith(name) for school in found), alias
+
+
+def test_regions_are_in_their_usual_order(client):
+    regions = client.get("/api/schools").json()["regions"]
+    assert len(regions) == len(schools.REGION_ORDER)
+    for region, start in zip(regions, schools.REGION_ORDER, strict=True):
+        assert region.startswith(start)
 
 
 def test_school_list_has_no_personal_contacts(client):
