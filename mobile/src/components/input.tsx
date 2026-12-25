@@ -11,12 +11,14 @@ type FieldProps = ComponentProps<typeof TextInput> & {
   /** For a search field, where the placeholder says enough. Screen readers still get the label. */
   hideLabel?: boolean;
   error?: string;
+  /** Something to know before typing. An error takes its place. */
+  help?: string;
   /** Good news about what they typed. */
   good?: string;
   icon?: string;
 };
 
-export function Field({ label, hideLabel, error, good, icon, secureTextEntry, style, ...props }: FieldProps) {
+export function Field({ label, hideLabel, help, error, good, icon, secureTextEntry, style, ...props }: FieldProps) {
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
   return (
@@ -53,9 +55,13 @@ export function Field({ label, hideLabel, error, good, icon, secureTextEntry, st
           </Touch>
         )}
       </View>
-      {(error || good) && (
-        <Text kind="small" tone={error ? 'danger' : 'green'} accessibilityLiveRegion="polite">
-          {error || good}
+      {(error || good || help) && (
+        <Text
+          kind="small"
+          tone={error ? 'danger' : good ? 'green' : 'muted'}
+          accessibilityLiveRegion={error || good ? 'polite' : 'none'}
+        >
+          {error || good || help}
         </Text>
       )}
     </View>

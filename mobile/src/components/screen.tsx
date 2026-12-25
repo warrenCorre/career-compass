@@ -1,5 +1,6 @@
 import { useState, type PropsWithChildren, type ReactNode } from 'react';
-import { KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, StyleSheet, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Background } from '@/components/background';
@@ -19,7 +20,10 @@ type ScreenProps = PropsWithChildren<{
   titleAfter?: number;
   /** Stays in place under the bar, such as a search field. */
   top?: ReactNode;
-  /** Stays at the bottom, above the keyboard. For the one main action. */
+  /**
+   * Stays at the bottom, for the one main action. The keyboard covers it, so the button of a form
+   * goes under its last field instead.
+   */
   footer?: ReactNode;
   refresh?: { refreshing: boolean; refresh: () => void };
   /** Turn off for a screen with its own list. */
@@ -48,7 +52,7 @@ export function Screen({
   const bottom = tab ? 0 : insets.bottom;
 
   return (
-    <KeyboardAvoidingView behavior="padding" enabled={!tab} style={styles.screen}>
+    <View style={styles.screen}>
       {circles && <Background />}
       <View style={[{ paddingTop: insets.top }, scrolled && styles.raised]}>
         <View style={[styles.bar, tab && styles.tabBar]}>
@@ -66,7 +70,9 @@ export function Screen({
         {top && <View style={styles.top}>{top}</View>}
       </View>
       {scroll ? (
-        <ScrollView
+        <KeyboardAwareScrollView
+          // Room for an error and the next field, so students see where they are.
+          bottomOffset={96}
           contentContainerStyle={[styles.content, { paddingBottom: (footer ? 0 : bottom) + space.xxl }]}
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={32}
@@ -87,12 +93,12 @@ export function Screen({
           }
         >
           {children}
-        </ScrollView>
+        </KeyboardAwareScrollView>
       ) : (
         <View style={styles.fill}>{children}</View>
       )}
       {footer && <View style={[styles.footer, { paddingBottom: bottom + space.m }]}>{footer}</View>}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

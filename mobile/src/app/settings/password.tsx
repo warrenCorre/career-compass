@@ -31,7 +31,7 @@ export default function ChangePassword() {
   }
 
   return (
-    <Screen title="Change password" footer={<Submit form={form} title="Change password" onPress={submit} />}>
+    <Screen title="Change password">
       <Text tone="muted">You stay logged in here. Any other phone will have to log in again.</Text>
       <View style={styles.fields}>
         <Field
@@ -43,6 +43,7 @@ export default function ChangePassword() {
           {...form.bind('password', 'new_password')}
         />
         <NewPassword label="New password" {...form.bind('new_password', submit)} />
+        <Submit form={form} title="Change password" onPress={submit} />
       </View>
       <Text kind="small" tone="muted">
         Forgot your current one? Log out, then choose “Forgot your password?” on the login screen.

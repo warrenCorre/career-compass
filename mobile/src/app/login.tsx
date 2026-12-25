@@ -30,7 +30,7 @@ export default function Login() {
 
   const about = from.course ? 'this course' : from.field;
   return (
-    <Screen circles footer={<Submit form={form} title="Log in" onPress={submit} />}>
+    <Screen circles>
       <View style={styles.top}>
         <Logo size={64} color={colors.green} needle={colors.white} />
         <Intro
@@ -56,6 +56,7 @@ export default function Login() {
           maxLength={128}
           {...form.bind('password', submit)}
         />
+        <Submit form={form} title="Log in" onPress={submit} />
         <View>
           <Prompt
             title="Forgot your password?"

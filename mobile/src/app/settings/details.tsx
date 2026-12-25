@@ -57,7 +57,7 @@ function Details({ me }: { me: User }) {
   }
 
   return (
-    <Screen title="My details" onBack={back} footer={<Submit form={form} title="Save" onPress={save} />}>
+    <Screen title="My details" onBack={back}>
       <View style={styles.fields}>
         <Field
           label="First name"
@@ -74,6 +74,7 @@ function Details({ me }: { me: User }) {
           {...form.bind('last_name', 'age')}
         />
         <Field label="Age" keyboardType="number-pad" maxLength={3} {...form.bind('age', save)} />
+        <Submit form={form} title="Save" onPress={save} />
       </View>
       <Panel style={styles.fixed}>
         <Fact name="Username" value={me.username} />

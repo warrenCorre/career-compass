@@ -9,14 +9,9 @@ import { Touch } from '@/components/touch';
 import { radius, space } from '@/lib/theme';
 
 /** The start of a login screen: what it is for, in a line or two. */
-export function Intro({ step, title, text }: { step?: string; title: string; text: string }) {
+export function Intro({ title, text }: { title: string; text: string }) {
   return (
     <View style={styles.intro}>
-      {step && (
-        <Text kind="small" tone="muted">
-          {step}
-        </Text>
-      )}
       <Text kind="display">{title}</Text>
       <Text tone="muted">{text}</Text>
     </View>
@@ -30,7 +25,7 @@ type SubmitProps = {
   onPress: () => void;
 };
 
-/** The button of a form, for the bottom of the screen, with anything that went wrong above it. */
+/** The button of a form, right under its last field, with anything that went wrong above it. */
 export function Submit({ form, title, kind, onPress }: SubmitProps) {
   return (
     <View style={styles.submit}>
@@ -64,23 +59,16 @@ export function Prompt({ text, title, onPress, disabled }: PromptProps) {
 }
 
 /** For choosing a password, with the rule in sight while they type. */
-export function NewPassword({ error, ...props }: ComponentProps<typeof Field>) {
+export function NewPassword(props: ComponentProps<typeof Field>) {
   return (
-    <View style={styles.password}>
-      <Field
-        {...props}
-        error={error}
-        secureTextEntry
-        autoCapitalize="none"
-        autoComplete="new-password"
-        maxLength={128}
-      />
-      {!error && (
-        <Text kind="small" tone="muted">
-          At least 8 characters, with a number.
-        </Text>
-      )}
-    </View>
+    <Field
+      help="At least 8 characters, with a number."
+      {...props}
+      secureTextEntry
+      autoCapitalize="none"
+      autoComplete="new-password"
+      maxLength={128}
+    />
   );
 }
 
@@ -102,5 +90,4 @@ const styles = StyleSheet.create({
   prompt: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   link: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space.s },
   alone: { marginLeft: -space.s },
-  password: { gap: space.s },
 });

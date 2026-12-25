@@ -6,6 +6,7 @@ import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { Crash, Notice } from '@/components/state';
 import { restoreSession } from '@/lib/api';
@@ -49,7 +50,7 @@ export default function RootLayout() {
 
   if (!ready) return null;
   return (
-    <>
+    <KeyboardProvider>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.page } }}
@@ -76,6 +77,6 @@ export default function RootLayout() {
         <Stack.Screen name="privacy" />
       </Stack>
       <Notice />
-    </>
+    </KeyboardProvider>
   );
 }

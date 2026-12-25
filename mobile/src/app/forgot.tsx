@@ -43,7 +43,6 @@ export default function Forgot() {
         key="email"
         circles
         onBack={goBack}
-        footer={<Submit form={form} title="Send the code" onPress={sendCode} />}
       >
         <Intro
           title="Forgot your password?"
@@ -59,6 +58,7 @@ export default function Forgot() {
             maxLength={254}
             {...form.bind('email', sendCode)}
           />
+          <Submit form={form} title="Send the code" onPress={sendCode} />
           <Prompt
             title="I already have a code"
             disabled={form.busy}
@@ -92,7 +92,6 @@ export default function Forgot() {
       key="code"
       circles
       onBack={toEmail}
-      footer={<Submit form={form} title="Change password" onPress={submit} />}
     >
       <Intro
         title="Check your email"
@@ -108,6 +107,7 @@ export default function Forgot() {
           {...form.bind('code', 'new_password')}
         />
         <NewPassword label="New password" {...form.bind('new_password', submit)} />
+        <Submit form={form} title="Change password" onPress={submit} />
         <View>
           {sentAgain ? (
             <Text tone="muted" accessibilityLiveRegion="polite">

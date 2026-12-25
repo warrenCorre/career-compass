@@ -27,10 +27,7 @@ export default function DeleteMyAccount() {
   }
 
   return (
-    <Screen
-      title="Delete account"
-      footer={<Submit form={form} title="Delete for good" kind="danger" onPress={submit} />}
-    >
+    <Screen title="Delete account">
       <Panel style={{ gap: space.s }}>
         <Text kind="heading">This removes</Text>
         <Point text="Your name, age, username and email" />
@@ -46,6 +43,7 @@ export default function DeleteMyAccount() {
         maxLength={128}
         {...form.bind('password', submit)}
       />
+      <Submit form={form} title="Delete for good" kind="danger" onPress={submit} />
     </Screen>
   );
 }
