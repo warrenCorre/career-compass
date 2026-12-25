@@ -49,7 +49,7 @@ export default function Profile() {
       </Section>
       <Group>
         <Row icon="logout" title="Log out" onPress={() => setLeaving(true)} />
-        <Row icon="close" title="Delete account" tone="danger" onPress={() => router.push('/settings/delete')} />
+        <Row icon="delete" title="Delete account" tone="danger" onPress={() => router.push('/settings/delete')} />
       </Group>
 
       <Sheet title="Log out?" visible={leaving} onClose={() => setLeaving(false)}>

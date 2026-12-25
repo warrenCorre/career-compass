@@ -33,6 +33,7 @@ const icons = {
   person: { ios: 'person', android: 'person', web: 'person' },
   back: { ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' },
   close: { ios: 'xmark', android: 'close', web: 'close' },
+  delete: { ios: 'trash', android: 'delete', web: 'delete' },
   down: { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' },
   up: { ios: 'chevron.up', android: 'keyboard_arrow_up', web: 'keyboard_arrow_up' },
   saved: { ios: 'bookmark.fill', android: 'bookmark_added', web: 'bookmark_added' },

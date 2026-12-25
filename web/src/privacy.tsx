@@ -21,6 +21,12 @@ export function Privacy() {
           Your name, age, username and email, a scrambled form of your password that we can&apos;t
           read, your assessment answers and results, and the courses you save.
         </p>
+        <h2>On your phone</h2>
+        <p>
+          So that they work without signal, your results, saved courses and the pages you opened are
+          also kept on your phone until you log out. An unfinished assessment stays, so that you can
+          carry on.
+        </p>
         <h2>Why</h2>
         <p>
           To log you in, to show your matches, and to email you a code when you forget your password.
@@ -35,7 +41,7 @@ export function Privacy() {
         <p>The app never sends your details or your answers to an AI service.</p>
         <h2>Your choices</h2>
         <p>
-          You can correct your details or delete your account in the app, under Account. Deleting it
+          You can correct your details or delete your account in the app, under Profile. Deleting it
           removes your details, results and saved courses.
         </p>
       </div>
