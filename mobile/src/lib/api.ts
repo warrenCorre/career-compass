@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import type { Href } from 'expo-router';
 
 import type { components } from './api-types';
 import { clear, load, peek, put, restore } from './cache';
@@ -81,8 +82,8 @@ async function send<T>(path: string, { method = 'GET', body, token }: Options = 
 
 export type Session = {
   status: 'loading' | 'signedOut' | 'signedIn';
-  /** The field they picked while looking around, before they had an account. */
-  field?: string;
+  /** The screen to open after logging in, when they came from somewhere as a guest. */
+  next?: Href;
 };
 
 let session: Session = { status: 'loading' };
@@ -113,14 +114,14 @@ export async function restoreSession() {
   setSession({ status: refreshToken ? 'signedIn' : 'signedOut' });
 }
 
-async function start(result: Schemas['SessionOut'], field?: string) {
+async function start(result: Schemas['SessionOut'], next?: Href) {
   login += 1;
   clear();
   put('me', result.user);
   refreshToken = result.refresh_token;
   accessToken = result.access_token;
   await saveToken(refreshToken);
-  setSession({ status: 'signedIn', field });
+  setSession({ status: 'signedIn', next });
 }
 
 async function end() {
@@ -131,12 +132,12 @@ async function end() {
   await saveToken(null);
 }
 
-export async function logIn(body: Schemas['LoginIn'], field?: string) {
-  await start(await send('/auth/login', { method: 'POST', body }), field);
+export async function logIn(body: Schemas['LoginIn'], next?: Href) {
+  await start(await send('/auth/login', { method: 'POST', body }), next);
 }
 
-export async function signUp(body: Schemas['SignupIn'], field?: string) {
-  await start(await send('/auth/signup', { method: 'POST', body }), field);
+export async function signUp(body: Schemas['SignupIn'], next?: Href) {
+  await start(await send('/auth/signup', { method: 'POST', body }), next);
 }
 
 export const checkUsername = (username: string) =>

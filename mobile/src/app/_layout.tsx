@@ -18,7 +18,7 @@ SplashScreen.preventAutoHideAsync();
 export const unstable_settings = { screenErrorBoundary: Crash };
 
 export default function RootLayout() {
-  const { status, field } = useSession();
+  const { status, next } = useSession();
   const before = useRef(status);
   const [fontsLoaded, fontError] = useFonts({
     Figtree_400Regular,
@@ -38,11 +38,14 @@ export default function RootLayout() {
     const cameFrom = before.current;
     before.current = status;
     if (cameFrom === 'loading' || cameFrom === status) return;
-    // Pages that need no login stay open under the login screens, so start from the first screen.
-    if (router.canDismiss()) router.dismissAll();
-    router.replace(status === 'signedIn' ? '/' : '/welcome');
-    if (field) router.push({ pathname: '/assessment', params: { field } });
-  }, [status, field]);
+    // The router first has to take away the screens that are now closed to them.
+    setTimeout(() => {
+      // Pages that need no login stay open under the login screens, so start from the first screen.
+      if (router.canDismiss()) router.dismissAll();
+      router.replace(status === 'signedIn' ? '/' : '/welcome');
+      if (next) router.push(next);
+    });
+  }, [status, next]);
 
   if (!ready) return null;
   return (
