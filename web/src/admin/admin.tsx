@@ -2,13 +2,24 @@ import { useState, type FormEvent } from 'react';
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router';
 
 import { Logo } from '../logo';
+import { AcceptInvite } from './accept-invite';
 import { api, type Admin as AdminUser } from './api';
 import { GuideEditor, Guides } from './guides';
 import { Overview } from './overview';
+import { Staff } from './staff';
 import { Students } from './students';
 import { Button, Field, Problem, useApi } from './ui';
 
 export default function Admin() {
+  return (
+    <Routes>
+      <Route path="invite" element={<AcceptInvite />} />
+      <Route path="*" element={<SignedIn />} />
+    </Routes>
+  );
+}
+
+function SignedIn() {
   const { data: me, error, reload } = useApi<AdminUser>('/admin/me');
   if (!me && !error) return <p className="p-8 text-muted">Loading…</p>;
   if (!me) return <Login onDone={reload} />;
@@ -36,7 +47,7 @@ function Login({ onDone }: { onDone: () => void }) {
   return (
     <main className="mx-auto max-w-sm px-5 pt-16">
       <Logo className="h-10" />
-      <h1 className="mt-6 text-3xl">Admin log in</h1>
+      <h1 className="mt-6 text-3xl">Admin and staff log in</h1>
       <form onSubmit={submit} className="mt-6 space-y-4">
         <Field label="Email" name="email" type="email" autoComplete="username" required />
         <Field label="Password" name="password" type="password" autoComplete="current-password" required />
@@ -61,11 +72,15 @@ function Login({ onDone }: { onDone: () => void }) {
 const tabs = [
   ['', 'Overview'],
   ['guides', 'Course guides'],
+];
+const adminTabs = [
   ['students', 'Students'],
+  ['staff', 'Staff'],
 ];
 
 function Panel({ me }: { me: AdminUser }) {
   const [problem, setProblem] = useState('');
+  const isAdmin = me.role === 'admin';
   async function logOut() {
     try {
       await api('/admin/logout', 'POST');
@@ -82,10 +97,10 @@ function Panel({ me }: { me: AdminUser }) {
             <Logo className="h-7" needle="white" />
           </Link>
           <nav className="order-last flex w-full gap-5 overflow-x-auto sm:order-none sm:w-auto">
-            {tabs.map(([to, title]) => (
+            {[...tabs, ...(isAdmin ? adminTabs : [])].map(([to, title]) => (
               <NavLink
                 key={to}
-                to={`/admin/${to}`}
+                to={to ? `/admin/${to}` : '/admin'}
                 end={!to}
                 className={({ isActive }) =>
                   `border-b-2 py-2 font-semibold whitespace-nowrap ${isActive ? 'border-green text-green' : 'border-transparent text-muted hover:text-ink'}`
@@ -96,7 +111,9 @@ function Panel({ me }: { me: AdminUser }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-4">
-            <span className="hidden text-sm text-muted md:block">{me.email}</span>
+            <span className="hidden text-sm text-muted md:block">
+              {me.email}, {me.role}
+            </span>
             <Button kind="outline" onClick={logOut}>
               Log out
             </Button>
@@ -109,7 +126,8 @@ function Panel({ me }: { me: AdminUser }) {
           <Route index element={<Overview />} />
           <Route path="guides" element={<Guides />} />
           <Route path="guides/:code" element={<GuideEditor />} />
-          <Route path="students" element={<Students />} />
+          {isAdmin && <Route path="students" element={<Students />} />}
+          {isAdmin && <Route path="staff" element={<Staff />} />}
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
       </main>

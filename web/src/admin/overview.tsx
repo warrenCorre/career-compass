@@ -57,7 +57,7 @@ function Number({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex flex-col-reverse">
       <dt className="text-muted">{label}</dt>
-      <dd className="font-heading text-4xl">{value.toLocaleString('en-PH')}</dd>
+      <dd className="font-heading text-4xl font-extrabold">{value.toLocaleString('en-PH')}</dd>
     </div>
   );
 }

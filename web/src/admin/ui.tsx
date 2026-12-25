@@ -16,7 +16,7 @@ export function Button({
     <button
       type="button"
       {...props}
-      className={`min-h-11 rounded-lg px-4 py-2 font-semibold transition-colors disabled:opacity-50 ${look} ${className}`}
+      className={`min-h-11 rounded-full px-5 py-2 font-semibold transition-colors disabled:opacity-50 ${look} ${className}`}
     />
   );
 }
@@ -27,7 +27,7 @@ export function Field({ label, ...props }: ComponentProps<'input'> & { label: st
       {label}
       <input
         {...props}
-        className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-white px-3 py-2 font-normal"
+        className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 font-normal"
       />
     </label>
   );

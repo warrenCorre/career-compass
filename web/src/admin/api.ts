@@ -2,6 +2,9 @@ import type { components } from '../api-types';
 
 type Schemas = components['schemas'];
 export type Admin = Schemas['AdminOut'];
+export type StaffMember = Schemas['StaffOut'];
+export type Invite = Schemas['InviteOut'];
+export type InviteDetails = Schemas['InviteDetailsOut'];
 export type Overview = Schemas['OverviewOut'];
 export type Student = Schemas['AdminUserOut'];
 export type Students = Schemas['AdminUsersOut'];

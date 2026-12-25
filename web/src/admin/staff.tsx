@@ -1,0 +1,107 @@
+import { useState, type FormEvent } from 'react';
+
+import { api, type Invite, type StaffMember } from './api';
+import { Button, Field, Problem, useApi } from './ui';
+
+export function Staff() {
+  const { data, error, reload } = useApi<StaffMember[]>('/admin/staff');
+  const [invite, setInvite] = useState<{ email: string; link: string } | null>(null);
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function run(work: () => Promise<void>) {
+    setBusy(true);
+    setProblem('');
+    try {
+      await work();
+      reload();
+    } catch (error) {
+      setProblem((error as Error).message);
+    }
+    setBusy(false);
+  }
+
+  const show = (email: string, { token }: Invite) =>
+    // After the #, so that the token never reaches a server's log.
+    setInvite({ email, link: `${window.location.origin}/admin/invite#${token}` });
+
+  function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const email = String(new FormData(form).get('email')).trim();
+    run(async () => {
+      show(email, await api<Invite>('/admin/staff', 'POST', { email }));
+      form.reset();
+    });
+  }
+
+  function inviteAgain(member: StaffMember) {
+    const question = `Make a new link for ${member.email}? They will be logged out, and need the link to set a new password and authenticator code.`;
+    if (member.ready && !window.confirm(question)) return;
+    run(async () => show(member.email, await api<Invite>(`/admin/staff/${member.id}/invite`, 'POST')));
+  }
+
+  function remove(member: StaffMember) {
+    if (!window.confirm(`Remove ${member.email}? They will be logged out at once.`)) return;
+    run(async () => {
+      await api(`/admin/staff/${member.id}`, 'DELETE');
+      setInvite((shown) => (shown?.email === member.email ? null : shown));
+    });
+  }
+
+  return (
+    <>
+      <h1 className="text-3xl">Staff</h1>
+      <p className="mt-2 max-w-2xl text-muted">
+        Staff can see the overview and review course guides. They can&apos;t see students or other
+        staff.
+      </p>
+      <form onSubmit={add} className="mt-6 flex max-w-xl flex-wrap items-end gap-3">
+        <div className="min-w-60 flex-1">
+          <Field label="Email of the new staff member" name="email" type="email" required />
+        </div>
+        <Button type="submit" disabled={busy}>
+          Make an invite link
+        </Button>
+      </form>
+      <div className="mt-6 space-y-4">
+        <Problem message={problem || error || ''} />
+        {invite && (
+          <div className="max-w-2xl rounded-2xl bg-green-soft p-5">
+            <Field
+              label={`Link for ${invite.email}`}
+              value={invite.link}
+              readOnly
+              onFocus={(event) => event.target.select()}
+            />
+            <p className="mt-3">
+              Send this to them yourself. It works once, for 48 hours, and we can&apos;t show it
+              again.
+            </p>
+          </div>
+        )}
+        {data?.length === 0 && <p className="text-muted">There are no staff yet.</p>}
+        {!!data?.length && (
+          <ul className="divide-y divide-line rounded-2xl border border-line bg-white px-5">
+            {data.map((member) => (
+              <li key={member.id} className="flex flex-wrap items-center gap-3 py-4">
+                <div className="min-w-0 flex-1 basis-60">
+                  <p className="font-semibold break-words">{member.email}</p>
+                  <p className="text-muted">
+                    {member.ready ? 'Can log in' : "Hasn't used the invite link yet"}
+                  </p>
+                </div>
+                <Button kind="outline" disabled={busy} onClick={() => inviteAgain(member)}>
+                  New link
+                </Button>
+                <Button kind="danger" disabled={busy} onClick={() => remove(member)}>
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+}
