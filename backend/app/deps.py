@@ -79,6 +79,11 @@ def current_admin(
 CurrentAdmin = Annotated[Admin, Depends(current_admin)]
 
 
+def not_for_staff(admin: CurrentAdmin) -> None:
+    if admin.role != "admin":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only an admin can do this.")
+
+
 def find_course(code: str, db: Db) -> Course:
     course = db.scalar(select(Course).where(Course.code == code))
     if not course:

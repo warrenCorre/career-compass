@@ -26,6 +26,8 @@ Email = Annotated[EmailStr, AfterValidator(str.lower)]
 Age = Annotated[int, Field(ge=17, le=100)]
 NewPassword = Annotated[str, Field(min_length=8, max_length=128), AfterValidator(_has_number)]
 Password = Annotated[str, Field(min_length=1, max_length=128)]
+MIN_ADMIN_PASSWORD = 12
+InviteToken = Annotated[str, Field(min_length=20, max_length=100)]
 SixDigits = Annotated[str, StringConstraints(pattern=r"^[0-9]{6}$")]
 
 
@@ -275,6 +277,37 @@ class AdminLoginIn(BaseModel):
 class AdminOut(FromDb):
     id: uuid.UUID
     email: str
+    role: Literal["admin", "staff"]
+
+
+class StaffIn(BaseModel):
+    email: Email
+
+
+class StaffOut(BaseModel):
+    id: uuid.UUID
+    email: str
+    ready: bool  # they accepted their invite
+
+
+class InviteOut(BaseModel):
+    token: str  # only ever shown here
+    expires_at: datetime
+
+
+class InviteTokenIn(BaseModel):
+    token: InviteToken
+
+
+class InviteDetailsOut(BaseModel):
+    email: str
+    totp_key: str
+    totp_url: str
+
+
+class AcceptInviteIn(InviteTokenIn):
+    password: Annotated[str, Field(min_length=MIN_ADMIN_PASSWORD, max_length=128)]
+    code: SixDigits
 
 
 class AdminUserOut(UserOut):

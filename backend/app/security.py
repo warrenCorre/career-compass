@@ -75,9 +75,13 @@ def encrypt_totp_secret(secret: str) -> str:
     return _totp_box.encrypt(secret.encode()).decode()
 
 
+def decrypt_totp_secret(encrypted_secret: str) -> str:
+    return _totp_box.decrypt(encrypted_secret.encode()).decode()
+
+
 def match_totp(encrypted_secret: str, code: str, last_step: int) -> int | None:
     """Return the time step the code belongs to, or None if it's wrong or already used."""
-    totp = pyotp.TOTP(_totp_box.decrypt(encrypted_secret.encode()).decode())
+    totp = pyotp.TOTP(decrypt_totp_secret(encrypted_secret))
     current = int(time.time()) // totp.interval
     for step in (current - 1, current, current + 1):
         if step > last_step and hmac.compare_digest(totp.generate_otp(step), code):

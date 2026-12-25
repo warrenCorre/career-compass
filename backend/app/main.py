@@ -4,7 +4,7 @@ from sqlalchemy import text
 
 from app.config import settings
 from app.db import Db
-from app.routers import admin, assessment, auth, catalog, me
+from app.routers import admin, assessment, auth, catalog, me, staff
 
 docs = settings.environment == "development"
 app = FastAPI(
@@ -29,6 +29,8 @@ for router in (
     assessment.router,
     admin.public_router,
     admin.router,
+    staff.public_router,
+    staff.router,
 ):
     api.include_router(router)
 app.include_router(api)

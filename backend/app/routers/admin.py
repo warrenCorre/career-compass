@@ -8,7 +8,15 @@ from sqlalchemy.dialects.postgresql import distinct_on
 
 from app import guides, limits
 from app.db import Db
-from app.deps import ADMIN_COOKIE, ClientIp, CurrentAdmin, check_origin, current_admin, find_course
+from app.deps import (
+    ADMIN_COOKIE,
+    ClientIp,
+    CurrentAdmin,
+    check_origin,
+    current_admin,
+    find_course,
+    not_for_staff,
+)
 from app.models import Admin, AdminSession, Assessment, Course, CourseGuide, User, now
 from app.schemas import (
     AdminGuideOut,
@@ -25,7 +33,7 @@ from app.security import hash_token, match_totp, new_token, verify_password
 
 SESSION_LIFETIME = timedelta(hours=8)
 
-# Login and logout. Everything else goes on `router`, which always needs an admin.
+# Login and logout. Everything else goes on `router`, which always needs an admin or staff.
 public_router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(check_origin)])
 router = APIRouter(
     prefix="/admin",
@@ -123,7 +131,7 @@ def get_overview(db: Db) -> OverviewOut:
     )
 
 
-@router.get("/users")
+@router.get("/users", dependencies=[Depends(not_for_staff)])
 def list_users(
     db: Db,
     search: Annotated[str, Query(max_length=100)] = "",
@@ -145,7 +153,7 @@ def list_users(
     return AdminUsersOut(total=total, users=[AdminUserOut.model_validate(u) for u in users])
 
 
-@router.patch("/users/{user_id}")
+@router.patch("/users/{user_id}", dependencies=[Depends(not_for_staff)])
 def update_user(user_id: uuid.UUID, data: AdminUserIn, db: Db) -> AdminUserOut:
     """Lock a student's account, or unlock it. A locked student is logged out at once."""
     user = db.get(User, user_id)

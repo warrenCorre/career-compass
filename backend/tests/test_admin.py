@@ -83,7 +83,7 @@ def test_every_admin_route_needs_an_admin(client, student):
     paths = app.openapi()["paths"]
     checked = 0
     for path, methods in paths.items():
-        if not path.startswith("/api/admin/") or path.endswith(("/login", "/logout")):
+        if not path.startswith("/api/admin/") or path.endswith(("/login", "/logout", "/invite")):
             continue
         for method in methods:
             headers = bearer(student) | ORIGIN
