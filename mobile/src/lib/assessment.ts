@@ -45,7 +45,26 @@ export async function submit(questions: Question[], second: SecondPart, progress
   await saveProgress(null);
 }
 
-export const getLatest = () => request<Assessment | null>('/assessment/latest');
+/** Every result of the student, latest first. */
+export const getResults = () => request<Assessment[]>('/assessment');
+
+const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+
+export function showDay(time: string) {
+  const day = new Date(time);
+  return `${MONTHS[day.getMonth()]} ${day.getDate()}, ${day.getFullYear()}`;
+}
+
+/** Days that tell results apart, with the time when two are from the same day. */
+export function dayLabels(times: string[]) {
+  const days = times.map(showDay);
+  return times.map((time, i) => {
+    if (days.filter((day) => day === days[i]).length === 1) return days[i];
+    const at = new Date(time);
+    const minutes = String(at.getMinutes()).padStart(2, '0');
+    return `${days[i]}, ${at.getHours() % 12 || 12}:${minutes} ${at.getHours() < 12 ? 'AM' : 'PM'}`;
+  });
+}
 
 async function loadOwnProgress(user: string): Promise<Progress | null> {
   try {

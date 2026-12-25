@@ -25,14 +25,14 @@ export function Body({ style, ...props }: TextProps) {
 type ButtonProps = {
   title: string;
   onPress: () => void;
-  kind?: 'primary' | 'light' | 'outline' | 'danger' | 'text';
+  kind?: 'primary' | 'light' | 'outline' | 'quiet' | 'danger' | 'text';
   busy?: boolean;
   disabled?: boolean;
 };
 
 export function Button({ title, onPress, kind = 'primary', busy = false, disabled = false }: ButtonProps) {
   const text =
-    kind === 'primary' ? colors.white : kind === 'danger' ? colors.danger : colors.green;
+    { primary: colors.white, danger: colors.danger, quiet: colors.muted }[kind as string] ?? colors.green;
   return (
     <Pressable
       accessibilityRole="button"
@@ -51,15 +51,20 @@ export function Button({ title, onPress, kind = 'primary', busy = false, disable
   );
 }
 
-type FieldProps = TextInputProps & { label: string; error?: string };
+type FieldProps = TextInputProps & { label: string; error?: string; icon?: string };
 
-export function Field({ label, error, secureTextEntry, style, ...props }: FieldProps) {
+export function Field({ label, error, icon, secureTextEntry, style, ...props }: FieldProps) {
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.box, focused && styles.boxFocused, !!error && styles.boxError]}>
+        {icon && (
+          <View style={styles.fieldIcon}>
+            <Icon name={icon} size={20} color={focused ? colors.green : colors.muted} />
+          </View>
+        )}
         <TextInput
           {...props}
           accessibilityLabel={error ? `${label}. ${error}` : label}
@@ -171,6 +176,16 @@ const icons = {
   school: { ios: 'building.columns', android: 'account_balance', web: 'account_balance' },
   money: { ios: 'banknote', android: 'payments', web: 'payments' },
   bookmark: { ios: 'bookmark', android: 'bookmark', web: 'bookmark' },
+  dashboard: { ios: 'square.grid.2x2', android: 'dashboard', web: 'dashboard' },
+  courses: { ios: 'book', android: 'menu_book', web: 'menu_book' },
+  results: { ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' },
+  compass: { ios: 'safari', android: 'explore', web: 'explore' },
+  trophy: { ios: 'trophy', android: 'trophy', web: 'trophy' },
+  work: { ios: 'briefcase', android: 'work', web: 'work' },
+  history: { ios: 'clock', android: 'schedule', web: 'schedule' },
+  star: { ios: 'star', android: 'star', web: 'star' },
+  lock: { ios: 'lock', android: 'lock', web: 'lock' },
+  arrow: { ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' },
   person: { ios: 'person', android: 'person', web: 'person' },
 } satisfies Record<string, SymbolViewProps['name']>;
 
@@ -185,16 +200,17 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.muted },
   button: {
     minHeight: 54,
-    borderRadius: 14,
+    borderRadius: 27,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
   primary: { backgroundColor: colors.green },
   light: { backgroundColor: colors.white },
-  outline: { borderWidth: 1.5, borderColor: colors.green },
+  outline: { borderWidth: 1.5, borderColor: colors.green, backgroundColor: colors.white },
+  quiet: { borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.white },
   text: {},
-  danger: { borderWidth: 1.5, borderColor: colors.danger },
+  danger: { borderWidth: 1.5, borderColor: colors.danger, backgroundColor: colors.white },
   pressed: { opacity: 0.75 },
   off: { opacity: 0.4 },
   buttonText: { fontFamily: fonts.bold, fontSize: 17 },
@@ -203,13 +219,14 @@ const styles = StyleSheet.create({
   box: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 52,
-    borderRadius: 12,
+    minHeight: 54,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: colors.line,
-    backgroundColor: colors.white,
+    backgroundColor: colors.soft,
   },
-  boxFocused: { borderColor: colors.green },
+  fieldIcon: { paddingLeft: 16 },
+  boxFocused: { borderColor: colors.green, backgroundColor: colors.white },
   boxError: { borderColor: colors.danger },
   input: {
     flex: 1,
@@ -229,7 +246,7 @@ const styles = StyleSheet.create({
   rowIcon: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.greenSoft,

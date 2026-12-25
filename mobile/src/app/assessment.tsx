@@ -100,7 +100,7 @@ function Assessment({ start }: { start: Start }) {
   const finish = (next: Progress) =>
     run(async () => {
       await submit(questions, second!, next);
-      router.replace('/results');
+      router.dismissTo('/results');
     });
 
   const answer = (value: number) => {

@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { FormScreen } from '@/components/form-screen';
 import { Body, Button, Field, Heading, Loading, Problem } from '@/components/ui';
 import { ApiError, deleteAccount, getMe, logOut, updateMe, type User } from '@/lib/api';
 import { useLoad } from '@/lib/hooks';
+import { colors, fonts } from '@/lib/theme';
 import { checkProfile, type Errors, type ProfileForm } from '@/lib/validate';
 
 export default function Account() {
@@ -30,8 +31,11 @@ function Profile({ me }: { me: User }) {
   if (!form) {
     return (
       <>
-        <View>
-          <Heading>
+        <View style={styles.me}>
+          <View style={styles.initials} aria-hidden>
+            <Text style={styles.initialsText}>{saved.first_name[0] + saved.last_name[0]}</Text>
+          </View>
+          <Heading style={styles.name}>
             {saved.first_name} {saved.last_name}
           </Heading>
           <Body>@{saved.username}</Body>
@@ -150,6 +154,18 @@ function Delete() {
 }
 
 const styles = StyleSheet.create({
+  me: { alignItems: 'center' },
+  initials: {
+    width: 92,
+    height: 92,
+    marginBottom: 12,
+    borderRadius: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.green,
+  },
+  initialsText: { fontFamily: fonts.heading, fontSize: 34, lineHeight: 42, color: colors.white },
+  name: { textAlign: 'center' },
   delete: { gap: 14, paddingTop: 12 },
   title: { fontSize: 22, lineHeight: 28 },
 });

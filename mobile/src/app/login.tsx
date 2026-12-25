@@ -1,9 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { FormScreen } from '@/components/form-screen';
-import { Button, Field, Heading, Problem } from '@/components/ui';
+import { Logo } from '@/components/logo';
+import { Body, Button, Field, Heading, Problem } from '@/components/ui';
 import { logIn } from '@/lib/api';
+import { colors, fonts } from '@/lib/theme';
 
 export default function Login() {
   const [identifier, setIdentifier] = useState('');
@@ -29,9 +32,16 @@ export default function Login() {
 
   return (
     <FormScreen>
-      <Heading>Log in</Heading>
+      <View style={styles.top}>
+        <View style={styles.logo}>
+          <Logo size={62} color={colors.ink} needle={colors.white} />
+        </View>
+        <Heading style={styles.title}>CareerCompass</Heading>
+        <Body>Continue your career journey</Body>
+      </View>
       <Field
         label="Email or username"
+        icon="person"
         value={identifier}
         onChangeText={setIdentifier}
         autoCapitalize="none"
@@ -41,6 +51,7 @@ export default function Login() {
       />
       <Field
         label="Password"
+        icon="lock"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -52,6 +63,31 @@ export default function Login() {
       {!!problem && <Problem message={problem} />}
       <Button title="Log in" onPress={submit} busy={busy} />
       <Button title="Forgot your password?" kind="text" onPress={() => router.push('/forgot')} />
+      <View style={styles.or}>
+        <View style={styles.line} />
+        <Text style={styles.orText}>New to CareerCompass?</Text>
+        <View style={styles.line} />
+      </View>
+      <Button title="Create an account" kind="outline" onPress={() => router.replace('/signup')} />
     </FormScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  top: { alignItems: 'center', gap: 4, marginBottom: 8 },
+  logo: {
+    width: 100,
+    height: 100,
+    marginBottom: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 50,
+    borderWidth: 2,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  title: { color: colors.green },
+  or: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  line: { flex: 1, height: 1, backgroundColor: colors.line },
+  orText: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
+});

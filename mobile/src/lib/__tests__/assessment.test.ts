@@ -1,5 +1,5 @@
 import { getMe, request } from '../api';
-import { hasProgress, loadStart, shareText, submit, type Progress } from '../assessment';
+import { dayLabels, hasProgress, loadStart, shareText, submit, type Progress } from '../assessment';
 
 let mockSaved: string | null = null;
 jest.mock('../storage', () => ({
@@ -64,4 +64,13 @@ test('shared matches list the courses in order, in words', () => {
     { name: 'Pharmacy', level: 'possible' },
   ]);
   expect(text).toContain('1. Nursing (strong match)\n2. Pharmacy (possible match)');
+});
+
+test('results from the same day can be told apart', () => {
+  const at = (day: number, hour: number) => new Date(2027, 0, day, hour, 5).toISOString();
+  expect(dayLabels([at(3, 15), at(3, 0), at(1, 9)])).toEqual([
+    'Jan 3, 2027, 3:05 PM',
+    'Jan 3, 2027, 12:05 AM',
+    'Jan 1, 2027',
+  ]);
 });

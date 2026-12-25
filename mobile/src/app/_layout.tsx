@@ -1,8 +1,9 @@
 import {
-  BricolageGrotesque_700Bold,
+  Figtree_400Regular,
+  Figtree_600SemiBold,
+  Figtree_800ExtraBold,
   useFonts,
-} from '@expo-google-fonts/bricolage-grotesque';
-import { Figtree_400Regular, Figtree_600SemiBold } from '@expo-google-fonts/figtree';
+} from '@expo-google-fonts/figtree';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -17,9 +18,9 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const { status } = useSession();
   const [fontsLoaded, fontError] = useFonts({
-    BricolageGrotesque_700Bold,
     Figtree_400Regular,
     Figtree_600SemiBold,
+    Figtree_800ExtraBold,
   });
   const ready = (fontsLoaded || !!fontError) && status !== 'loading';
 
@@ -42,20 +43,19 @@ export default function RootLayout() {
           headerTintColor: colors.green,
           headerTitleStyle: { fontFamily: fonts.bold, color: colors.ink },
           headerBackButtonDisplayMode: 'minimal',
+          animation: 'fade',
           contentStyle: { backgroundColor: colors.background },
         }}
       >
         <Stack.Protected guard={status === 'signedIn'} redirectTo="welcome">
-          <Stack.Screen name="index" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="field/[id]" />
           <Stack.Screen name="course/[code]" />
           <Stack.Screen name="assessment" />
-          <Stack.Screen name="results" />
           <Stack.Screen name="schools" />
           <Stack.Screen name="aid" />
-          <Stack.Screen name="account" options={{ title: 'Account' }} />
         </Stack.Protected>
-        <Stack.Protected guard={status === 'signedOut'} redirectTo="index">
+        <Stack.Protected guard={status === 'signedOut'} redirectTo="(tabs)">
           <Stack.Screen name="welcome" options={{ headerShown: false }} />
           <Stack.Screen name="login" />
           <Stack.Screen name="signup" />

@@ -99,12 +99,13 @@ def submit(data: AnswersIn, user: CurrentUser, db: Db) -> AssessmentOut:
     return AssessmentOut.model_validate(saved)
 
 
-@router.get("/latest")
-def get_latest(user: CurrentUser, db: Db) -> AssessmentOut | None:
-    latest = db.scalar(
+@router.get("")
+def get_results(user: CurrentUser, db: Db) -> list[AssessmentOut]:
+    """The student's newest results, latest first."""
+    results = db.scalars(
         select(Assessment)
         .where(Assessment.user_id == user.id)
         .order_by(Assessment.created_at.desc())
-        .limit(1)
+        .limit(20)
     )
-    return AssessmentOut.model_validate(latest) if latest else None
+    return [AssessmentOut.model_validate(result) for result in results]

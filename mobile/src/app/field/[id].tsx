@@ -1,10 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Body, Heading, Icon, Loading } from '@/components/ui';
 import { getCategories } from '@/lib/api';
 import { useLoad } from '@/lib/hooks';
+import { photoOf } from '@/lib/photos';
 import { colors, fonts } from '@/lib/theme';
 
 export default function FieldScreen() {
@@ -19,17 +20,28 @@ export default function FieldScreen() {
         <Loading error={data ? "We couldn't find that field." : error} retry={retry} />
       ) : (
         <>
-          <Heading>{category.name}</Heading>
-          <Body>{category.description}</Body>
-          <View>
-            {category.courses.map((course) => (
+          <View style={styles.banner}>
+            <Image source={photoOf(category.name)} style={styles.photo} resizeMode="cover" />
+          </View>
+          <View style={styles.icon}>
+            <Icon name={category.icon} size={34} color={colors.green} />
+          </View>
+          <Heading style={styles.centered}>{category.name}</Heading>
+          <Body style={styles.centered}>{category.description}</Body>
+          <Text style={styles.count}>{category.courses.length} courses</Text>
+          <View style={styles.list}>
+            {category.courses.map((course, i) => (
               <Pressable
                 key={course.id}
                 accessibilityRole="button"
                 onPress={() =>
                   router.push({ pathname: '/course/[code]', params: { code: course.code } })
                 }
-                style={({ pressed }) => [styles.course, pressed && styles.pressed]}
+                style={({ pressed }) => [
+                  styles.course,
+                  i > 0 && styles.divider,
+                  pressed && styles.pressed,
+                ]}
               >
                 <View style={styles.text}>
                   <Text style={styles.name}>{course.name}</Text>
@@ -46,15 +58,48 @@ export default function FieldScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 24, paddingTop: 8, gap: 10 },
+  content: { paddingHorizontal: 20, gap: 10 },
+  banner: { height: 170, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.greenDark },
+  photo: { width: '100%', height: '100%' },
+  icon: {
+    width: 76,
+    height: 76,
+    marginTop: -48,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 38,
+    borderWidth: 4,
+    borderColor: colors.white,
+    backgroundColor: colors.greenSoft,
+  },
+  centered: { textAlign: 'center' },
+  count: {
+    alignSelf: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 12,
+    overflow: 'hidden',
+    fontFamily: fonts.bold,
+    fontSize: 14,
+    color: colors.greenDark,
+    backgroundColor: colors.greenSoft,
+  },
+  list: {
+    marginTop: 8,
+    paddingHorizontal: 18,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
   course: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
   },
+  divider: { borderTopWidth: 1, borderTopColor: colors.line },
   pressed: { opacity: 0.6 },
   text: { flex: 1, gap: 2 },
   name: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.ink },
