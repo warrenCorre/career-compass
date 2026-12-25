@@ -53,7 +53,7 @@ export default function Welcome() {
           </Animated.View>
         </View>
         <Animated.View entering={FadeInDown.delay(600).duration(500)} style={styles.actions}>
-          <Button title="Create an account" onPress={() => router.push('/signup')} />
+          <Button title="Tap to start" onPress={() => router.push('/explore')} />
           <Button title="Log in" kind="outline" onPress={() => router.push('/login')} />
         </Animated.View>
       </ScrollView>

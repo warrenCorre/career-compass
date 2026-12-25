@@ -1,7 +1,8 @@
 import { useNavigation } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
-import { getSession, subscribe } from './api';
+import { checkUsername, getSession, subscribe } from './api';
+import { isUsername } from './validate';
 
 export const useSession = () => useSyncExternalStore(subscribe, getSession, getSession);
 
@@ -11,16 +12,19 @@ type Result<T> = { data?: T; error?: string };
 export function useLoad<T>(load: () => Promise<T>) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result<T>>({});
+  const [refreshing, setRefreshing] = useState(false);
 
   const navigation = useNavigation();
 
   useEffect(() => {
     let active = true;
-    load().then(
-      (data) => active && setResult({ data }),
-      // What is already on screen stays there when loading it again fails.
-      (error: Error) => active && setResult((old) => ({ ...old, error: error.message })),
-    );
+    load()
+      .then(
+        (data) => active && setResult({ data }),
+        // What is already on screen stays there when loading it again fails.
+        (error: Error) => active && setResult((old) => ({ ...old, error: error.message })),
+      )
+      .finally(() => active && setRefreshing(false));
     return () => {
       active = false;
     };
@@ -46,5 +50,32 @@ export function useLoad<T>(load: () => Promise<T>) {
     setResult({});
     setAttempt((n) => n + 1);
   };
-  return { ...result, retry };
+  /** For pulling down: what is on screen stays until the new data is there. */
+  const refresh = () => {
+    setRefreshing(true);
+    setAttempt((n) => n + 1);
+  };
+  return { ...result, retry, refresh, refreshing };
+}
+
+/** Whether a username is free, once the student stops typing. Undefined while that isn't known. */
+export function useUsernameFree(username: string): boolean | undefined {
+  const name = username.trim();
+  const [answer, setAnswer] = useState<{ name: string; free: boolean }>();
+  useEffect(() => {
+    if (!isUsername(name)) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      checkUsername(name).then(
+        ({ available }) => active && setAnswer({ name, free: available }),
+        // Signing up checks it again, so this can fail quietly.
+        () => {},
+      );
+    }, 500);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [name]);
+  return answer?.name === name ? answer.free : undefined;
 }

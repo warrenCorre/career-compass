@@ -1,9 +1,10 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { FormScreen } from '@/components/form-screen';
 import { Body, Button, Field, Heading, Problem } from '@/components/ui';
 import { ApiError, signUp } from '@/lib/api';
+import { useUsernameFree } from '@/lib/hooks';
 import { checkSignup, type Errors, type SignupForm } from '@/lib/validate';
 
 const empty: SignupForm = {
@@ -16,10 +17,13 @@ const empty: SignupForm = {
 };
 
 export default function Signup() {
+  const { field } = useLocalSearchParams<{ field?: string }>();
   const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState<Errors<SignupForm>>({});
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const free = useUsernameFree(form.username);
 
   const bind = (name: keyof SignupForm) => ({
     value: form[name],
@@ -38,7 +42,7 @@ export default function Signup() {
     if (Object.keys(found).length) return;
     setBusy(true);
     try {
-      await signUp({ ...form, email: form.email.trim(), age: Number(form.age) });
+      await signUp({ ...form, email: form.email.trim(), age: Number(form.age) }, field);
     } catch (error) {
       if (error instanceof ApiError) setErrors(error.fields);
       setProblem((error as Error).message);
@@ -49,7 +53,10 @@ export default function Signup() {
   return (
     <FormScreen>
       <Heading>Create your account</Heading>
-      <Body>You need to be at least 17 to sign up.</Body>
+      <Body>
+        {field ? `Then we'll ask what you like, to see if ${field} fits you. ` : ''}
+        You need to be at least 17 to sign up.
+      </Body>
       <Field label="First name" autoComplete="given-name" {...bind('first_name')} />
       <Field label="Last name" autoComplete="family-name" {...bind('last_name')} />
       <Field label="Age" keyboardType="number-pad" maxLength={3} {...bind('age')} />
@@ -59,6 +66,8 @@ export default function Signup() {
         autoCorrect={false}
         autoComplete="username-new"
         {...bind('username')}
+        error={errors.username ?? (free === false ? 'Someone already uses this. Try another.' : undefined)}
+        good={free ? 'You can use this username.' : undefined}
       />
       <Field
         label="Email"
@@ -79,6 +88,11 @@ export default function Signup() {
       />
       {!!problem && <Problem message={problem} />}
       <Button title="Create account" onPress={submit} busy={busy} />
+      <Button
+        title="I already have an account"
+        kind="outline"
+        onPress={() => router.replace({ pathname: '/login', params: { field } })}
+      />
       <Button title="How we use your details" kind="text" onPress={() => router.push('/privacy')} />
     </FormScreen>
   );

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { logIn } from '@/lib/api';
 import { colors, fonts } from '@/lib/theme';
 
 export default function Login() {
+  const { field } = useLocalSearchParams<{ field?: string }>();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState('');
@@ -23,7 +24,7 @@ export default function Login() {
     setProblem('');
     setBusy(true);
     try {
-      await logIn({ identifier, password });
+      await logIn({ identifier, password }, field);
     } catch (error) {
       setProblem((error as Error).message);
       setBusy(false);
@@ -37,7 +38,9 @@ export default function Login() {
           <Logo size={62} color={colors.ink} needle={colors.white} />
         </View>
         <Heading style={styles.title}>CareerCompass</Heading>
-        <Body>Continue your career journey</Body>
+        <Body style={styles.centered}>
+          {field ? `Log in to see if ${field} fits you` : 'Continue your career journey'}
+        </Body>
       </View>
       <Field
         label="Email or username"
@@ -68,7 +71,7 @@ export default function Login() {
         <Text style={styles.orText}>New to CareerCompass?</Text>
         <View style={styles.line} />
       </View>
-      <Button title="Create an account" kind="outline" onPress={() => router.replace('/signup')} />
+      <Button title="Create an account" kind="outline" onPress={() => router.replace({ pathname: '/signup', params: { field } })} />
     </FormScreen>
   );
 }
@@ -87,6 +90,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   title: { color: colors.green },
+  centered: { textAlign: 'center' },
   or: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   line: { flex: 1, height: 1, backgroundColor: colors.line },
   orText: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },

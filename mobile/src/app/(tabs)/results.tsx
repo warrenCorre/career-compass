@@ -9,9 +9,11 @@ import { Body, Button, Heading, Icon, Loading } from '@/components/ui';
 import {
   dayLabels,
   getResults,
+  groupSkills,
   shareText,
   type Assessment,
   type CourseMatch,
+  type Skill,
 } from '@/lib/assessment';
 import { useLoad } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
@@ -46,6 +48,7 @@ export default function Results() {
 function History({ results }: { results: Assessment[] }) {
   const [id, setId] = useState(results[0].id);
   const shown = results.find((result) => result.id === id) ?? results[0];
+  const [view, setView] = useState<'courses' | 'strengths'>('courses');
   const days = dayLabels(results.map((result) => result.created_at));
   return (
     <>
@@ -79,6 +82,67 @@ function History({ results }: { results: Assessment[] }) {
           })}
         </ScrollView>
       )}
+      <View accessibilityRole="tablist" style={styles.views}>
+        {(['courses', 'strengths'] as const).map((name) => (
+          <Pressable
+            key={name}
+            accessibilityRole="tab"
+            aria-selected={view === name}
+            onPress={() => setView(name)}
+            style={[styles.view, view === name && styles.viewOn]}
+          >
+            <Text style={[styles.dayText, view === name && styles.dayTextOn]}>
+              {name === 'courses' ? 'Courses' : 'My strengths'}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      {view === 'courses' ? <Courses result={shown} /> : <Strengths skills={shown.skills} />}
+      <Button title="Take it again" kind="outline" onPress={() => router.push('/assessment')} />
+    </>
+  );
+}
+
+function Strengths({ skills }: { skills: Skill[] }) {
+  const groups = groupSkills(skills);
+  return (
+    <>
+      {groups.length === 0 && (
+        <Card>
+          <Body>
+            No skill stood out, because your answers were in the middle or lower for all of them. If
+            some sound more like you than others, use more of the scale next time.
+          </Body>
+        </Card>
+      )}
+      {groups.map((group, i) => (
+        <Card
+          key={group.kind}
+          icon={{ strength: 'star', enjoy: 'HeartIcon', able: 'check' }[group.kind]}
+          tint={{ strength: colors.amber, enjoy: colors.green, able: colors.blue }[group.kind]}
+          title={group.title}
+          place={i}
+        >
+          <Body style={styles.small}>{group.detail}</Body>
+          <View style={styles.skills}>
+            {group.skills.map((label) => (
+              <Text key={label} style={styles.skill}>
+                {label[0].toUpperCase() + label.slice(1)}
+              </Text>
+            ))}
+          </View>
+        </Card>
+      ))}
+      <Body>
+        This is what you said about yourself in this assessment. It isn&apos;t a test of your skills.
+      </Body>
+    </>
+  );
+}
+
+function Courses({ result: shown }: { result: Assessment }) {
+  return (
+    <>
       {shown.close_call && (
         <View style={styles.note}>
           <Body style={styles.ink}>
@@ -98,7 +162,6 @@ function History({ results }: { results: Assessment[] }) {
         title="Share these matches"
         onPress={() => Share.share({ message: shareText(shown.matches) }).catch(() => {})}
       />
-      <Button title="Take it again" kind="outline" onPress={() => router.push('/assessment')} />
     </>
   );
 }
@@ -161,6 +224,28 @@ const styles = StyleSheet.create({
   dayOn: { borderColor: colors.green, backgroundColor: colors.green },
   dayText: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   dayTextOn: { color: colors.white },
+  views: {
+    flexDirection: 'row',
+    padding: 4,
+    borderRadius: 26,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  view: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
+  viewOn: { backgroundColor: colors.green },
+  skills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  skill: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 18,
+    overflow: 'hidden',
+    fontFamily: fonts.bold,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.ink,
+    backgroundColor: colors.greenSoft,
+  },
   note: { padding: 16, borderRadius: 16, backgroundColor: colors.goldSoft },
   ink: { color: colors.ink },
   match: { gap: 6 },

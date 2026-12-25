@@ -4,16 +4,17 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { FormScreen } from '@/components/form-screen';
 import { Body, Button, Field, Heading, Loading, Problem } from '@/components/ui';
-import { ApiError, deleteAccount, getMe, logOut, updateMe, type User } from '@/lib/api';
+import { ApiError, changePassword, deleteAccount, getMe, logOut, updateMe, type User } from '@/lib/api';
 import { useLoad } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
-import { checkProfile, type Errors, type ProfileForm } from '@/lib/validate';
+import { checkPassword, checkProfile, type Errors, type ProfileForm } from '@/lib/validate';
 
 export default function Account() {
   const { data: me, error, retry } = useLoad(getMe);
   return (
     <FormScreen>
       {me ? <Profile me={me} /> : <Loading error={error} retry={retry} />}
+      {me && <Password />}
       <Button title="Log out" kind="outline" onPress={logOut} />
       <Button title="Privacy" kind="text" onPress={() => router.push('/privacy')} />
       {me && <Delete />}
@@ -99,6 +100,84 @@ function Profile({ me }: { me: User }) {
   );
 }
 
+function Password() {
+  const [step, setStep] = useState<'closed' | 'open' | 'done'>('closed');
+  const [password, setPassword] = useState('');
+  const [next, setNext] = useState('');
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const close = (to: 'closed' | 'done') => {
+    setStep(to);
+    setPassword('');
+    setNext('');
+    setErrors({});
+    setProblem('');
+  };
+
+  async function submit() {
+    if (busy) return;
+    const found = {
+      password: password ? undefined : 'Enter the password you use now.',
+      new_password: checkPassword(next),
+    };
+    setErrors(found);
+    setProblem('');
+    if (found.password || found.new_password) return;
+    setBusy(true);
+    try {
+      await changePassword({ password, new_password: next });
+      close('done');
+    } catch (error) {
+      if (error instanceof ApiError) setErrors(error.fields);
+      setProblem((error as Error).message);
+    }
+    setBusy(false);
+  }
+
+  if (step !== 'open') {
+    return (
+      <>
+        {step === 'done' && (
+          <Body accessibilityLiveRegion="polite" style={styles.done}>
+            Password changed. If you were logged in on another phone, log in there again.
+          </Body>
+        )}
+        <Button title="Change my password" kind="outline" onPress={() => setStep('open')} />
+      </>
+    );
+  }
+  return (
+    <View style={styles.open}>
+      <Heading style={styles.title}>Change your password</Heading>
+      <Field
+        label="Current password"
+        value={password}
+        error={errors.password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="current-password"
+      />
+      <Field
+        label="New password"
+        value={next}
+        error={errors.new_password}
+        onChangeText={setNext}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="new-password"
+        returnKeyType="go"
+        onSubmitEditing={submit}
+      />
+      {!!problem && <Problem message={problem} />}
+      <Button title="Change password" onPress={submit} busy={busy} />
+      <Button title="Cancel" kind="outline" onPress={() => close('closed')} />
+    </View>
+  );
+}
+
 function Delete() {
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
@@ -125,7 +204,7 @@ function Delete() {
     return <Button title="Delete my account" kind="danger" onPress={() => setOpen(true)} />;
   }
   return (
-    <View style={styles.delete}>
+    <View style={styles.open}>
       <Heading style={styles.title}>Delete your account?</Heading>
       <Body>
         This removes your details, your results and your saved courses for good. We can&apos;t bring
@@ -166,6 +245,7 @@ const styles = StyleSheet.create({
   },
   initialsText: { fontFamily: fonts.heading, fontSize: 34, lineHeight: 42, color: colors.white },
   name: { textAlign: 'center' },
-  delete: { gap: 14, paddingTop: 12 },
+  open: { gap: 14, paddingVertical: 12 },
+  done: { textAlign: 'center', color: colors.green },
   title: { fontSize: 22, lineHeight: 28 },
 });

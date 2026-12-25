@@ -19,6 +19,8 @@ export const checkPassword = (password: string) =>
     ? undefined
     : 'Use at least 8 characters, with a number.';
 
+export const isUsername = (username: string) => /^[A-Za-z0-9_.]{3,30}$/.test(username.trim());
+
 /** The same limits as the API (backend/app/schemas.py), so students hear about them sooner. */
 export function checkProfile(form: ProfileForm): Errors<ProfileForm> {
   const errors: Errors<ProfileForm> = {};
@@ -34,7 +36,7 @@ export function checkProfile(form: ProfileForm): Errors<ProfileForm> {
 
 export function checkSignup(form: SignupForm): Errors<SignupForm> {
   const errors: Errors<SignupForm> = checkProfile(form);
-  if (!/^[A-Za-z0-9_.]{3,30}$/.test(form.username.trim())) {
+  if (!isUsername(form.username)) {
     errors.username = 'Use 3 to 30 letters, numbers, dots or underscores.';
   }
   const email = checkEmail(form.email);

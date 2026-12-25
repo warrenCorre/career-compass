@@ -7,6 +7,7 @@ export type Question = Schemas['QuestionOut'];
 export type SecondPart = Schemas['SecondPartOut'];
 export type Assessment = Schemas['AssessmentOut'];
 export type CourseMatch = Schemas['CourseMatchOut'];
+export type Skill = Schemas['SkillOut'];
 
 export const CHOICES = [
   { value: 5, label: 'Very much like me' },
@@ -98,6 +99,19 @@ export const setAnswer = (answers: number[], index: number, value: number) =>
   Object.assign([...answers], { [index]: value });
 
 export const LEVELS = { strong: 'Strong match', good: 'Good match', possible: 'Possible match' };
+
+const SKILL_GROUPS: { kind: Skill['kind']; title: string; detail: string }[] = [
+  { kind: 'strength', title: 'You enjoy it and do it well', detail: 'Look for courses that use these a lot.' },
+  { kind: 'enjoy', title: 'You enjoy it', detail: 'You rated your skill lower here. College can build it.' },
+  { kind: 'able', title: 'You do it well', detail: "You're good at these, even if you enjoy other things more." },
+];
+
+/** The student's skills in the groups to show, without the empty ones. */
+export const groupSkills = (skills: Skill[]) =>
+  SKILL_GROUPS.map((group) => ({
+    ...group,
+    skills: skills.filter((s) => s.kind === group.kind).map((s) => s.label),
+  })).filter((group) => group.skills.length);
 
 /** What a student sends to family or a counselor. The student's name and answers stay out of it. */
 export function shareText(matches: Pick<CourseMatch, 'name' | 'level'>[]) {

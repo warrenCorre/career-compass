@@ -51,9 +51,9 @@ export function Button({ title, onPress, kind = 'primary', busy = false, disable
   );
 }
 
-type FieldProps = TextInputProps & { label: string; error?: string; icon?: string };
+type FieldProps = TextInputProps & { label: string; error?: string; good?: string; icon?: string };
 
-export function Field({ label, error, icon, secureTextEntry, style, ...props }: FieldProps) {
+export function Field({ label, error, good, icon, secureTextEntry, style, ...props }: FieldProps) {
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
   return (
@@ -86,6 +86,11 @@ export function Field({ label, error, icon, secureTextEntry, style, ...props }: 
         )}
       </View>
       {error && <Text style={styles.error}>{error}</Text>}
+      {!error && good && (
+        <Text accessibilityLiveRegion="polite" style={styles.good}>
+          {good}
+        </Text>
+      )}
     </View>
   );
 }
@@ -241,6 +246,7 @@ const styles = StyleSheet.create({
   toggle: { paddingHorizontal: 14, paddingVertical: 8 },
   toggleText: { fontFamily: fonts.bold, fontSize: 14, color: colors.green },
   error: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.danger },
+  good: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.green },
   problem: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 22, color: colors.danger },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
   rowIcon: {

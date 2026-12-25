@@ -1,5 +1,5 @@
 import { getMe, request } from '../api';
-import { dayLabels, hasProgress, loadStart, shareText, submit, type Progress } from '../assessment';
+import { dayLabels, groupSkills, hasProgress, loadStart, shareText, submit, type Progress } from '../assessment';
 
 let mockSaved: string | null = null;
 jest.mock('../storage', () => ({
@@ -72,5 +72,17 @@ test('results from the same day can be told apart', () => {
     'Jan 3, 2027, 3:05 PM',
     'Jan 3, 2027, 12:05 AM',
     'Jan 1, 2027',
+  ]);
+});
+
+test('strengths are grouped, and groups with nothing in them are left out', () => {
+  const groups = groupSkills([
+    { kind: 'able', label: 'fixing computers' },
+    { kind: 'strength', label: 'writing code' },
+    { kind: 'able', label: 'math and logic' },
+  ]);
+  expect(groups.map((g) => [g.kind, g.skills])).toEqual([
+    ['strength', ['writing code']],
+    ['able', ['fixing computers', 'math and logic']],
   ]);
 });

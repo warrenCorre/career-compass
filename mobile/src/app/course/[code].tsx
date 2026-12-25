@@ -3,9 +3,10 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Fit } from '@/components/fit';
 import { Body, Button, Heading, LinkOut, Loading, Point, Problem } from '@/components/ui';
 import { getCourse, getSaved, setSaved, type CourseDetail } from '@/lib/api';
-import { useLoad } from '@/lib/hooks';
+import { useLoad, useSession } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
 
 const pesos = (amount: number) => `₱${String(amount).replace(/\B(?=(\d{3})+$)/g, ',')}`;
@@ -13,11 +14,12 @@ const pesos = (amount: number) => `₱${String(amount).replace(/\B(?=(\d{3})+$)/
 export default function CourseScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const { bottom } = useSafeAreaInsets();
+  const signedIn = useSession().status === 'signedIn';
   const { data, error, retry } = useLoad(
     useCallback(async () => {
-      const [course, saved] = await Promise.all([getCourse(code), getSaved()]);
+      const [course, saved] = await Promise.all([getCourse(code), signedIn ? getSaved() : []]);
       return { course, saved: saved.some((c) => c.code === code) };
-    }, [code]),
+    }, [code, signedIn]),
   );
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom + 24 }]}>
@@ -27,6 +29,7 @@ export default function CourseScreen() {
 }
 
 function Course({ course, saved }: { course: CourseDetail; saved: boolean }) {
+  const { status } = useSession();
   const { exam, guide, jobs, pay } = course;
   return (
     <>
@@ -35,7 +38,11 @@ function Course({ course, saved }: { course: CourseDetail; saved: boolean }) {
         <Body>{course.field}</Body>
       </View>
       {guide && <Body style={styles.summary}>{guide.summary}</Body>}
-      <Save code={course.code} saved={saved} />
+      {status === 'signedIn' ? (
+        <Save code={course.code} saved={saved} />
+      ) : (
+        <Fit field={course.field} />
+      )}
 
       {jobs.length > 0 && (
         <View>

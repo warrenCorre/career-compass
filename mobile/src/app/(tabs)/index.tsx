@@ -1,13 +1,13 @@
 import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Background } from '@/components/background';
 import { Card, Level } from '@/components/card';
 import { Logo } from '@/components/logo';
-import { Body, Button, Heading, Icon, Loading, Row } from '@/components/ui';
+import { Body, Button, Heading, Icon, Loading, Problem, Row } from '@/components/ui';
 import { getCourse, getMe, getSaved } from '@/lib/api';
 import { getResults, hasProgress, showDay, type CourseMatch } from '@/lib/assessment';
 import { useLoad } from '@/lib/hooks';
@@ -32,14 +32,25 @@ const openCourse = (code: string) =>
 export default function Dashboard() {
   const { top } = useSafeAreaInsets();
   const focused = useIsFocused();
-  const { data, error, retry } = useLoad(loadDashboard);
+  const { data, error, retry, refresh, refreshing } = useLoad(loadDashboard);
   const latest = data?.results[0];
 
   return (
     <View style={styles.screen}>
       {focused && <StatusBar style="light" />}
       <Background />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            progressViewOffset={top}
+            colors={[colors.green]}
+            tintColor={colors.green}
+          />
+        }
+      >
         <View style={[styles.header, { paddingTop: top + 14 }]}>
           <View style={styles.brand}>
             <Logo size={40} color={colors.white} needle={colors.green} />
@@ -79,6 +90,7 @@ export default function Dashboard() {
             <Loading error={error} retry={retry} />
           ) : (
             <>
+              {!!error && <Problem message={error} />}
               {latest ? (
                 <>
                   <View style={styles.stats}>

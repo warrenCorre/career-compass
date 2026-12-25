@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
@@ -51,6 +51,8 @@ export default function AssessmentScreen() {
 }
 
 function Assessment({ start }: { start: Start }) {
+  // Where they came from, if they were looking at a field.
+  const { field } = useLocalSearchParams<{ field?: string }>();
   const { questions } = start;
   const { bottom } = useSafeAreaInsets();
   const [progress, setProgress] = useState(start.progress);
@@ -80,7 +82,9 @@ function Assessment({ start }: { start: Start }) {
     run(async () => {
       const part = await getSecondPart(questions, next);
       // Changing an earlier answer can change the fields, and the picks with them.
-      const picks = next.picks.filter((key) => part.choices.some((field) => field.key === key));
+      const own = part.choices.filter((choice) => choice.name === field).map(({ key }) => key);
+      const kept = next.picks.filter((key) => part.choices.some((choice) => choice.key === key));
+      const picks = kept.length ? kept : own;
       keep({ ...next, picks, second: sameQuestions(part, second) ? next.second : [] });
       setSecond(part);
       setPlace({ step: 'fields', index: 0 });
@@ -129,7 +133,7 @@ function Assessment({ start }: { start: Start }) {
     };
     return (
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom + 24 }]}>
-        <Fields part={second!} picks={progress.picks} toggle={togglePick} />
+        <Fields part={second!} picks={progress.picks} toggle={togglePick} from={field} />
         {!!error && <Problem message={error} />}
         <Button
           title="Continue"
@@ -186,16 +190,23 @@ function Assessment({ start }: { start: Start }) {
 const sameQuestions = (a: SecondPart, b: SecondPart | null) =>
   a.questions.map((q) => q.id).join() === b?.questions.map((q) => q.id).join();
 
-type FieldsProps = { part: SecondPart; picks: string[]; toggle: (key: string) => void };
+type FieldsProps = { part: SecondPart; picks: string[]; toggle: (key: string) => void; from?: string };
 
-function Fields({ part, picks, toggle }: FieldsProps) {
+function Fields({ part, picks, toggle, from }: FieldsProps) {
   const { choices, pick } = part;
   const sure = part.fields.filter((field) => !choices.some((c) => c.key === field.key));
+  const missing = from && ![...sure, ...choices].some((field) => field.name === from) && (
+    <Body>
+      You started from {from}, but you said yes more to these. You can still open its courses any
+      time.
+    </Body>
+  );
   if (!choices.length) {
     return (
       <>
         <Heading>You seem drawn to {sure.map((field) => field.name).join(' and ')}</Heading>
         <Body>Next, a few questions about what you enjoy and what you&apos;re good at there.</Body>
+        {missing}
       </>
     );
   }
@@ -207,6 +218,7 @@ function Fields({ part, picks, toggle }: FieldsProps) {
           ? `You seem drawn to ${sure[0].name}. These came next, and they tied.`
           : 'You liked these equally. The next questions will be about the two you choose.'}
       </Body>
+      {missing}
       <View style={styles.choices}>
         {choices.map((field) => (
           <Choice

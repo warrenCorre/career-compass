@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Fit } from '@/components/fit';
 import { Body, Heading, Icon, Loading } from '@/components/ui';
 import { getCategories } from '@/lib/api';
 import { useLoad } from '@/lib/hooks';
@@ -51,6 +52,9 @@ export default function FieldScreen() {
               </Pressable>
             ))}
           </View>
+          <View style={styles.fit}>
+            <Fit field={category.name} />
+          </View>
         </>
       )}
     </ScrollView>
@@ -93,6 +97,7 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: colors.white,
   },
+  fit: { marginTop: 8 },
   course: {
     flexDirection: 'row',
     alignItems: 'center',
