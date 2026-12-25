@@ -43,11 +43,13 @@ Target layout: `backend/`, `mobile/`, `web/`.
    Questions and each course's three main skills are in `backend/app/data/assessment.json`. Raise its `version` whenever the questions change. The skill map was written by Claude and still needs a check by the owner or a guidance counselor.
    Done when: the same answers always give the same ranking, and every course can come out on top for some set of answers.
 4. **Mobile app** (built): welcome, looking around as a guest, sign up, login, password reset, home, assessment, results and strengths, course pages with jobs, pay, guide and board exam, saved courses, school finder, ways to pay, privacy, account and password.
+   Screens show grey shapes while they load, saving a course shows right away and goes back if it fails, and picking an answer gives a small vibration.
    Done when: a new student can go from install to results on a real Android phone, in Expo Go and in the APK.
-5. **Web** (built): landing page at `/`, with a download button and QR code once `VITE_APK_URL` is set; `/privacy`; admin at `/admin` with an overview, guide reviews, students and staff.
+5. **Web** (built): landing page at `/`, with a download button and QR code once `VITE_APK_URL` is set; `/privacy`; a page for links that lead nowhere; admin at `/admin` with an overview, guide reviews, students and staff.
+   Link previews get their picture (`web/public/preview.jpg`) once `VITE_SITE_URL` has the site's address.
    The site has to pass `/api` on to the backend from its own address, because the admin cookie only works there. Every other path has to open `index.html`.
    Done when: the student web pages are gone and admin needs 2FA.
-6. **Launch:** deploy, publish the APK, merge to `main`.
+6. **Launch:** set up error tracking, test with a whole school's worth of students at once, deploy, set `VITE_SITE_URL` and `VITE_APK_URL`, publish the APK, merge to `main`.
 
 ## Still open
 
